@@ -361,7 +361,7 @@ class Plugin(FilmSourcePlugin):
     def descriptor(cls) -> SourceDescriptor:
         return SourceDescriptor(
             id="ymstu.stashdb",
-            name="StashDB",
+            name="stashdb",
             version="0.1.0",
             capabilities=frozenset({SourceCapability.FILM_METADATA}),
             content_types=frozenset({"censored", "uncensored", "fc2", "amateur", "western"}),

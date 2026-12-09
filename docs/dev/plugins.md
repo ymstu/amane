@@ -21,7 +21,7 @@
 
 仅声明播放能力的插件必须显式写出 `playback`, 否则能力集合缺省为影片元数据, 纯播放插件在发现期失败. `PLUGIN_API_VERSION` 仍为 `"1"`.
 
-官方 / 内置来源使用单段 ID (`javdb`、`dmm`); 第三方来源 ID 必须是 `namespace.local` (第一段是开发者声明的命名空间, 可再分段), 命名空间不能是 `amane` / `plugin` / `official` / `builtin`, 也不能是任何内置 `SiteName`. ID 是持久化数据中的稳定 key, 出现在路由、`raw`、`source_urls`、`field_sources`、任务摘要和缓存 key 中, **改变插件 ID 会使历史 `raw` 失去原有身份, 不允许这样做**; 显示名称不能代替 ID. descriptor 里的 `id` 必须与目录名一致, 否则该目录记为失败. 运行时数据在 `{cold.data_dir}/plugins/<id>/` (`PluginContext.data_dir`), 卸载只删源码树, 不删运行时数据.
+官方 / 内置来源使用单段 ID (`javdb`、`dmm`); 第三方来源 ID 必须是 `namespace.local` (第一段是开发者声明的命名空间, 可再分段), 命名空间不能是 `amane` / `plugin` / `official` / `builtin`, 也不能是任何内置 `SiteName`. ID 是持久化数据中的稳定 key, 出现在路由、`raw`、`source_urls`、`field_sources`、任务摘要和缓存 key 中, **改变插件 ID 会使历史 `raw` 失去原有身份, 不允许这样做**; 显示名称不能代替 ID. 第三方来源没有前端词条, 其 `name` 由 `PluginManager.augment_config_schema` 以 `x-show-names` 随配置枚举下发, 作 i18n 缺失时的标签兜底; 内置来源仍由词条覆盖. descriptor 里的 `id` 必须与目录名一致, 否则该目录记为失败. 运行时数据在 `{cold.data_dir}/plugins/<id>/` (`PluginContext.data_dir`), 卸载只删源码树, 不删运行时数据.
 
 内置影片来源与插件影片来源进入同一个 `CrawlerFactory`、HTTP 客户端、Host 限速器、聚合器和任务记录管线. 仅声明播放能力的插件不进入 `CrawlerFactory`, 也不允许写入 `content_routes` / `field_priority` / `field_blacklist`; 类型路由校验只检查路由里出现的 ID 是否具备影片元数据能力, 配置里只有 `plugins.<id>` 不触发该检查.
 

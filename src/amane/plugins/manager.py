@@ -181,9 +181,12 @@ class PluginManager:
         if not isinstance(properties, dict):
             return out
 
-        source_ids = [
-            descriptor.id for descriptor in self.descriptors() if descriptor.supports(SourceCapability.FILM_METADATA)
+        sources = [
+            descriptor for descriptor in self.descriptors() if descriptor.supports(SourceCapability.FILM_METADATA)
         ]
+        source_ids = [descriptor.id for descriptor in sources]
+        # 内置来源的显示名由前端 i18n 覆盖; 第三方来源没有词条, 用声明名兜底, 避免界面只显示 ID.
+        source_names = [descriptor.name for descriptor in sources]
         for field_name in ("content_routes", "field_priority", "field_blacklist"):
             field = properties.get(field_name)
             if not isinstance(field, dict):
@@ -195,6 +198,7 @@ class PluginManager:
             if not isinstance(items, dict):
                 continue
             items["enum"] = source_ids
+            items["x-show-names"] = source_names
         return out
 
     def validate_hot_settings(self, hot: HotSettings, *, require_available: bool = True) -> None:

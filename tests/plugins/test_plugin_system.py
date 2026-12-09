@@ -399,6 +399,9 @@ def test_plugin_manager_augments_route_schema() -> None:
     enum = items.get("enum")
     assert isinstance(enum, list)
     assert "acme.fake" in enum
+    names = items.get("x-show-names")
+    assert isinstance(names, list)
+    assert names[enum.index("acme.fake")] == "Fake plugin"
     for field_name in ("field_priority", "field_blacklist"):
         field = properties.get(field_name)
         assert isinstance(field, dict)

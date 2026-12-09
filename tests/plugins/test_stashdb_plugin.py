@@ -150,6 +150,7 @@ def build_provider(
 def test_descriptor_declares_supported_surface(plugin_module: ModuleType) -> None:
     descriptor = plugin_module.Plugin.descriptor()
     assert descriptor.id == PLUGIN_ID
+    assert descriptor.name == "stashdb"
     assert descriptor.capabilities == frozenset({"film_metadata"})
     assert descriptor.content_types == frozenset({"censored", "uncensored", "fc2", "amateur", "western"})
     assert "thumb_urls" in descriptor.metadata_fields
