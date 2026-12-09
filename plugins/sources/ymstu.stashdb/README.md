@@ -28,7 +28,7 @@ Amane 影片刮削来源, 从 [StashDB](https://stashdb.org) 的 GraphQL 接口�
 检索顺序:
 
 1. 有文件 oshash 时先查指纹 (插件声明 `uses_file_hash`).
-2. 欧美日期号 (`Studio.YY.MM.DD`) 先按片商名解析出站内片商, 再以片商与发行日做结构化检索; 片商解析不到或过滤后无结果时退回当天全量, 以折叠片商名与文件名标题消歧.
+2. 欧美日期号 (`Studio.YY.MM.DD`) 先按片商名解析出站内片商 (连写的片商段由长到短截取前缀重试), 再以片商与发行日做结构化检索; 片商解析不到或过滤后无结果时退回当天全量, 以折叠片商名与文件名标题消歧.
 3. 其余按番号取候选, 再自行比对 `code` 与 `title`. 厂牌前缀被省略的无码番号 (HEYZO / KIN8 / Caribbeancom / 1Pondo / 10musume / pacopacomama / Tokyo-Hot) 先取站内片商, 再按编号检索.
 
 ## 已知限制

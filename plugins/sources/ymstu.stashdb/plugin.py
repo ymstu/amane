@@ -11,7 +11,8 @@ StashDB 是社区维护的影片数据库, 只提供 GraphQL 接口. 检索分�
 - 欧美条目没有番号, 只有片商与发行日.
 
 前三种按前缀分族, 取到片商后以编号检索; 欧美条目没有番号, 先按片商名解析出站内片商 id, 再以片商与
-发行日做结构化检索; 片商解析不到时退回取当天全量, 用折叠后的片商名与文件名消歧.
+发行日做结构化检索. 番号里的片商段是连写小写 (``atkgalleria`` 对应 ``ATK Galleria``), 而 ``searchStudio``
+按词匹配, 因此解析时由长到短截取前缀重试; 片商解析不到时退回取当天全量, 用折叠后的片商名与文件名消歧.
 """
 
 from __future__ import annotations
@@ -56,8 +57,12 @@ _CANDIDATE_LIMIT = 40
 _SEARCH_LIMIT = 20
 #: 欧美日期号按发行日取当天的全部条目; 实测单日不超过 300 条.
 _DATE_LIMIT = 500
-#: ``searchStudio`` 的候选数: 只要折叠名对得上的那一个, 多取几条避免同名歧义.
-_STUDIO_SEARCH_LIMIT = 10
+#: ``searchStudio`` 的候选数: 前缀越短候选越杂, 多取一些才能覆盖到目标片商.
+_STUDIO_SEARCH_LIMIT = 25
+#: 连写片商段最多截取这么多个前缀去检索, 免得长片商名把请求数拖长.
+_STUDIO_TERM_LIMIT = 12
+#: 前缀最短截到这么多个字符 (``mrluckylife`` 对应 ``Mr. LuckyLIFE``).
+_STUDIO_PREFIX_MIN = 2
 
 
 class StashDBConfig(BaseModel):
@@ -311,7 +316,9 @@ class StashDBProvider(FilmSourceProvider):
                 return await self._scene_by_id(hit.id)
         scenes = await self._date_scenes(western.date, None)
         matched = [
-            scene for scene in scenes if scene.studio is not None and _fold_studio(scene.studio.name) == western.studio
+            scene
+            for scene in scenes
+            if scene.studio is not None and _fold_western_studio(scene.studio.name) == western.studio
         ]
         # 文件名里的厂牌名与站内片商名可能不同 (Blacked.Raw 与 Blacked); 片商对不上时退回按标题词元确认.
         hit = _unique_or_narrow(matched, file_path) if matched else _narrow_by_title(scenes, file_path)
@@ -326,21 +333,28 @@ class StashDBProvider(FilmSourceProvider):
         return _slim_scenes(data.get("queryScenes"))
 
     async def _western_studio_ids(self, name: str) -> tuple[str, ...]:
-        """番号里的片商写法与站内名不同 (``Blackedraw`` 与 ``Blacked Raw``): 先检索片商, 再按折叠名核对."""
+        """番号里的片商写法与站内名不同 (``Blackedraw`` 与 ``Blacked Raw``): 逐个检索词试到折叠名对上为止."""
         if name not in self._western_studio_cache:
-            folded = _fold_studio(name)
+            folded = _fold_western_studio(name)
             found: list[str] = []
-            try:
-                data = await self._request(_QUERY_STUDIO_SEARCH, {"term": name, "limit": _STUDIO_SEARCH_LIMIT})
-            except SourceError:
-                data = {}
-            results = data.get("searchStudio")
-            for item in results if isinstance(results, list) else []:
-                if not isinstance(item, dict):
-                    continue
-                studio_id, studio_name = item.get("id"), item.get("name")
-                if isinstance(studio_id, str) and isinstance(studio_name, str) and _fold_studio(studio_name) == folded:
-                    found.append(studio_id)
+            for term in _studio_terms(name):
+                try:
+                    data = await self._request(_QUERY_STUDIO_SEARCH, {"term": term, "limit": _STUDIO_SEARCH_LIMIT})
+                except SourceError:
+                    data = {}
+                results = data.get("searchStudio")
+                for item in results if isinstance(results, list) else []:
+                    if not isinstance(item, dict):
+                        continue
+                    studio_id, studio_name = item.get("id"), item.get("name")
+                    if (
+                        isinstance(studio_id, str)
+                        and isinstance(studio_name, str)
+                        and _fold_western_studio(studio_name) == folded
+                    ):
+                        found.append(studio_id)
+                if found:
+                    break
             self._western_studio_cache[name] = tuple(dict.fromkeys(found))
         return self._western_studio_cache[name]
 
@@ -397,7 +411,7 @@ class Plugin(FilmSourcePlugin):
         return SourceDescriptor(
             id="ymstu.stashdb",
             name="stashdb",
-            version="0.1.1",
+            version="0.1.2",
             capabilities=frozenset({SourceCapability.FILM_METADATA}),
             content_types=frozenset({"censored", "uncensored", "fc2", "amateur", "western"}),
             metadata_fields=frozenset(
@@ -666,6 +680,26 @@ def _fold_studio(name: str) -> str:
     return "".join(ch for ch in unicodedata.normalize("NFKC", name).casefold() if ch.isalnum())
 
 
+#: 站内片商名常带域名后缀, 番号里的片商段不带 (``Nubiles.26.12.09`` 对应 ``Nubiles.net``).
+_STUDIO_TLDS = (".com", ".net", ".org", ".xxx")
+
+
+def _fold_western_studio(name: str) -> str:
+    """欧美片商名折叠: 在 ``_fold_studio`` 之上把 ``&`` 读作 ``et`` 并去掉域名后缀."""
+    text = unicodedata.normalize("NFKC", name).casefold().replace("&", "et")
+    for tld in _STUDIO_TLDS:
+        if text.endswith(tld):
+            text = text[: -len(tld)]
+            break
+    return "".join(ch for ch in text if ch.isalnum())
+
+
+def _studio_terms(name: str) -> tuple[str, ...]:
+    """``searchStudio`` 的检索词: 原写法在前, 其后是由长到短的前缀."""
+    prefixes = [name[:length] for length in range(len(name) - 1, _STUDIO_PREFIX_MIN - 1, -1)]
+    return tuple(dict.fromkeys([name, *prefixes]))[:_STUDIO_TERM_LIMIT]
+
+
 def _split_leading_digits(number: str) -> tuple[str, str]:
     folded = _fold_number(number)
     match = _LEADING_DIGITS.match(folded)
@@ -703,7 +737,7 @@ def _parse_western(number: str) -> _WesternNumber | None:
     except ValueError:
         return None
     studio = match["studio"]
-    return _WesternNumber(name=studio, studio=_fold_studio(studio), date=release)
+    return _WesternNumber(name=studio, studio=_fold_western_studio(studio), date=release)
 
 
 def _number_match(found: str, query: str) -> _Match:

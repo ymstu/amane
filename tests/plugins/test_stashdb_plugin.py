@@ -420,7 +420,90 @@ async def test_western_ignores_studio_search_without_folded_match(plugin_type: t
 
 
 @pytest.mark.asyncio
-async def test_western_ambiguity_uses_title_tokens(plugin_type: type[FilmSourcePlugin]) -> None:
+async def test_western_resolves_concatenated_studio_by_prefix(plugin_type: type[FilmSourcePlugin]) -> None:
+    """番号片商段是连写小写时, 由长到短截取前缀检索, 命中后不再继续截短."""
+    slim = scene("s1", title="Neon Beach", studio="ATK Galleria", release_date="2024-10-15")
+    terms: list[str] = []
+    inputs: list[dict[str, Any]] = []
+
+    def studio_search(term: str) -> Sequence[dict[str, Any]]:
+        terms.append(term)
+        if term == "Atk":
+            return [{"id": "st-atk-galleria", "name": "ATK Galleria"}]
+        return [{"id": "st-atk-premium", "name": "ATK Premium"}]
+
+    def date_input(value: dict[str, Any]) -> Sequence[dict[str, Any]]:
+        inputs.append(value)
+        return [slim]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(studio_search=studio_search, date_input=date_input, detail={"s1": slim}),
+    )
+    metadata = await provider.fetch(SearchQuery("Atkgalleria.24.10.15"))
+
+    assert metadata is not None
+    assert terms[0] == "Atkgalleria"
+    assert terms[-1] == "Atk"
+    assert inputs[0]["studios"] == {"value": ["st-atk-galleria"], "modifier": "INCLUDES"}
+
+
+@pytest.mark.parametrize(
+    ("number", "studio_name", "studio_id"),
+    [
+        ("Nubiles.24.10.15", "Nubiles.net", "st-nubiles"),
+        ("Jacquieetmicheltv.24.10.15", "Jacquie & Michel TV", "st-jacquie"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_western_folds_domain_suffix_and_ampersand(
+    plugin_type: type[FilmSourcePlugin],
+    number: str,
+    studio_name: str,
+    studio_id: str,
+) -> None:
+    """站内片商名带域名后缀或 ``&`` 时, 折叠后仍与番号里的片商段对得上."""
+    slim = scene("s1", title="Neon Beach", studio=studio_name, release_date="2024-10-15")
+    inputs: list[dict[str, Any]] = []
+
+    def date_input(value: dict[str, Any]) -> Sequence[dict[str, Any]]:
+        inputs.append(value)
+        return [slim]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(
+            studio_search=lambda term: [{"id": studio_id, "name": studio_name}],
+            date_input=date_input,
+            detail={"s1": slim},
+        ),
+    )
+    metadata = await provider.fetch(SearchQuery(number))
+
+    assert metadata is not None
+    assert inputs[0]["studios"] == {"value": [studio_id], "modifier": "INCLUDES"}
+
+
+@pytest.mark.asyncio
+async def test_western_prefix_search_is_bounded_when_nothing_matches(plugin_type: type[FilmSourcePlugin]) -> None:
+    """所有前缀都解析不到片商时退回当天全量, 检索次数有上限."""
+    slim = scene("s1", title="Neon Beach", studio="Woodman Casting X", release_date="2024-10-15")
+    terms: list[str] = []
+
+    def studio_search(term: str) -> Sequence[dict[str, Any]]:
+        terms.append(term)
+        return [{"id": "st-noise", "name": "Woodman"}]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(studio_search=studio_search, date_scenes=lambda value: [slim], detail={"s1": slim}),
+    )
+    metadata = await provider.fetch(SearchQuery("Woodmancastingx.24.10.15"))
+
+    assert metadata is not None
+    assert len(terms) == 12
+    assert terms[0] == "Woodmancastingx"
+
     candidates = [
         scene("s1", title="Neon Beach", studio="Blacked Raw"),
         scene("s2", title="Anal After Hours", studio="Blacked Raw"),
