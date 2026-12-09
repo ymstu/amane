@@ -118,11 +118,6 @@ export const PosterCard = memo(function PosterCard({
           <Text size="sm" fw={600} ff="monospace" lineClamp={1}>
             {item.number}
           </Text>
-          {item.title && (
-            <Text size="xs" c="dimmed" lineClamp={2} title={item.title}>
-              {item.title}
-            </Text>
-          )}
           {actorsLabel && (
             <Group gap={5} wrap="nowrap" align="center" title={actorsLabel}>
               <Box
