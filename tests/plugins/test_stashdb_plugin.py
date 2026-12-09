@@ -75,13 +75,15 @@ def router(
     studio_code: Callable[[str, Sequence[str]], Sequence[dict[str, Any]]] | None = None,
     term: Callable[[str], Sequence[dict[str, Any]]] | None = None,
     date_scenes: Callable[[str], Sequence[dict[str, Any]]] | None = None,
+    date_input: Callable[[dict[str, Any]], Sequence[dict[str, Any]]] | None = None,
     studios: dict[str, str] | None = None,
+    studio_search: Callable[[str], Sequence[dict[str, Any]]] | None = None,
     detail: dict[str, dict[str, Any]] | None = None,
     fingerprints: Sequence[Sequence[dict[str, Any]]] | None = None,
     errors: Sequence[dict[str, Any]] | None = None,
     raise_error: Exception | None = None,
 ) -> Handler:
-    """按 query 文本分派: 指纹、片商、详情、全文检索、番号检索、发行日检索."""
+    """按 query 文本分派: 指纹、片商、详情、片商检索、全文检索、番号检索、发行日检索."""
 
     def handler(query: str, variables: dict[str, Any]) -> dict[str, Any]:
         if raise_error is not None:
@@ -95,6 +97,9 @@ def router(
             found = studios or {}
             value = {"id": found[name], "name": name} if name in found else None
             return {"data": {"findStudio": value}}
+        if "searchStudio" in query:
+            results = studio_search(cast(str, variables["term"])) if studio_search else ()
+            return {"data": {"searchStudio": list(results)}}
         if "findScene(id:" in query:
             return {"data": {"findScene": (detail or {}).get(cast(str, variables["id"]))}}
         if "me {" in query:
@@ -104,6 +109,8 @@ def router(
             return {"data": {"searchScenes": {"scenes": list(scenes)}}}
         input_ = cast(dict[str, Any], variables["input"])
         if "date" in input_:
+            if date_input is not None:
+                return {"data": {"queryScenes": {"scenes": list(date_input(input_))}}}
             scenes = date_scenes(cast(str, input_["date"]["value"])) if date_scenes else ()
             return {"data": {"queryScenes": {"scenes": list(scenes)}}}
         code_value = cast(str, input_["code"]["value"])
@@ -334,6 +341,82 @@ async def test_western_hit_filters_by_folded_studio(plugin_type: type[FilmSource
     assert metadata.external_id == "s1"
     assert metadata.runtime == 30
     assert seen == ["2024-10-15"]
+
+
+@pytest.mark.asyncio
+async def test_western_queries_studio_and_date_structurally(plugin_type: type[FilmSourcePlugin]) -> None:
+    """片商能解析成 id 时, 发行日与片商都交给服务端过滤, 不取当天全量."""
+    slim = scene("s1", title="Neon Beach", studio="Blacked Raw", release_date="2024-10-15")
+    inputs: list[dict[str, Any]] = []
+
+    def date_input(value: dict[str, Any]) -> Sequence[dict[str, Any]]:
+        inputs.append(value)
+        return [slim]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(
+            date_input=date_input,
+            studio_search=lambda term: [{"id": "st-blacked-raw", "name": "Blacked Raw"}],
+            detail={"s1": slim},
+        ),
+    )
+    metadata = await provider.fetch(SearchQuery("Blackedraw.24.10.15"))
+
+    assert metadata is not None
+    assert metadata.external_id == "s1"
+    assert inputs[0]["date"] == {"value": "2024-10-15", "modifier": "EQUALS"}
+    assert inputs[0]["studios"] == {"value": ["st-blacked-raw"], "modifier": "INCLUDES"}
+    assert len(inputs) == 1
+
+
+@pytest.mark.asyncio
+async def test_western_retries_date_only_when_studio_filter_misses(plugin_type: type[FilmSourcePlugin]) -> None:
+    """片商 id 过滤不到条目时退回当天全量, 避免片商名解析偏差直接判未命中."""
+    slim = scene("s1", title="Neon Beach", studio="Blacked Raw", release_date="2024-10-15")
+    inputs: list[dict[str, Any]] = []
+
+    def date_input(value: dict[str, Any]) -> Sequence[dict[str, Any]]:
+        inputs.append(value)
+        return [] if "studios" in value else [slim]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(
+            date_input=date_input,
+            studio_search=lambda term: [{"id": "st-wrong", "name": "Blacked Raw"}],
+            detail={"s1": slim},
+        ),
+    )
+    metadata = await provider.fetch(SearchQuery("Blackedraw.24.10.15"))
+
+    assert metadata is not None
+    assert [("studios" in value) for value in inputs] == [True, False]
+
+
+@pytest.mark.asyncio
+async def test_western_ignores_studio_search_without_folded_match(plugin_type: type[FilmSourcePlugin]) -> None:
+    """片商检索的候选折叠后对不上番号里的片商名时不得使用, 否则会过滤掉正确条目."""
+    slim = scene("s1", title="Neon Beach", studio="Blacked Raw", release_date="2024-10-15")
+    inputs: list[dict[str, Any]] = []
+
+    def date_input(value: dict[str, Any]) -> Sequence[dict[str, Any]]:
+        inputs.append(value)
+        return [slim]
+
+    provider, _ = build_provider(
+        plugin_type,
+        router(
+            date_input=date_input,
+            studio_search=lambda term: [{"id": "st-blacked", "name": "Blacked"}],
+            detail={"s1": slim},
+        ),
+    )
+    metadata = await provider.fetch(SearchQuery("Blackedraw.24.10.15"))
+
+    assert metadata is not None
+    assert len(inputs) == 1
+    assert "studios" not in inputs[0]
 
 
 @pytest.mark.asyncio

@@ -10,8 +10,8 @@ StashDB 是社区维护的影片数据库, 只提供 GraphQL 接口. 检索分�
 - FC2 只留商品 ID (``FC2-1265483`` 写作 ``1265483``);
 - 欧美条目没有番号, 只有片商与发行日.
 
-前三种按前缀分族, 取到片商后以编号检索; 欧美条目按发行日取当天的条目, 再用折叠后的片商名与
-文件名消歧.
+前三种按前缀分族, 取到片商后以编号检索; 欧美条目没有番号, 先按片商名解析出站内片商 id, 再以片商与
+发行日做结构化检索; 片商解析不到时退回取当天全量, 用折叠后的片商名与文件名消歧.
 """
 
 from __future__ import annotations
@@ -56,6 +56,8 @@ _CANDIDATE_LIMIT = 40
 _SEARCH_LIMIT = 20
 #: 欧美日期号按发行日取当天的全部条目; 实测单日不超过 300 条.
 _DATE_LIMIT = 500
+#: ``searchStudio`` 的候选数: 只要折叠名对得上的那一个, 多取几条避免同名歧义.
+_STUDIO_SEARCH_LIMIT = 10
 
 
 class StashDBConfig(BaseModel):
@@ -157,6 +159,9 @@ _QUERY_FINGERPRINTS = (
 )
 _QUERY_SCENE = "query Scene($id: ID!) { findScene(id: $id) { " + _FULL_FIELDS + " } }"
 _QUERY_STUDIO = "query Studio($name: String!) { findStudio(name: $name) { id name } }"
+_QUERY_STUDIO_SEARCH = (
+    "query StudioSearch($term: String!, $limit: Int!) { searchStudio(term: $term, limit: $limit) { id name } }"
+)
 _QUERY_ME = "query { me { name } }"
 
 
@@ -170,6 +175,7 @@ class _Match(IntEnum):
 
 @dataclass(frozen=True, slots=True)
 class _WesternNumber:
+    name: str
     studio: str
     date: str
 
@@ -215,6 +221,7 @@ class StashDBProvider(FilmSourceProvider):
         self._http = http
         self._api_key = api_key
         self._studio_cache: dict[tuple[str, ...], tuple[str, ...]] = {}
+        self._western_studio_cache: dict[str, tuple[str, ...]] = {}
 
     @override
     async def fetch(self, query: SearchQuery, options: FetchOptions | None = None) -> MediaMetadata | None:
@@ -296,18 +303,46 @@ class StashDBProvider(FilmSourceProvider):
         return _scene(group[0])
 
     async def _search_western(self, western: _WesternNumber, file_path: str | None) -> _Scene | None:
-        """同一天可能有上百条; 按折叠后的片商名筛选, 多条时再用文件名消歧."""
-        data = await self._request(
-            _QUERY_DATE_SCENES,
-            {"input": {"date": {"value": western.date, "modifier": "EQUALS"}, "per_page": _DATE_LIMIT}},
-        )
-        scenes = _slim_scenes(data.get("queryScenes"))
+        """片商能解析成 id 时按「片商 + 发行日」结构化检索; 解析不到再退回当天全量, 按折叠名与文件名消歧."""
+        studio_ids = await self._western_studio_ids(western.name)
+        if studio_ids:
+            hit = _unique_or_narrow(await self._date_scenes(western.date, studio_ids), file_path)
+            if hit is not None:
+                return await self._scene_by_id(hit.id)
+        scenes = await self._date_scenes(western.date, None)
         matched = [
             scene for scene in scenes if scene.studio is not None and _fold_studio(scene.studio.name) == western.studio
         ]
         # 文件名里的厂牌名与站内片商名可能不同 (Blacked.Raw 与 Blacked); 片商对不上时退回按标题词元确认.
         hit = _unique_or_narrow(matched, file_path) if matched else _narrow_by_title(scenes, file_path)
         return await self._scene_by_id(hit.id) if hit is not None else None
+
+    async def _date_scenes(self, release: str, studio_ids: Sequence[str] | None) -> list[_SceneSlim]:
+        """当天的条目; 给定片商 id 时由服务端按片商过滤, 否则取全天."""
+        input_: dict[str, Any] = {"date": {"value": release, "modifier": "EQUALS"}, "per_page": _DATE_LIMIT}
+        if studio_ids:
+            input_["studios"] = {"value": list(studio_ids), "modifier": "INCLUDES"}
+        data = await self._request(_QUERY_DATE_SCENES, {"input": input_})
+        return _slim_scenes(data.get("queryScenes"))
+
+    async def _western_studio_ids(self, name: str) -> tuple[str, ...]:
+        """番号里的片商写法与站内名不同 (``Blackedraw`` 与 ``Blacked Raw``): 先检索片商, 再按折叠名核对."""
+        if name not in self._western_studio_cache:
+            folded = _fold_studio(name)
+            found: list[str] = []
+            try:
+                data = await self._request(_QUERY_STUDIO_SEARCH, {"term": name, "limit": _STUDIO_SEARCH_LIMIT})
+            except SourceError:
+                data = {}
+            results = data.get("searchStudio")
+            for item in results if isinstance(results, list) else []:
+                if not isinstance(item, dict):
+                    continue
+                studio_id, studio_name = item.get("id"), item.get("name")
+                if isinstance(studio_id, str) and isinstance(studio_name, str) and _fold_studio(studio_name) == folded:
+                    found.append(studio_id)
+            self._western_studio_cache[name] = tuple(dict.fromkeys(found))
+        return self._western_studio_cache[name]
 
     async def _scene_by_id(self, scene_id: str) -> _Scene | None:
         data = await self._request(_QUERY_SCENE, {"id": scene_id})
@@ -362,7 +397,7 @@ class Plugin(FilmSourcePlugin):
         return SourceDescriptor(
             id="ymstu.stashdb",
             name="stashdb",
-            version="0.1.0",
+            version="0.1.1",
             capabilities=frozenset({SourceCapability.FILM_METADATA}),
             content_types=frozenset({"censored", "uncensored", "fc2", "amateur", "western"}),
             metadata_fields=frozenset(
@@ -656,7 +691,7 @@ def _fc2_article_id(number: str) -> str | None:
 
 
 def _parse_western(number: str) -> _WesternNumber | None:
-    """``Studio.YY.MM.DD`` → 折叠片商与 ``YYYY-MM-DD``; 2 位年份一律按 20xx 解读."""
+    """``Studio.YY.MM.DD`` → 片商原写法、折叠片商与 ``YYYY-MM-DD``; 2 位年份一律按 20xx 解读."""
     match = _WESTERN_NUMBER.match(number.strip())
     if match is None:
         return None
@@ -667,7 +702,8 @@ def _parse_western(number: str) -> _WesternNumber | None:
         date.fromisoformat(release)
     except ValueError:
         return None
-    return _WesternNumber(studio=_fold_studio(match["studio"]), date=release)
+    studio = match["studio"]
+    return _WesternNumber(name=studio, studio=_fold_studio(studio), date=release)
 
 
 def _number_match(found: str, query: str) -> _Match:
