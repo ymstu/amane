@@ -1,6 +1,9 @@
 {
   "title": "定时任务",
+  "pageDescription": "用 cron 表达式定时执行扫描、刷新与维护；错过会补跑一次。",
+  "pageCount": "{{total}} 个 · {{enabled}} 个启用",
   "empty": "暂无定时任务",
+  "emptyHint": "新建定时任务，按 cron 表达式自动执行。",
   "newSchedule": "新建定时任务",
   "editSchedule": "编辑定时任务",
   "fields": {
@@ -80,6 +83,9 @@
   },
   "labels": {
     "nextRun": "下次执行",
+    "lastRun": "上次执行",
+    "enabled": "已启用",
+    "disabled": "已停用",
     "never": "从未执行"
   },
   "actions": {

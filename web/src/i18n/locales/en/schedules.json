@@ -1,6 +1,9 @@
 {
   "title": "Scheduled Tasks",
+  "pageDescription": "Run scans, refreshes, and maintenance on a cron schedule; a missed run is caught up once.",
+  "pageCount": "{{total}} total · {{enabled}} enabled",
   "empty": "No schedules configured yet",
+  "emptyHint": "Create a schedule and it runs automatically on its cron expression.",
   "newSchedule": "New Schedule",
   "editSchedule": "Edit Schedule",
   "fields": {
@@ -80,6 +83,9 @@
   },
   "labels": {
     "nextRun": "Next",
+    "lastRun": "Last",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
     "never": "Never"
   },
   "actions": {

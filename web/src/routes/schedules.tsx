@@ -1,18 +1,14 @@
 import { PageHead } from "@/components/layout/page-head";
-import {
-  Badge,
-  Button,
-  Divider,
-  Group,
-  Modal,
-  Paper,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import { Button, Divider, Group, Modal, Stack, Switch, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconClockPlay, IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import {
+  IconClock,
+  IconClockPlay,
+  IconCopy,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -28,15 +24,27 @@ import {
 } from "@/client/@tanstack/react-query.gen";
 import type { ScheduleCreateRequest, ScheduleResponse } from "@/client/types.gen";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
-import { CronPicker, CronSummary } from "@/components/cron-picker";
+import { CronPicker } from "@/components/cron-picker";
 import { SchedulePayloadFacts, SchedulePayloadSummary } from "@/components/schedule/payload-view";
 import { DiscriminatedSchemaForm } from "@/components/schema-form/discriminated-schema-form";
 import { extractErrorMessage } from "@/lib/api-error";
 import { confirm } from "@/lib/confirm";
 import { DEFAULT_CRON, isUsableCron } from "@/lib/cron";
 import { ROUTINE_TYPES } from "@/lib/exhaustive-maps";
+import classes from "./schedules.module.css";
 
 export const Route = createFileRoute("/schedules")({ component: SchedulesPage });
+
+function formatDateTime(value: string | null | undefined, never: string): string {
+  if (value == null) {
+    return never;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return date.toLocaleString();
+}
 
 function SchedulesPage() {
   const { t } = useTranslation(["schedules", "tasks", "common"]);
@@ -133,109 +141,133 @@ function SchedulesPage() {
     deleteMutation.mutate({ path: { schedule_id: scheduleId } });
   }
 
+  const items = data?.items ?? [];
+  const enabledCount = items.filter((schedule) => schedule.enabled).length;
+
   return (
     <Stack gap="md">
-      <Group justify="space-between">
-        <PageHead group="ops" title={t("title")} />
-        <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
-          {t("newSchedule")}
-        </Button>
-      </Group>
+      <PageHead
+        group="ops"
+        title={t("title")}
+        count={t("pageCount", { total: items.length, enabled: enabledCount })}
+        description={t("pageDescription")}
+        actions={
+          <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+            {t("newSchedule")}
+          </Button>
+        }
+      />
 
-      {!isLoading && (data?.items.length ?? 0) === 0 && (
-        <Text c="dimmed" size="sm" ta="center" py="xl">
-          {t("empty")}
-        </Text>
-      )}
-
-      <Stack gap="sm">
-        {(data?.items ?? []).map((schedule) => (
-          <Paper key={schedule.id} withBorder radius="md" p="md">
-            <Group justify="space-between" wrap="wrap">
-              <Group gap="sm">
-                <div
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: schedule.enabled
-                      ? "var(--mantine-color-teal-6)"
-                      : "var(--mantine-color-gray-5)",
-                  }}
-                />
-                <div>
-                  <Text fw={600}>{schedule.name || t(`tasks:filters.${schedule.task_type}`)}</Text>
-                  <Group gap="xs">
-                    <CronSummary expression={schedule.cron} />
-                    <Text size="xs" c="dimmed" ff="monospace">
-                      {schedule.cron}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {t("labels.nextRun")}:{" "}
-                      {schedule.next_run
-                        ? new Date(schedule.next_run).toLocaleString()
-                        : t("labels.never")}
-                    </Text>
-                  </Group>
+      {!isLoading && items.length === 0 ? (
+        <div className={classes.empty}>
+          <span className={classes.emptyIcon}>
+            <IconClock size={18} />
+          </span>
+          <span className={classes.emptyTitle}>{t("empty")}</span>
+          <span className={classes.emptyHint}>{t("emptyHint")}</span>
+          <Button size="sm" leftSection={<IconPlus size={14} />} onClick={() => openCreate()}>
+            {t("newSchedule")}
+          </Button>
+        </div>
+      ) : (
+        <div className={classes.grid}>
+          {items.map((schedule) => (
+            <div key={schedule.id} className={classes.tile}>
+              <div className={classes.head}>
+                <span className={classes.iconBox}>
+                  <IconClock size={16} />
+                </span>
+                <div className={classes.titleWrap}>
+                  <div className={classes.name}>
+                    {schedule.name || t(`tasks:filters.${schedule.task_type}`)}
+                  </div>
+                  <div className={classes.type}>{t(`tasks:filters.${schedule.task_type}`)}</div>
                 </div>
-              </Group>
-              <Group gap={4} wrap="nowrap">
-                <Switch
-                  checked={schedule.enabled}
-                  onChange={() =>
-                    toggleMutation.mutate({
-                      path: { schedule_id: schedule.id },
-                      body: { enabled: !schedule.enabled },
-                    })
-                  }
-                />
-                <HintedActionIcon
-                  variant="light"
-                  label={t("actions.trigger")}
-                  loading={triggerMutation.isPending}
-                  onClick={() => triggerMutation.mutate({ path: { schedule_id: schedule.id } })}
-                >
-                  <IconClockPlay size={16} />
-                </HintedActionIcon>
-                <HintedActionIcon
-                  variant="light"
-                  label={t("common:actions.edit")}
-                  onClick={() => {
-                    setEditing(schedule);
-                    setEditName(schedule.name ?? "");
-                    setEditCron(schedule.cron);
-                    setEditEnabled(schedule.enabled);
-                  }}
-                >
-                  <IconPencil size={16} />
-                </HintedActionIcon>
-                <HintedActionIcon
-                  variant="light"
-                  label={t("common:actions.copyConfig")}
-                  onClick={() => openCreate(schedule)}
-                >
-                  <IconCopy size={16} />
-                </HintedActionIcon>
-                <HintedActionIcon
-                  variant="light"
-                  color="red"
-                  label={t("common:actions.delete")}
-                  loading={deleteMutation.isPending}
-                  onClick={() => void handleDelete(schedule.id)}
-                >
-                  <IconTrash size={16} />
-                </HintedActionIcon>
-              </Group>
-            </Group>
-            <Group mt="xs" gap="xs" wrap="wrap">
-              <Badge size="sm" variant="light">
-                {t(`tasks:filters.${schedule.task_type}`)}
-              </Badge>
-              <SchedulePayloadSummary payload={schedule.payload} />
-            </Group>
-          </Paper>
-        ))}
-      </Stack>
+                <span className={classes.status} data-on={schedule.enabled ? "true" : "false"}>
+                  {schedule.enabled ? t("labels.enabled") : t("labels.disabled")}
+                </span>
+              </div>
+
+              <div className={classes.cron}>{schedule.cron}</div>
+
+              <div className={classes.facts}>
+                <div>
+                  <div className={classes.factLabel}>{t("labels.nextRun")}</div>
+                  <div className={classes.factValue}>
+                    {formatDateTime(schedule.next_run, t("labels.never"))}
+                  </div>
+                </div>
+                <div>
+                  <div className={classes.factLabel}>{t("labels.lastRun")}</div>
+                  <div className={classes.factValue}>
+                    {formatDateTime(schedule.last_run, t("labels.never"))}
+                  </div>
+                </div>
+              </div>
+
+              <div className={classes.payload}>
+                <SchedulePayloadSummary payload={schedule.payload} />
+              </div>
+
+              <div className={classes.foot}>
+                <div className={classes.actions}>
+                  <Switch
+                    size="xs"
+                    checked={schedule.enabled}
+                    onChange={() =>
+                      toggleMutation.mutate({
+                        path: { schedule_id: schedule.id },
+                        body: { enabled: !schedule.enabled },
+                      })
+                    }
+                    aria-label={schedule.name || t(`tasks:filters.${schedule.task_type}`)}
+                  />
+                  <HintedActionIcon
+                    variant="subtle"
+                    size="sm"
+                    label={t("actions.trigger")}
+                    loading={triggerMutation.isPending}
+                    onClick={() => triggerMutation.mutate({ path: { schedule_id: schedule.id } })}
+                  >
+                    <IconClockPlay size={15} />
+                  </HintedActionIcon>
+                  <HintedActionIcon
+                    variant="subtle"
+                    size="sm"
+                    label={t("common:actions.edit")}
+                    onClick={() => {
+                      setEditing(schedule);
+                      setEditName(schedule.name ?? "");
+                      setEditCron(schedule.cron);
+                      setEditEnabled(schedule.enabled);
+                    }}
+                  >
+                    <IconPencil size={15} />
+                  </HintedActionIcon>
+                  <HintedActionIcon
+                    variant="subtle"
+                    size="sm"
+                    label={t("common:actions.copyConfig")}
+                    onClick={() => openCreate(schedule)}
+                  >
+                    <IconCopy size={15} />
+                  </HintedActionIcon>
+                  <HintedActionIcon
+                    variant="subtle"
+                    size="sm"
+                    color="red"
+                    label={t("common:actions.delete")}
+                    loading={deleteMutation.isPending}
+                    onClick={() => void handleDelete(schedule.id)}
+                  >
+                    <IconTrash size={15} />
+                  </HintedActionIcon>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <Modal
         opened={createOpen}
