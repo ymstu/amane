@@ -1,15 +1,15 @@
 import { Anchor, Box, Button, Checkbox, Menu, Text } from "@mantine/core";
 import {
-  IconArchive,
+  IconArchiveFilled,
   IconArchiveOff,
-  IconChevronDown,
-  IconChevronRight,
-  IconDots,
-  IconExternalLink,
-  IconMail,
-  IconMailOpened,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
+  IconDotsFilled,
+  IconExternalLinkFilled,
+  IconMailFilled,
+  IconMailOpenedFilled,
   IconRefresh,
-  IconTrash,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -111,19 +111,19 @@ export function FeedArticle({
           label={t("reader.itemActions")}
           onClick={(event) => event.stopPropagation()}
         >
-          <IconDots size={16} />
+          <IconDotsFilled size={16} />
         </HintedActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Item
-          leftSection={unread ? <IconMailOpened size={14} /> : <IconMail size={14} />}
+          leftSection={unread ? <IconMailOpenedFilled size={14} /> : <IconMailFilled size={14} />}
           onClick={unread ? onMarkRead : onMarkUnread}
         >
           {unread ? t("actions.markRead") : t("actions.markUnread")}
         </Menu.Item>
         <Menu.Item
           leftSection={
-            item.ignored_at == null ? <IconArchive size={14} /> : <IconArchiveOff size={14} />
+            item.ignored_at == null ? <IconArchiveFilled size={14} /> : <IconArchiveOff size={14} />
           }
           onClick={item.ignored_at == null ? onIgnore : onUnignore}
         >
@@ -131,7 +131,7 @@ export function FeedArticle({
         </Menu.Item>
         {item.link != null && item.link !== "" && (
           <Menu.Item
-            leftSection={<IconExternalLink size={14} />}
+            leftSection={<IconExternalLinkFilled size={14} />}
             component="a"
             href={item.link}
             target="_blank"
@@ -142,7 +142,7 @@ export function FeedArticle({
           </Menu.Item>
         )}
         <Menu.Divider />
-        <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={onDelete}>
+        <Menu.Item color="red" leftSection={<IconTrashFilled size={14} />} onClick={onDelete}>
           {t("common:actions.delete")}
         </Menu.Item>
       </Menu.Dropdown>
@@ -179,7 +179,11 @@ export function FeedArticle({
         <div className={classes.main} onClick={onToggleExpand}>
           <div className={classes.numberRow}>
             <Box c="dimmed" style={{ display: "flex", flex: "none" }}>
-              {expanded ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+              {expanded ? (
+                <IconChevronDownFilled size={14} />
+              ) : (
+                <IconChevronRightFilled size={14} />
+              )}
             </Box>
             {number == null ? (
               <Text className={classes.noNumber}>{t("labels.noNumber")}</Text>

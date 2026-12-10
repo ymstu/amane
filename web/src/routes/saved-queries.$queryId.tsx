@@ -13,14 +13,14 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import {
-  IconAlertTriangle,
-  IconChevronDown,
-  IconChevronRight,
+  IconAlertTriangleFilled,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
   IconDatabaseOff,
-  IconDownload,
-  IconExternalLink,
-  IconPencil,
-  IconTrash,
+  IconDownloadFilled,
+  IconExternalLinkFilled,
+  IconPencilFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -199,7 +199,7 @@ function SavedQueryDataPage() {
             <Button
               size="xs"
               variant="default"
-              leftSection={<IconPencil size={14} />}
+              leftSection={<IconPencilFilled size={14} />}
               onClick={openEdit}
             >
               {t("common:actions.edit")}
@@ -212,7 +212,7 @@ function SavedQueryDataPage() {
                 rel="noreferrer"
                 size="xs"
                 variant="light"
-                leftSection={<IconExternalLink size={14} />}
+                leftSection={<IconExternalLinkFilled size={14} />}
               >
                 {entity === "actor" ? t("openActors") : t("openMeta")}
               </Button>
@@ -230,7 +230,7 @@ function SavedQueryDataPage() {
             <Button
               size="xs"
               variant="default"
-              leftSection={<IconDownload size={14} />}
+              leftSection={<IconDownloadFilled size={14} />}
               onClick={() => void downloadSavedQueryResult(id, t("common:toast.operationFailed"))}
             >
               {t("download")}
@@ -239,7 +239,7 @@ function SavedQueryDataPage() {
               size="xs"
               variant="subtle"
               color="red"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               loading={deleteMutation.isPending}
               onClick={() => void handleDelete()}
             >
@@ -273,7 +273,7 @@ function SavedQueryDataPage() {
           aria-expanded={sqlOpen}
         >
           <Box c="dimmed" style={{ display: "flex", lineHeight: 0 }}>
-            {sqlOpen ? <IconChevronDown size={15} /> : <IconChevronRight size={15} />}
+            {sqlOpen ? <IconChevronDownFilled size={15} /> : <IconChevronRightFilled size={15} />}
           </Box>
           <span className={classes.sqlLabel}>{t("fieldSql")}</span>
           {!sqlOpen && <span className={classes.sqlPreview}>{query.sql}</span>}
@@ -309,7 +309,7 @@ function SavedQueryDataPage() {
         ) : resultQuery.isError ? (
           <div className={classes.state}>
             <div className={classes.stateIcon}>
-              <IconAlertTriangle size={18} />
+              <IconAlertTriangleFilled size={18} />
             </div>
             <span className={classes.stateText}>{t("dataPageFailed")}</span>
           </div>

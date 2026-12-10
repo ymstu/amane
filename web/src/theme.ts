@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Card,
   Drawer,
   Menu,
@@ -78,6 +79,17 @@ export const theme = createTheme({
     fontWeight: "600",
   },
   components: {
+    Button: Button.extend({
+      defaultProps: { radius: "md" },
+      styles: {
+        root: {
+          fontWeight: 500,
+          letterSpacing: "0.01em",
+          transition: "filter 140ms ease-out, transform 140ms ease-out",
+        },
+      },
+    }),
+
     Drawer: Drawer.extend({
       styles: {
         // 抽屉的定位容器贴住视觉视口: 上沿取 --amane-vv-top, 高度取 --amane-vvh (理由见 docs/dev/frontend.md).

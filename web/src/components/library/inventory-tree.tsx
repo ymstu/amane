@@ -14,9 +14,9 @@ import { notifications } from "@mantine/notifications";
 import {
   IconArrowsDiagonal,
   IconArrowsDiagonalMinimize,
-  IconFile,
-  IconFolder,
-  IconFolderOpen,
+  IconFileFilled,
+  IconFolderFilled,
+  IconFolderOpenFilled,
 } from "@tabler/icons-react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -431,12 +431,12 @@ const InventoryNodeRow = memo(function InventoryNodeRow({
         >
           {node.kind === "dir" ? (
             isOpen ? (
-              <IconFolderOpen size={18} />
+              <IconFolderOpenFilled size={18} />
             ) : (
-              <IconFolder size={18} />
+              <IconFolderFilled size={18} />
             )
           ) : (
-            <IconFile size={18} />
+            <IconFileFilled size={18} />
           )}
           {node.kind === "symlink" ? (
             <Tooltip label={t("cleanup.symlinkHint")}>

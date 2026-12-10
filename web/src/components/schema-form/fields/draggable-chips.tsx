@@ -1,5 +1,5 @@
 import { ActionIcon, Badge, Box, Group } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconGripVertical, IconX } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconGripVertical, IconXFilled } from "@tabler/icons-react";
 import { Fragment, type DragEvent, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
@@ -130,7 +130,7 @@ export function DraggableChips<T>({
               // Prevent HTML5 drag starting from the remove control.
               draggable={false}
             >
-              <IconX size={10} />
+              <IconXFilled size={10} />
             </ActionIcon>
           ) : undefined
         }

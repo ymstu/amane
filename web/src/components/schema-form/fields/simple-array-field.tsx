@@ -1,5 +1,5 @@
 import { ActionIcon, Group, ScrollArea, Textarea, TextInput } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlusFilled } from "@tabler/icons-react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useState } from "react";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
@@ -224,7 +224,7 @@ function OrderedArrayBody({ value, onChange, long }: OrderedArrayBodyProps) {
           disabled={!newItem.trim()}
           aria-label="Add item"
         >
-          <IconPlus size={14} />
+          <IconPlusFilled size={14} />
         </ActionIcon>
       </Group>
     </>

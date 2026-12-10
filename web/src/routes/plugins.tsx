@@ -15,11 +15,11 @@ import {
   TextInput,
 } from "@mantine/core";
 import {
-  IconAlertCircle,
-  IconDownload,
-  IconPuzzle,
+  IconAlertCircleFilled,
+  IconDownloadFilled,
+  IconPuzzleFilled,
   IconReload,
-  IconSearch,
+  IconSearchFilled,
   IconUpload,
 } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -108,7 +108,7 @@ function PluginsPage() {
             </Button>
             <Button
               variant={plugins.length === 0 ? "default" : "filled"}
-              leftSection={<IconDownload size={16} />}
+              leftSection={<IconDownloadFilled size={16} />}
               onClick={() => setInstallOpen(true)}
             >
               {t("install")}
@@ -124,7 +124,7 @@ function PluginsPage() {
             value={searchInput}
             onChange={(event) => setSearchInput(event.currentTarget.value)}
             placeholder={t("searchPlaceholder")}
-            leftSection={<IconSearch size={15} />}
+            leftSection={<IconSearchFilled size={15} />}
             aria-label={t("searchPlaceholder")}
           />
           {filters.map((item) => (
@@ -150,7 +150,7 @@ function PluginsPage() {
         </Center>
       ) : null}
       {query.error ? (
-        <Alert icon={<IconAlertCircle size={18} />} color="red" variant="light">
+        <Alert icon={<IconAlertCircleFilled size={18} />} color="red" variant="light">
           {t("loadError")}
         </Alert>
       ) : null}
@@ -164,9 +164,12 @@ function PluginsPage() {
       ))}
       {!query.isLoading && !query.error && plugins.length === 0 ? (
         <div className={classes.empty}>
-          <IconPuzzle size={30} stroke={1} className={classes.emptyIcon} />
+          <IconPuzzleFilled size={30} stroke={1} className={classes.emptyIcon} />
           <p className={classes.emptyText}>{t("empty")}</p>
-          <Button leftSection={<IconDownload size={16} />} onClick={() => setInstallOpen(true)}>
+          <Button
+            leftSection={<IconDownloadFilled size={16} />}
+            onClick={() => setInstallOpen(true)}
+          >
             {t("install")}
           </Button>
         </div>

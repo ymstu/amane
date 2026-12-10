@@ -1,5 +1,5 @@
 import { Alert, Badge, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
-import { IconAlertCircle, IconSearch } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconSearchFilled } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
@@ -154,7 +154,7 @@ function CatalogKindPage() {
 
   if (!validKind) {
     return (
-      <Alert color="red" icon={<IconAlertCircle size={18} />}>
+      <Alert color="red" icon={<IconAlertCircleFilled size={18} />}>
         {t("common:status.error")}
       </Alert>
     );
@@ -245,7 +245,7 @@ function CatalogKindPage() {
           value={searchInput}
           onChange={(e) => handleSearchChange(e.currentTarget.value)}
           placeholder={t("browse.searchPlaceholder")}
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearchFilled size={16} />}
         />
         {supportsFavorite ? (
           <>

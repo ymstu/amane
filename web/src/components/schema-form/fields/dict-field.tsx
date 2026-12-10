@@ -9,7 +9,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useRef, useState, type FocusEvent } from "react";
 import { isEmptyDictValue } from "../encode";
@@ -164,7 +164,7 @@ export function DictField({
                     disabled={!newKey.trim()}
                     aria-label="Add entry"
                   >
-                    <IconPlus size={14} />
+                    <IconPlusFilled size={14} />
                   </ActionIcon>
                 </Group>
               )}
@@ -219,7 +219,7 @@ export function DictField({
                             onClick={() => handleRemove(key)}
                             aria-label={`Remove ${key}`}
                           >
-                            <IconTrash size={14} />
+                            <IconTrashFilled size={14} />
                           </ActionIcon>
                         ) : (
                           <div style={{ width: 28 }} />
@@ -276,7 +276,7 @@ export function DictField({
                             onClick={() => handleRemove(key)}
                             aria-label={`Remove ${key}`}
                           >
-                            <IconTrash size={14} />
+                            <IconTrashFilled size={14} />
                           </ActionIcon>
                         )}
                       </Group>

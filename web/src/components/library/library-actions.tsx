@@ -1,11 +1,11 @@
 import { Group, Menu, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconAdjustmentsHorizontal,
-  IconCopy,
+  IconAdjustmentsHorizontalFilled,
+  IconCopyFilled,
   IconFolderDown,
   IconScan,
-  IconTrash,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -153,7 +153,7 @@ export function LibraryActionButtons({
         <BroomIcon size={16} />
       </HintedActionIcon>
       <HintedActionIcon variant="light" onClick={onConfigure} label={t("configureLibrary")}>
-        <IconAdjustmentsHorizontal size={16} />
+        <IconAdjustmentsHorizontalFilled size={16} />
       </HintedActionIcon>
       {onCopyConfig && (
         <HintedActionIcon
@@ -161,7 +161,7 @@ export function LibraryActionButtons({
           onClick={onCopyConfig}
           label={t("common:actions.copyConfig")}
         >
-          <IconCopy size={16} />
+          <IconCopyFilled size={16} />
         </HintedActionIcon>
       )}
       <HintedActionIcon
@@ -171,7 +171,7 @@ export function LibraryActionButtons({
         onClick={() => void handleDelete()}
         label={t("deleteLibrary.tooltip")}
       >
-        <IconTrash size={16} />
+        <IconTrashFilled size={16} />
       </HintedActionIcon>
       <CleanupPanel library={library} opened={cleanupOpen} onClose={() => setCleanupOpen(false)} />
     </Group>

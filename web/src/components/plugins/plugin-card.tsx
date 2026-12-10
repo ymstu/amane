@@ -1,5 +1,5 @@
 import { Card, Group, Stack, Switch } from "@mantine/core";
-import { IconPuzzleFilled, IconSettings, IconTrash } from "@tabler/icons-react";
+import { IconPuzzleFilled, IconSettingsFilled, IconTrashFilled } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginResponse } from "@/client/types.gen";
@@ -120,7 +120,7 @@ export function PluginCard({ plugin }: { plugin: PluginResponse }) {
                 onClick={() => setSettingsOpen(true)}
                 label={t("settings")}
               >
-                <IconSettings size={16} />
+                <IconSettingsFilled size={16} />
               </HintedActionIcon>
             ) : null}
             <HintedActionIcon
@@ -131,7 +131,7 @@ export function PluginCard({ plugin }: { plugin: PluginResponse }) {
               label={t("uninstall")}
               disabled={pending}
             >
-              <IconTrash size={16} />
+              <IconTrashFilled size={16} />
             </HintedActionIcon>
           </Group>
         </div>

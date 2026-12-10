@@ -11,7 +11,13 @@ import {
   Tooltip,
   UnstyledButton,
 } from "@mantine/core";
-import { IconChevronRight, IconEye, IconEyeOff, IconFile, IconFolder } from "@tabler/icons-react";
+import {
+  IconChevronRightFilled,
+  IconEyeFilled,
+  IconEyeOff,
+  IconFileFilled,
+  IconFolderFilled,
+} from "@tabler/icons-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FileItem } from "@/client/types.gen";
@@ -189,7 +195,7 @@ export function FileBrowser({
               onClick={() => setShowHidden(!showHidden)}
               aria-label={t("toggleHidden")}
             >
-              {showHidden ? <IconEye size={16} /> : <IconEyeOff size={16} />}
+              {showHidden ? <IconEyeFilled size={16} /> : <IconEyeOff size={16} />}
             </Button>
           </Tooltip>
           <Button type="submit" size="sm">
@@ -212,7 +218,7 @@ export function FileBrowser({
             if (index === MIN_FIRST) {
               return (
                 <Group key="ellipsis" gap={2} wrap="nowrap" style={{ flexShrink: 0 }}>
-                  <IconChevronRight size={12} style={{ flexShrink: 0, opacity: 0.6 }} />
+                  <IconChevronRightFilled size={12} style={{ flexShrink: 0, opacity: 0.6 }} />
                   <Text size="sm" c="dimmed" px={4}>
                     ...
                   </Text>
@@ -224,7 +230,9 @@ export function FileBrowser({
           const targetPath = canonicalAncestor(parts, index);
           return (
             <Group key={targetPath} gap={2} wrap="nowrap" style={{ flexShrink: 0 }}>
-              {index > 0 && <IconChevronRight size={12} style={{ flexShrink: 0, opacity: 0.6 }} />}
+              {index > 0 && (
+                <IconChevronRightFilled size={12} style={{ flexShrink: 0, opacity: 0.6 }} />
+              )}
               <UnstyledButton
                 onClick={() => handleBreadcrumbClick(targetPath)}
                 px={4}
@@ -322,13 +330,13 @@ export function FileBrowser({
                         />
                       )}
                       {item.type === "directory" ? (
-                        <IconFolder
+                        <IconFolderFilled
                           size={16}
                           color="var(--mantine-color-blue-6)"
                           style={{ flexShrink: 0 }}
                         />
                       ) : (
-                        <IconFile
+                        <IconFileFilled
                           size={16}
                           color="var(--mantine-color-dimmed)"
                           style={{ flexShrink: 0 }}
@@ -348,7 +356,7 @@ export function FileBrowser({
                         {item.name}
                       </Text>
                       {item.type === "directory" && (
-                        <IconChevronRight
+                        <IconChevronRightFilled
                           size={14}
                           color="var(--mantine-color-dimmed)"
                           style={{ flexShrink: 0 }}

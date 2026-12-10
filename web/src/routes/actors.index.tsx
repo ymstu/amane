@@ -6,7 +6,7 @@ import {
   TextInput,
   UnstyledButton,
 } from "@mantine/core";
-import { IconArrowRight, IconFilter, IconSearch } from "@tabler/icons-react";
+import { IconArrowRight, IconFilterFilled, IconSearchFilled } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
@@ -383,7 +383,7 @@ function ActorsIndexPage() {
       onClick={() => setBrowseFilterOpen("actors", !advancedOpen)}
       label={t("search.advanced")}
     >
-      <IconFilter size={16} />
+      <IconFilterFilled size={16} />
     </HintedActionIcon>
   );
 
@@ -469,7 +469,7 @@ function ActorsIndexPage() {
           value={searchInput}
           onChange={(e) => handleSearchChange(e.currentTarget.value)}
           placeholder={t("actors.searchPlaceholder")}
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearchFilled size={16} />}
           w="100%"
         />
       }

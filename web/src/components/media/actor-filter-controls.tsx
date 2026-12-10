@@ -1,5 +1,5 @@
 import { Checkbox, Group, Input, Text, TextInput } from "@mantine/core";
-import { IconId, IconUser } from "@tabler/icons-react";
+import { IconIdFilled, IconUserFilled } from "@tabler/icons-react";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ActorGender } from "@/client/types.gen";
@@ -174,7 +174,7 @@ export function ActorFilterControls({ opened, filters, onChange }: ActorFilterCo
 
   return (
     <BrowseFilterPanel opened={opened}>
-      <BrowseFilterSection label={t("actors.filterBasics")} icon={<IconUser size={16} />}>
+      <BrowseFilterSection label={t("actors.filterBasics")} icon={<IconUserFilled size={16} />}>
         <div className={classes.basics}>
           <Checkbox.Group
             label={t("browse.person.gender")}
@@ -225,7 +225,7 @@ export function ActorFilterControls({ opened, filters, onChange }: ActorFilterCo
           </div>
         </div>
       </BrowseFilterSection>
-      <BrowseFilterSection label={t("actors.filterProfile")} icon={<IconId size={16} />}>
+      <BrowseFilterSection label={t("actors.filterProfile")} icon={<IconIdFilled size={16} />}>
         <Group gap="md" align="flex-start" wrap="wrap">
           <RangeInputs
             label={t("actors.age")}

@@ -1,5 +1,5 @@
 import { Button, Code, Loader, Text } from "@mantine/core";
-import { IconChevronRight } from "@tabler/icons-react";
+import { IconChevronRightFilled } from "@tabler/icons-react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -279,7 +279,7 @@ function TaskTreeNode({
             </span>
           ) : null}
           <span className={classes.chevron} data-open={open || undefined} aria-hidden>
-            <IconChevronRight size={16} />
+            <IconChevronRightFilled size={16} />
           </span>
           <span className={classes.typeIcon} aria-hidden>
             <TypeIcon size={14} />

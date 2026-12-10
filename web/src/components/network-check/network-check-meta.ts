@@ -1,4 +1,9 @@
-import { IconAlertTriangle, IconCircleCheck, IconHelpCircle, type Icon } from "@tabler/icons-react";
+import {
+  IconAlertTriangleFilled,
+  IconCircleCheckFilled,
+  IconHelpCircleFilled,
+  type Icon,
+} from "@tabler/icons-react";
 import type { ParseKeys } from "i18next";
 import type { ConnectivityStatus, SkipReason, SourceKind } from "@/client/types.gen";
 import { exhaustiveRecord } from "@/lib/exhaustive";
@@ -21,9 +26,9 @@ export const STATUS_COLOR = exhaustiveRecord<ConnectivityStatus>()({
 
 /** 状态图标与颜色并用: 只靠色相区分结论对色觉障碍用户不成立. */
 export const STATUS_ICON = exhaustiveRecord<ConnectivityStatus>()({
-  ok: IconCircleCheck,
-  failed: IconAlertTriangle,
-  skipped: IconHelpCircle,
+  ok: IconCircleCheckFilled,
+  failed: IconAlertTriangleFilled,
+  skipped: IconHelpCircleFilled,
 } as const) satisfies Record<ConnectivityStatus, Icon>;
 
 export const STATUS_LABEL_KEY = exhaustiveRecord<ConnectivityStatus>()({

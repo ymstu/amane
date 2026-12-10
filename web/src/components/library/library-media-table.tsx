@@ -11,7 +11,13 @@ import {
   type MantineBreakpoint,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconDots, IconFolderDown, IconForms, IconRefresh, IconTrash } from "@tabler/icons-react";
+import {
+  IconDotsFilled,
+  IconFolderDown,
+  IconForms,
+  IconRefresh,
+  IconTrashFilled,
+} from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -354,7 +360,7 @@ export function LibraryMediaTable({
                   size="xs"
                   variant="light"
                   color="red"
-                  leftSection={<IconTrash size={14} />}
+                  leftSection={<IconTrashFilled size={14} />}
                   loading={busy}
                   disabled={selected.size === 0}
                 >
@@ -529,7 +535,7 @@ export function LibraryMediaTable({
                           size="sm"
                           aria-label={t("cleanup.deleteMenu")}
                         >
-                          <IconTrash size={16} />
+                          <IconTrashFilled size={16} />
                         </ActionIcon>
                       </Menu.Target>
                       <Menu.Dropdown>
@@ -546,7 +552,7 @@ export function LibraryMediaTable({
                     <Menu position="bottom-end" withinPortal>
                       <Menu.Target>
                         <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                          <IconDots size={14} />
+                          <IconDotsFilled size={14} />
                         </ActionIcon>
                       </Menu.Target>
                       <Menu.Dropdown>

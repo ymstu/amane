@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Checkbox, Combobox, Group, Text, useCombobox } from "@mantine/core";
-import { IconMinus, IconPlus } from "@tabler/icons-react";
+import { IconMinus, IconPlusFilled } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -164,7 +164,7 @@ export function UserTagActions({
             aria-label={t("detail.addUserTag")}
             onClick={() => addBox.toggleDropdown()}
           >
-            <IconPlus size={12} />
+            <IconPlusFilled size={12} />
           </ActionIcon>
         </Combobox.Target>
         <Combobox.Dropdown>

@@ -15,13 +15,13 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconBookmark,
-  IconChevronDown,
-  IconChevronRight,
-  IconDownload,
-  IconExternalLink,
-  IconTable,
-  IconTrash,
+  IconBookmarkFilled,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
+  IconDownloadFilled,
+  IconExternalLinkFilled,
+  IconTableFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -93,7 +93,7 @@ function SavedQueryRow({ item, onChanged }: { item: SavedQueryResponse; onChange
         <UnstyledButton onClick={() => setOpen((v) => !v)} style={{ textAlign: "left" }}>
           <Group gap="sm" wrap="nowrap" align="flex-start">
             <Box c="dimmed" pt={2} style={{ display: "flex", lineHeight: 0 }}>
-              {open ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
+              {open ? <IconChevronDownFilled size={16} /> : <IconChevronRightFilled size={16} />}
             </Box>
             <Stack gap={6} style={{ minWidth: 0, flex: 1 }}>
               <Text size="sm" fw={600} lineClamp={2} style={{ lineHeight: 1.35 }}>
@@ -139,7 +139,7 @@ function SavedQueryRow({ item, onChanged }: { item: SavedQueryResponse; onChange
               rel="noreferrer"
               size="compact-sm"
               variant="light"
-              leftSection={<IconExternalLink size={14} />}
+              leftSection={<IconExternalLinkFilled size={14} />}
             >
               {t(SAVED_QUERY_OPEN_LABEL_KEY[item.entity], { ns: "savedQueries" })}
             </Button>
@@ -151,14 +151,14 @@ function SavedQueryRow({ item, onChanged }: { item: SavedQueryResponse; onChange
             rel="noreferrer"
             size="compact-sm"
             variant="light"
-            leftSection={<IconTable size={14} />}
+            leftSection={<IconTableFilled size={14} />}
           >
             {t(SAVED_QUERY_OPEN_LABEL_KEY.data, { ns: "savedQueries" })}
           </Button>
           <Button
             size="compact-sm"
             variant="default"
-            leftSection={<IconBookmark size={14} />}
+            leftSection={<IconBookmarkFilled size={14} />}
             loading={persistMutation.isPending}
             onClick={() => persistMutation.mutate({ body: { action: "persist", ids: [item.id] } })}
           >
@@ -167,7 +167,7 @@ function SavedQueryRow({ item, onChanged }: { item: SavedQueryResponse; onChange
           <Button
             size="compact-sm"
             variant="default"
-            leftSection={<IconDownload size={14} />}
+            leftSection={<IconDownloadFilled size={14} />}
             onClick={() =>
               void downloadSavedQueryResult(item.id, t("common:toast.operationFailed"))
             }
@@ -178,7 +178,7 @@ function SavedQueryRow({ item, onChanged }: { item: SavedQueryResponse; onChange
             size="compact-sm"
             variant="subtle"
             color="red"
-            leftSection={<IconTrash size={14} />}
+            leftSection={<IconTrashFilled size={14} />}
             loading={deleteMutation.isPending}
             onClick={() => void handleDelete()}
           >
@@ -228,7 +228,7 @@ export function SavedQueryManager({ sessionId }: { sessionId: number | null }) {
     >
       <Menu.Target>
         <HintedActionIcon variant="light" size="md" label={t("presets")}>
-          <IconBookmark size={16} />
+          <IconBookmarkFilled size={16} />
         </HintedActionIcon>
       </Menu.Target>
       <Menu.Dropdown p="md">

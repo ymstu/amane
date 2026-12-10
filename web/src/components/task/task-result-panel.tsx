@@ -1,11 +1,11 @@
 import { Alert, Badge, Group, Stack, Text, ThemeIcon } from "@mantine/core";
 import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconCheck,
-  IconDatabase,
-  IconExternalLink,
-  IconUser,
+  IconAlertCircleFilled,
+  IconAlertTriangleFilled,
+  IconCheckFilled,
+  IconDatabaseFilled,
+  IconExternalLinkFilled,
+  IconUserFilled,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -203,7 +203,7 @@ function ResultHeadline({
     <Alert
       color="red"
       variant="light"
-      icon={<IconAlertCircle size={16} />}
+      icon={<IconAlertCircleFilled size={16} />}
       title={t("result.headline")}
     >
       <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
@@ -227,7 +227,7 @@ function MetadataLink({ metadataId }: { metadataId: number | null }) {
   return (
     <Group gap="sm" wrap="nowrap">
       <ThemeIcon size="md" radius="md" variant="light" color="teal">
-        <IconExternalLink size={14} />
+        <IconExternalLinkFilled size={14} />
       </ThemeIcon>
       <div style={{ minWidth: 0 }}>
         <Text size="xs" c="dimmed" lh={1.3}>
@@ -257,7 +257,7 @@ function ActorLink({ actorId }: { actorId: number | null | undefined }) {
   return (
     <Group gap="sm" wrap="nowrap">
       <ThemeIcon size="md" radius="md" variant="light" color="teal">
-        <IconUser size={14} />
+        <IconUserFilled size={14} />
       </ThemeIcon>
       <div style={{ minWidth: 0 }}>
         <Text size="xs" c="dimmed" lh={1.3}>
@@ -338,7 +338,7 @@ function OrganizeConflicts({ result }: { result: OrganizeResult }) {
     <Stack gap={6}>
       <Group gap={6} wrap="nowrap">
         <ThemeIcon size={22} radius="sm" variant="light" color="orange">
-          <IconAlertTriangle size={14} />
+          <IconAlertTriangleFilled size={14} />
         </ThemeIcon>
         <Text size="sm" fw={600}>
           {t("result.organize.conflicts")}
@@ -474,11 +474,11 @@ function outcomeColor(outcome: SiteOutcomeKind): string {
 function outcomeIcon(outcome: SiteOutcomeKind) {
   switch (outcome) {
     case "failed":
-      return <IconAlertCircle size={12} />;
+      return <IconAlertCircleFilled size={12} />;
     case "ok":
-      return <IconCheck size={12} />;
+      return <IconCheckFilled size={12} />;
     case "cache_hit":
-      return <IconDatabase size={12} />;
+      return <IconDatabaseFilled size={12} />;
     default:
       return assertNever(outcome);
   }

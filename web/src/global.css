@@ -164,6 +164,69 @@ a {
   }
 }
 
+/* ---------------- 按钮与分段控件 ---------------- */
+
+/* Primary: 蓝渐变 + 内高光 + 蓝色投影, 每屏唯一主行动 (DESIGN.md 第 6 节).
+   Mantine 的默认变体 (filled) 不带 data-variant, 因此按"无变体属性"命中. */
+.mantine-Button-root:not([data-variant]) {
+  background: linear-gradient(180deg, #5b96ff 0%, #3574e6 100%);
+  box-shadow:
+    0 6px 18px rgba(47, 107, 221, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.mantine-Button-root:not([data-variant]):hover {
+  background: linear-gradient(180deg, #6ba2ff 0%, #3f7deb 100%);
+}
+
+.mantine-Button-root:not([data-variant]):active {
+  transform: translateY(1px);
+}
+
+/* Default: surface-2 底 + 1px 边框, 次级操作. */
+.mantine-Button-root[data-variant="default"] {
+  background: var(--am-surface-2);
+  border-color: var(--am-border);
+  color: var(--am-text-2);
+}
+
+.mantine-Button-root[data-variant="default"]:hover {
+  background: var(--am-surface-3);
+  border-color: var(--am-border-strong);
+  color: var(--am-text);
+}
+
+/* Ghost: 面板内操作与页头弱操作. */
+.mantine-Button-root[data-variant="subtle"] {
+  color: var(--am-text-2);
+}
+
+.mantine-Button-root[data-variant="subtle"]:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--am-text);
+}
+
+/* 分段控件: 深底滑块, 不做整块描边. */
+.mantine-SegmentedControl-root {
+  background: var(--am-surface);
+  border: 1px solid var(--am-border-soft);
+}
+
+.mantine-SegmentedControl-indicator {
+  background: var(--am-surface-3);
+  border: 1px solid var(--am-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.mantine-SegmentedControl-label {
+  font-size: 11.5px;
+  color: var(--am-text-3);
+}
+
+.mantine-SegmentedControl-label[data-active] {
+  color: var(--am-text);
+}
+
 /* ---------------- 面板与标签 ---------------- */
 
 .am-panel {

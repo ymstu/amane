@@ -1,16 +1,20 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Box, Button, Drawer, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconList, IconRss } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { notifications } from "@mantine/notifications";
+import { IconListFilled, IconRefresh, IconRss, IconSettingsFilled } from "@tabler/icons-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { listFeedsOptions } from "@/client/@tanstack/react-query.gen";
+import { listFeedsOptions, listFeedsQueryKey } from "@/client/@tanstack/react-query.gen";
+import { pollFeed } from "@/client/sdk.gen";
 import type { FeedItemReadState, FeedItemState } from "@/client/types.gen";
 import { ListDefaultActions } from "@/components/common/list-default-actions";
 import { FeedReader } from "@/components/feeds/feed-reader";
 import { FeedSidebar } from "@/components/feeds/feed-sidebar";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
+import { extractErrorMessage } from "@/lib/api-error";
 import { feedsSearchSchema } from "@/lib/feeds/browse";
 import { sumFeedUnread, UNGROUPED_GROUP } from "@/lib/feeds/groups";
 import { feedListDefaults } from "@/lib/nav-defaults";
@@ -26,9 +30,11 @@ function FeedsPage() {
   const { t } = useTranslation(["feeds", "common"]);
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
+  const queryClient = useQueryClient();
   const { data, isLoading } = useQuery(listFeedsOptions());
   const feeds = data?.items ?? [];
   const [mobileNav, mobileNavHandlers] = useDisclosure(false);
+  const [refreshingAll, setRefreshingAll] = useState(false);
 
   function patchSearch(
     patch: Partial<{
@@ -42,6 +48,30 @@ function FeedsPage() {
     }>,
   ) {
     void navigate({ search: (prev) => ({ ...prev, ...patch }) });
+  }
+
+  /** 全部刷新: 逐个触发已启用的源, 单源失败不中断其余源. */
+  async function refreshAll() {
+    const targets = feeds.filter((feed) => feed.enabled);
+    if (targets.length === 0 || refreshingAll) return;
+    setRefreshingAll(true);
+    let failed = 0;
+    for (const feed of targets) {
+      try {
+        await pollFeed({ path: { feed_id: feed.id }, throwOnError: true });
+      } catch (error) {
+        failed += 1;
+        notifications.show({
+          message: extractErrorMessage(error, t("common:toast.operationFailed")),
+          color: "red",
+        });
+      }
+    }
+    await queryClient.invalidateQueries({ queryKey: listFeedsQueryKey() });
+    setRefreshingAll(false);
+    if (failed === 0) {
+      notifications.show({ message: t("common:toast.feedPolled"), color: "blue" });
+    }
   }
 
   const sidebar = (
@@ -73,17 +103,35 @@ function FeedsPage() {
         count={t("pageCount", { sources: feeds.length, unread: sumFeedUnread(feeds) })}
         description={t("pageDescription")}
         actions={
-          <Group gap="sm" wrap="nowrap">
+          <Group gap="xs" wrap="nowrap">
             <Button
               hiddenFrom="md"
               variant="default"
               size="sm"
-              leftSection={<IconList size={16} />}
+              leftSection={<IconListFilled size={15} />}
               onClick={mobileNavHandlers.open}
             >
               {t("sidebar.title")}
             </Button>
             <ListDefaultActions update={{ key: "feeds", value: feedListDefaults(search) }} />
+            <Button
+              component={Link}
+              to="/feeds/sources"
+              variant="default"
+              size="sm"
+              leftSection={<IconSettingsFilled size={15} />}
+            >
+              {t("goToManage")}
+            </Button>
+            <Button
+              size="sm"
+              leftSection={<IconRefresh size={15} />}
+              loading={refreshingAll}
+              disabled={feeds.length === 0}
+              onClick={() => void refreshAll()}
+            >
+              {t("refreshAll")}
+            </Button>
           </Group>
         }
       />
@@ -100,11 +148,7 @@ function FeedsPage() {
           </Button>
         </Box>
       ) : (
-        <Group align="stretch" gap={0} wrap="nowrap" className={classes.layout}>
-          {/* md 而非 sm: 768px 时导航栏同时展开, 260px 侧栏会把阅读列压到 460px. */}
-          <Box visibleFrom="md" className={classes.sidebar}>
-            {sidebar}
-          </Box>
+        <Group align="stretch" gap="md" wrap="nowrap" className={classes.layout}>
           <Box className={classes.reader}>
             <FeedReader
               feeds={feeds}
@@ -122,6 +166,10 @@ function FeedsPage() {
               onDedupeChange={(dedupe) => patchSearch({ nodedupe: dedupe ? undefined : true })}
               onOpenFeed={(feed) => patchSearch({ feed: feed.id, group: undefined, page: 1 })}
             />
+          </Box>
+          {/* 源清单在右侧: 主任务读新作, 源只是切换维度 (DESIGN.md 订阅屏). md 而非 sm: 768px 时导航栏同时展开, 会把阅读列压到 460px. */}
+          <Box visibleFrom="md" className={classes.sidebar}>
+            {sidebar}
           </Box>
         </Group>
       )}

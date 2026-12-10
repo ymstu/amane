@@ -6,7 +6,7 @@
  * 提交期间按钮进入 loading, 不阻塞同页其它行.
  */
 
-import { IconStar } from "@tabler/icons-react";
+import { IconStarFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 
@@ -40,7 +40,11 @@ export function FavoriteStarButton({
       label={active ? t("favorite.remove") : t("favorite.add")}
       onClick={onToggle}
     >
-      {isFavorite ? <IconStar size={iconSize} fill="currentColor" /> : <IconStar size={iconSize} />}
+      {isFavorite ? (
+        <IconStarFilled size={iconSize} fill="currentColor" />
+      ) : (
+        <IconStarFilled size={iconSize} />
+      )}
     </HintedActionIcon>
   );
 }

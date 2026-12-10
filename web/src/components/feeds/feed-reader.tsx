@@ -4,7 +4,6 @@ import {
   Checkbox,
   Drawer,
   Group,
-  SegmentedControl,
   Stack,
   Switch,
   Text,
@@ -13,17 +12,17 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconAdjustmentsHorizontal,
-  IconArchive,
+  IconAdjustmentsHorizontalFilled,
+  IconArchiveFilled,
   IconArchiveOff,
   IconArrowsDiagonal,
   IconArrowsDiagonalMinimize,
-  IconMail,
-  IconMailOpened,
+  IconMailFilled,
+  IconMailOpenedFilled,
   IconRefresh,
   IconRss,
-  IconSearch,
-  IconTrash,
+  IconSearchFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -46,6 +45,7 @@ import type {
 } from "@/client/types.gen";
 import { ListPagination } from "@/components/common/list-pagination";
 import { PageSizeSelect } from "@/components/common/page-size-select";
+import { FilterChip } from "@/components/common/filter-chip";
 import { SelectionBar } from "@/components/common/selection-bar";
 import { useIdSelection } from "@/hooks/use-id-selection";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
@@ -662,24 +662,36 @@ export function FeedReader({
   );
 
   // 筛选控件只在窄屏的面板与宽屏的标题行之间渲染一处: 两处都渲染会让同一个输入框在 DOM 里存在两个.
+  const stateChips = (
+    <div className={classes.chipRow}>
+      {FEED_ITEM_STATES.map((value) => (
+        <FilterChip
+          key={value}
+          label={t(`historyStates.${value}`)}
+          active={state === value}
+          onClick={() => changeState(value)}
+        />
+      ))}
+    </div>
+  );
+
+  const readChips = (
+    <div className={classes.chipRow}>
+      {FEED_ITEM_READ_STATES.map((value) => (
+        <FilterChip
+          key={value}
+          label={t(`historyReadStates.${value}`)}
+          active={read === value}
+          onClick={() => changeRead(value)}
+        />
+      ))}
+    </div>
+  );
+
   const filters = (
     <>
-      <SegmentedControl
-        value={state}
-        onChange={changeState}
-        data={FEED_ITEM_STATES.map((value) => ({
-          value,
-          label: t(`historyStates.${value}`),
-        }))}
-      />
-      <SegmentedControl
-        value={read}
-        onChange={changeRead}
-        data={FEED_ITEM_READ_STATES.map((value) => ({
-          value,
-          label: t(`historyReadStates.${value}`),
-        }))}
-      />
+      {stateChips}
+      {readChips}
       <TextInput
         value={searchInput}
         onChange={(event) => setSearchInput(event.currentTarget.value)}
@@ -690,8 +702,8 @@ export function FeedReader({
         }}
         onBlur={applySearch}
         placeholder={t("historySearchPlaceholder")}
-        leftSection={<IconSearch size={16} />}
-        w={{ base: "100%", sm: 240 }}
+        leftSection={<IconSearchFilled size={16} />}
+        w={{ base: "100%", sm: 260 }}
       />
       <Switch
         size="sm"
@@ -753,17 +765,13 @@ export function FeedReader({
             aria-label={t("common:actions.filters")}
             onClick={openFilters}
           >
-            <IconAdjustmentsHorizontal size={18} />
+            <IconAdjustmentsHorizontalFilled size={18} />
           </ActionIcon>
         </Group>
       ) : (
         <>
           <div className={classes.toolbar}>
             <div className={classes.toolbarFilters}>{filters}</div>
-            <div className={classes.toolbarRight}>
-              {expandButton}
-              {pageSizeSelect}
-            </div>
           </div>
 
           <div className={classes.metaRow}>
@@ -776,6 +784,10 @@ export function FeedReader({
                 {t("reader.shortcutHint")}
               </Text>
             )}
+            <Group gap="xs" ml="auto" wrap="nowrap">
+              {expandButton}
+              {pageSizeSelect}
+            </Group>
           </div>
         </>
       )}
@@ -785,7 +797,7 @@ export function FeedReader({
           <Button
             size="xs"
             variant="light"
-            leftSection={<IconMailOpened size={14} />}
+            leftSection={<IconMailOpenedFilled size={14} />}
             loading={readMutation.isPending}
             disabled={selectedIds.length === 0 || busy}
             onClick={() => setRead("read", selectedIds)}
@@ -797,7 +809,7 @@ export function FeedReader({
           <Button
             size="xs"
             variant="light"
-            leftSection={<IconMail size={14} />}
+            leftSection={<IconMailFilled size={14} />}
             loading={readMutation.isPending}
             disabled={selectedIds.length === 0 || busy}
             onClick={() => setRead("unread", selectedIds)}
@@ -809,7 +821,7 @@ export function FeedReader({
           <Button
             size="xs"
             variant="light"
-            leftSection={<IconArchive size={14} />}
+            leftSection={<IconArchiveFilled size={14} />}
             loading={batchMutation.isPending}
             disabled={selectedIds.length === 0 || busy}
             onClick={() => batchMutation.mutate({ action: "ignore", ids: selectedIds })}
@@ -833,7 +845,7 @@ export function FeedReader({
           size="xs"
           variant="light"
           color="red"
-          leftSection={<IconTrash size={14} />}
+          leftSection={<IconTrashFilled size={14} />}
           loading={batchMutation.isPending}
           disabled={selectedIds.length === 0 || busy}
           onClick={() => void deleteIds(selectedIds)}

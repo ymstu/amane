@@ -14,7 +14,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArrowBackUp, IconDownload, IconExternalLink } from "@tabler/icons-react";
+import { IconArrowBackUp, IconDownloadFilled, IconExternalLinkFilled } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -441,7 +441,7 @@ export function MergeDialog({ metadata, opened, onClose, onMerged }: MergeDialog
                   <Button
                     variant="subtle"
                     size="compact-xs"
-                    leftSection={<IconDownload size={14} />}
+                    leftSection={<IconDownloadFilled size={14} />}
                     onClick={() => setLoadAll(true)}
                   >
                     {t("merge.loadAllImages")}
@@ -841,7 +841,7 @@ function MediaPreview({
             lineClamp={1}
             onClick={(e) => e.stopPropagation()}
           >
-            {url} <IconExternalLink size={11} style={{ verticalAlign: "middle" }} />
+            {url} <IconExternalLinkFilled size={11} style={{ verticalAlign: "middle" }} />
           </Anchor>
         ))}
       </Stack>
@@ -912,7 +912,7 @@ function MediaPlaceholder({
               event.currentTarget.style.color = "var(--mantine-color-dimmed)";
             }}
           >
-            <IconDownload size={14} />
+            <IconDownloadFilled size={14} />
           </Box>
         ))}
         {rest > 0 && (

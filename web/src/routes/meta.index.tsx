@@ -3,10 +3,10 @@ import { ActionIcon, Alert, Button, Group, SegmentedControl, Text, TextInput } f
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconFilter,
+  IconFilterFilled,
   IconRefresh,
-  IconSearch,
-  IconSparkles,
+  IconSearchFilled,
+  IconSparklesFilled,
 } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -462,10 +462,10 @@ function MetaIndexPage() {
               leftSection={
                 semanticMode ? (
                   <span className={classes.glowIcon}>
-                    <IconSparkles size={16} />
+                    <IconSparklesFilled size={16} />
                   </span>
                 ) : (
-                  <IconSearch size={16} />
+                  <IconSearchFilled size={16} />
                 )
               }
               rightSection={
@@ -498,7 +498,7 @@ function MetaIndexPage() {
               className={classes.semanticToggle}
               leftSection={
                 <span className={classes.glowIcon}>
-                  <IconSparkles size={16} />
+                  <IconSparklesFilled size={16} />
                 </span>
               }
               onClick={toggleSemantic}
@@ -519,7 +519,7 @@ function MetaIndexPage() {
               onClick={() => setBrowseFilterOpen("meta", !advancedOpen)}
               label={t("search.advanced")}
             >
-              <IconFilter size={16} />
+              <IconFilterFilled size={16} />
             </HintedActionIcon>
           )}
           {search.sort_by === "random" && !semanticMode && (

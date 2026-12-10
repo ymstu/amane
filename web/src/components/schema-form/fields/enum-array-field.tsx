@@ -1,5 +1,5 @@
 import { Button, Checkbox, Group, Stack } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlusFilled } from "@tabler/icons-react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useEnumI18n } from "../hooks";
@@ -58,7 +58,7 @@ export function EnumArrayField({
                         size="compact-xs"
                         variant="outline"
                         color="gray"
-                        leftSection={<IconPlus size={12} />}
+                        leftSection={<IconPlusFilled size={12} />}
                         style={{ borderStyle: "dashed" }}
                         onClick={() => field.handleChange([...selected, opt])}
                       >

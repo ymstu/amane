@@ -2,7 +2,7 @@ import { Box, Group, Text, Tooltip } from "@mantine/core";
 import {
   IconArrowDown,
   IconArrowUp,
-  IconClock,
+  IconClockFilled,
   IconDatabaseImport,
   IconDatabaseExport,
   IconPercentage,
@@ -109,7 +109,7 @@ export function RequestUsageBar({ usage }: { usage: RequestTokenUsage }) {
           display={formatDuration(duration)}
           exact={`${duration.toLocaleString()} ms`}
           color="gray"
-          Icon={IconClock}
+          Icon={IconClockFilled}
         />
       )}
     </Group>

@@ -11,6 +11,7 @@
   "empty": "暂无订阅源",
   "emptyHint": "添加抓取地址后，新作会按拉取间隔汇总到这里。",
   "goToManage": "管理订阅源",
+  "refreshAll": "全部刷新",
   "searchSources": "筛选名称、地址或分组",
   "newFeed": "添加订阅源",
   "editFeed": "编辑订阅源",

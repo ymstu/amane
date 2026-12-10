@@ -1,6 +1,6 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
-import { IconAlertCircle, IconFilter } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconFilterFilled } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -72,7 +72,7 @@ function FacetDetailPage() {
 
   if (!validKind || !validId) {
     return (
-      <Alert color="red" icon={<IconAlertCircle size={18} />}>
+      <Alert color="red" icon={<IconAlertCircleFilled size={18} />}>
         {t("common:status.error")}
       </Alert>
     );
@@ -99,7 +99,7 @@ function FacetDetailPage() {
               <Button
                 variant="light"
                 size="sm"
-                leftSection={<IconFilter size={14} />}
+                leftSection={<IconFilterFilled size={14} />}
                 component="span"
               >
                 {t("browse.filterInMeta")}

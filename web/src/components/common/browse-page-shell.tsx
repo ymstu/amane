@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Drawer, Group, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
+import { IconAdjustmentsHorizontalFilled } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowseFilterClearAction } from "@/components/common/browse-filter-summary";
@@ -120,7 +120,7 @@ export function BrowsePageShell({
               aria-label={t("actions.filters")}
               onClick={openFilters}
             >
-              <IconAdjustmentsHorizontal size={18} />
+              <IconAdjustmentsHorizontalFilled size={18} />
             </ActionIcon>
           </Group>
 

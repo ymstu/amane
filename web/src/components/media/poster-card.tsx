@@ -1,5 +1,5 @@
 import { AspectRatio, Box, Card, Center, Text } from "@mantine/core";
-import { IconCalendar, IconStar, IconUser } from "@tabler/icons-react";
+import { IconCalendarFilled, IconStarFilled, IconUserFilled } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -87,7 +87,7 @@ export const PosterCard = memo(function PosterCard({
             bottomExtra={
               ageThen != null ? (
                 <OverlayChip>
-                  <IconUser size={12} color="var(--mantine-color-grape-3)" />
+                  <IconUserFilled size={12} color="var(--mantine-color-grape-3)" />
                   <OverlayChipLabel>{t("actors.ageShort", { age: ageThen })}</OverlayChipLabel>
                 </OverlayChip>
               ) : undefined
@@ -96,7 +96,7 @@ export const PosterCard = memo(function PosterCard({
             bottomRight={
               item.score != null ? (
                 <OverlayChip>
-                  <IconStar size={11} color="var(--am-gold)" fill="var(--am-gold)" />
+                  <IconStarFilled size={11} color="var(--am-gold)" fill="var(--am-gold)" />
                   <OverlayChipLabel>{item.score.toFixed(2)}</OverlayChipLabel>
                 </OverlayChip>
               ) : undefined
@@ -109,7 +109,7 @@ export const PosterCard = memo(function PosterCard({
           </Text>
           {actorsLabel && (
             <div className={classes.actors} title={actorsLabel}>
-              <IconUser size={11} stroke={2} style={{ flexShrink: 0 }} />
+              <IconUserFilled size={11} stroke={2} style={{ flexShrink: 0 }} />
               <Text component="span" className={classes.actorsText} lineClamp={1}>
                 {actorsLabel}
               </Text>
@@ -117,7 +117,7 @@ export const PosterCard = memo(function PosterCard({
           )}
           {releaseLabel && (
             <Text component="div" className={classes.meta} mt={3}>
-              <IconCalendar
+              <IconCalendarFilled
                 size={11}
                 style={{ verticalAlign: "-1px", marginRight: 4 }}
                 aria-hidden

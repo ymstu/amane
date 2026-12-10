@@ -19,15 +19,15 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconArrowMerge,
-  IconDots,
+  IconDotsFilled,
   IconEraser,
-  IconPencil,
+  IconPencilFilled,
   IconRefresh,
-  IconStar,
+  IconStarFilled,
   IconStarOff,
-  IconTag,
-  IconTrash,
-  IconUser,
+  IconTagFilled,
+  IconTrashFilled,
+  IconUserFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -268,7 +268,7 @@ const ActorTableRow = memo(function ActorTableRow({
             label={t("common:actions.edit")}
             onClick={() => onRenameActor(actor)}
           >
-            <IconPencil size={16} />
+            <IconPencilFilled size={16} />
           </HintedActionIcon>
           <HintedActionIcon
             variant="subtle"
@@ -292,7 +292,7 @@ const ActorTableRow = memo(function ActorTableRow({
             label={t("common:actions.delete")}
             onClick={() => void onDeleteActor(actor)}
           >
-            <IconTrash size={16} />
+            <IconTrashFilled size={16} />
           </HintedActionIcon>
         </Group>
         {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
@@ -300,7 +300,7 @@ const ActorTableRow = memo(function ActorTableRow({
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
               <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                <IconDots size={14} />
+                <IconDotsFilled size={14} />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
@@ -309,7 +309,7 @@ const ActorTableRow = memo(function ActorTableRow({
                   actor.is_favorite ? (
                     <IconStarOff size={14} />
                   ) : (
-                    <IconStar size={14} fill="currentColor" />
+                    <IconStarFilled size={14} fill="currentColor" />
                   )
                 }
                 onClick={() => onToggleFavorite(actor)}
@@ -317,7 +317,7 @@ const ActorTableRow = memo(function ActorTableRow({
                 {actor.is_favorite ? t("favorite.remove") : t("favorite.add")}
               </Menu.Item>
               <Menu.Item
-                leftSection={<IconPencil size={14} />}
+                leftSection={<IconPencilFilled size={14} />}
                 onClick={() => onRenameActor(actor)}
               >
                 {t("common:actions.edit")}
@@ -338,7 +338,7 @@ const ActorTableRow = memo(function ActorTableRow({
               </Menu.Item>
               <Menu.Item
                 color="red"
-                leftSection={<IconTrash size={14} />}
+                leftSection={<IconTrashFilled size={14} />}
                 onClick={() => void onDeleteActor(actor)}
               >
                 {t("common:actions.delete")}
@@ -766,7 +766,7 @@ export function ActorTable({
                 <Button
                   size="xs"
                   variant="light"
-                  leftSection={<IconUser size={14} />}
+                  leftSection={<IconUserFilled size={14} />}
                   loading={busy}
                   disabled={selected.size === 0}
                 >
@@ -784,7 +784,7 @@ export function ActorTable({
             <Button
               size="xs"
               variant="light"
-              leftSection={<IconTag size={14} />}
+              leftSection={<IconTagFilled size={14} />}
               loading={batchTags.isPending}
               disabled={selected.size === 0}
               onClick={() => setTagModalOpen(true)}
@@ -794,7 +794,7 @@ export function ActorTable({
             <Button
               size="xs"
               variant="light"
-              leftSection={<IconStar size={14} />}
+              leftSection={<IconStarFilled size={14} />}
               loading={batchFavorite.isPending}
               disabled={selected.size === 0}
               onClick={() =>
@@ -829,7 +829,7 @@ export function ActorTable({
               size="xs"
               variant="light"
               color="red"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               loading={identity.deletePending}
               disabled={selected.size === 0}
               onClick={() =>

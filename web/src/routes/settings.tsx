@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -67,7 +67,7 @@ function SettingsPage() {
       )}
 
       {error && (
-        <Alert icon={<IconAlertCircle size={18} />} color="red" variant="light">
+        <Alert icon={<IconAlertCircleFilled size={18} />} color="red" variant="light">
           {extractErrorMessage(error, t("config.loadError"))}
         </Alert>
       )}

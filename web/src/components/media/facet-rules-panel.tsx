@@ -1,5 +1,5 @@
 import { Badge, Button, Checkbox, Group, Modal, Stack, Table, Text } from "@mantine/core";
-import { IconListCheck, IconTrash } from "@tabler/icons-react";
+import { IconListCheckFilled, IconTrashFilled } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,7 +66,7 @@ export function FacetRulesPanel({
       <Button
         variant="default"
         size="sm"
-        leftSection={<IconListCheck size={16} />}
+        leftSection={<IconListCheckFilled size={16} />}
         onClick={() => setOpened(true)}
       >
         {t("manage.rulesTitle")}
@@ -98,7 +98,7 @@ export function FacetRulesPanel({
                   size="xs"
                   variant="light"
                   color="red"
-                  leftSection={<IconTrash size={14} />}
+                  leftSection={<IconTrashFilled size={14} />}
                   loading={deleting}
                   disabled={selected.size === 0}
                   onClick={() => void handleDelete(selectedIds)}
@@ -152,7 +152,7 @@ export function FacetRulesPanel({
                               label={t("manage.ruleRemove")}
                               onClick={() => void handleDelete([rule.id])}
                             >
-                              <IconTrash size={16} />
+                              <IconTrashFilled size={16} />
                             </HintedActionIcon>
                           </Group>
                         </Table.Td>

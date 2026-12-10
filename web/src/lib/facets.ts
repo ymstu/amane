@@ -4,10 +4,10 @@ import {
   IconBooks,
   IconBuilding,
   IconBuildingStore,
-  IconTag,
-  IconTags,
+  IconTagFilled,
+  IconTagsFilled,
   IconUsers,
-  IconVideo,
+  IconVideoFilled,
 } from "@tabler/icons-react";
 import { z } from "zod";
 import type { FacetKind, ListMetadataData } from "@/client/types.gen";
@@ -15,12 +15,12 @@ import { exhaustiveRecord } from "@/lib/exhaustive";
 
 export const FACET_KIND_ICON = exhaustiveRecord<FacetKind>()({
   actor: IconUsers,
-  director: IconVideo,
-  tag: IconTag,
+  director: IconVideoFilled,
+  tag: IconTagFilled,
   studio: IconBuilding,
   publisher: IconBuildingStore,
   series: IconBooks,
-  user_tag: IconTags,
+  user_tag: IconTagsFilled,
 });
 
 export const FACET_KIND_COLOR = exhaustiveRecord<FacetKind>()({

@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Group, Loader, Portal, Text } from "@mantine/core";
 import { useDisclosure, useHotkeys } from "@mantine/hooks";
-import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRightFilled, IconXFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
   useCallback,
@@ -147,7 +147,7 @@ export function FanartLightbox({ images, initialIndex = 0, onClose }: FanartLigh
           onClick={onClose}
           aria-label={t("actions.close")}
         >
-          <IconX size={20} />
+          <IconXFilled size={20} />
         </ActionIcon>
 
         <Group
@@ -200,7 +200,7 @@ export function FanartLightbox({ images, initialIndex = 0, onClose }: FanartLigh
               goTo(1);
             }}
           >
-            <IconChevronRight size={28} />
+            <IconChevronRightFilled size={28} />
           </ActionIcon>
         )}
 

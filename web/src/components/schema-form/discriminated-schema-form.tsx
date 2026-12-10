@@ -1,5 +1,5 @@
 import { Alert, Center, Loader, Stack } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@tabler/icons-react";
 import { type QueryKey, type UseQueryOptions, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -155,7 +155,7 @@ export function DiscriminatedSchemaForm<T extends string, TQueryKey extends Quer
       )}
 
       {error && (
-        <Alert icon={<IconAlertCircle size={18} />} color="red" variant="light">
+        <Alert icon={<IconAlertCircleFilled size={18} />} color="red" variant="light">
           {extractErrorMessage(error, t("common:toast.operationFailed"))}
         </Alert>
       )}

@@ -10,7 +10,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconPencil, IconSend, IconTrash } from "@tabler/icons-react";
+import { IconPencilFilled, IconSendFilled, IconTrashFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -317,7 +317,7 @@ export function CommentSection({ metadataId, comments, canSeek, onSeek }: Commen
                         label={t("detail.editComment")}
                         onClick={() => startEdit(comment)}
                       >
-                        <IconPencil size={14} />
+                        <IconPencilFilled size={14} />
                       </HintedActionIcon>
                       <HintedActionIcon
                         size="sm"
@@ -326,7 +326,7 @@ export function CommentSection({ metadataId, comments, canSeek, onSeek }: Commen
                         label={t("common:actions.delete")}
                         onClick={() => void removeComment(comment)}
                       >
-                        <IconTrash size={14} />
+                        <IconTrashFilled size={14} />
                       </HintedActionIcon>
                     </Group>
                   )}
@@ -409,7 +409,7 @@ export function CommentSection({ metadataId, comments, canSeek, onSeek }: Commen
         <Group justify="space-between" align="center" gap="sm">
           <Button
             size="compact-sm"
-            leftSection={<IconSend size={14} />}
+            leftSection={<IconSendFilled size={14} />}
             loading={createComment.isPending}
             disabled={body.trim().length === 0}
             onClick={submitComment}

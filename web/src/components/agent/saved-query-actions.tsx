@@ -1,5 +1,5 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { IconDownload, IconExternalLink, IconTable } from "@tabler/icons-react";
+import { IconDownloadFilled, IconExternalLinkFilled, IconTableFilled } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getSavedQueryOptions } from "@/client/@tanstack/react-query.gen";
@@ -54,7 +54,7 @@ function SavedQueryActionRow({
         rel="noreferrer"
         size="xs"
         variant="light"
-        leftSection={<IconTable size={14} />}
+        leftSection={<IconTableFilled size={14} />}
       >
         {t(SAVED_QUERY_OPEN_LABEL_KEY.data, { ns: "savedQueries" })}
       </Button>
@@ -66,7 +66,7 @@ function SavedQueryActionRow({
           rel="noreferrer"
           size="xs"
           variant="light"
-          leftSection={<IconExternalLink size={14} />}
+          leftSection={<IconExternalLinkFilled size={14} />}
         >
           {t(SAVED_QUERY_OPEN_LABEL_KEY[data.entity], { ns: "savedQueries" })}
         </Button>
@@ -82,7 +82,7 @@ function SavedQueryActionRow({
       <Button
         size="xs"
         variant="default"
-        leftSection={<IconDownload size={14} />}
+        leftSection={<IconDownloadFilled size={14} />}
         onClick={() => onDownload(id)}
       >
         {t("download", { ns: "savedQueries" })}

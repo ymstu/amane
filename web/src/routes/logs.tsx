@@ -1,6 +1,11 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Badge, Button, Group, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
-import { IconAlertCircle, IconInfoCircle, IconSearch, IconTrash } from "@tabler/icons-react";
+import {
+  IconAlertCircleFilled,
+  IconInfoCircleFilled,
+  IconSearchFilled,
+  IconTrashFilled,
+} from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { filter, LiqeError, parse } from "liqe";
 import { useMemo, useRef, useState, type RefObject } from "react";
@@ -212,7 +217,7 @@ function LogsPage() {
               size="xs"
               variant="light"
               color="red"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               onClick={clear}
             >
               {t("actions.clear")}
@@ -250,14 +255,14 @@ function LogsPage() {
         })}
         <TextInput
           className={classes.search}
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearchFilled size={16} />}
           placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
           error={queryError}
           rightSection={
             <Tooltip label={t("queryHelp.fallback")} multiline w={240}>
-              <IconInfoCircle size={16} style={{ opacity: 0.6 }} />
+              <IconInfoCircleFilled size={16} style={{ opacity: 0.6 }} />
             </Tooltip>
           }
         />
@@ -272,7 +277,7 @@ function LogsPage() {
           </div>
           {filtered.length === 0 ? (
             <div className={classes.empty}>
-              <IconAlertCircle size={16} style={{ opacity: 0.5 }} />
+              <IconAlertCircleFilled size={16} style={{ opacity: 0.5 }} />
               <Text c="dimmed" size="sm">
                 {entries.length === 0 ? t("empty") : t("noMatch")}
               </Text>

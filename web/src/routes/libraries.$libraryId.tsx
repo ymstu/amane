@@ -18,11 +18,11 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconArrowLeft,
-  IconFilter,
-  IconPencil,
+  IconFilterFilled,
+  IconPencilFilled,
   IconRefresh,
-  IconSearch,
-  IconX,
+  IconSearchFilled,
+  IconXFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
@@ -327,7 +327,7 @@ function LibraryDetailPage() {
             >
               {t("rescan")}
             </Button>
-            <Button leftSection={<IconPencil size={15} />} onClick={openEdit}>
+            <Button leftSection={<IconPencilFilled size={15} />} onClick={openEdit}>
               {t("editSettings")}
             </Button>
           </Group>
@@ -337,7 +337,7 @@ function LibraryDetailPage() {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.currentTarget.value)}
             placeholder={t("searchPlaceholder")}
-            leftSection={<IconSearch size={16} />}
+            leftSection={<IconSearchFilled size={16} />}
             w="100%"
           />
         }
@@ -350,7 +350,7 @@ function LibraryDetailPage() {
               onClick={() => setAdvancedOpen((v) => !v)}
               label={t("filters.title")}
             >
-              <IconFilter size={16} />
+              <IconFilterFilled size={16} />
             </HintedActionIcon>
           )
         }
@@ -397,7 +397,7 @@ function LibraryDetailPage() {
                 onClick={() => setStatusFilter("")}
                 aria-label={t("common:actions.clear")}
               >
-                <IconX size={14} />
+                <IconXFilled size={14} />
               </ActionIcon>
             </Group>
           </Group>

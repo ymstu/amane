@@ -15,23 +15,23 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconAlertCircle,
-  IconCheck,
+  IconAlertCircleFilled,
+  IconCheckFilled,
   IconCrop,
-  IconDots,
-  IconExternalLink,
+  IconDotsFilled,
+  IconExternalLinkFilled,
   IconFileOff,
-  IconFolders,
+  IconFoldersFilled,
   IconGitMerge,
-  IconLock,
+  IconLockFilled,
   IconLockOpen,
-  IconPencil,
+  IconPencilFilled,
   IconPhotoOff,
-  IconPlayerPlay,
+  IconPlayerPlayFilled,
   IconRefresh,
-  IconStar,
-  IconTrash,
-  IconX,
+  IconStarFilled,
+  IconTrashFilled,
+  IconXFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -568,7 +568,7 @@ function TitleDetailPage() {
   if (!validId) {
     return (
       <div className={classes.state}>
-        <IconAlertCircle size={22} color="var(--am-text-3)" aria-hidden />
+        <IconAlertCircleFilled size={22} color="var(--am-text-3)" aria-hidden />
         <p className={classes.stateText}>{t("invalidId")}</p>
         <Button variant="default" onClick={() => void navigate({ to: "/meta" })}>
           {t("detail.backToLibrary")}
@@ -584,7 +584,7 @@ function TitleDetailPage() {
   if (isError || !data) {
     return (
       <div className={classes.state}>
-        <IconAlertCircle size={22} color="var(--am-text-3)" aria-hidden />
+        <IconAlertCircleFilled size={22} color="var(--am-text-3)" aria-hidden />
         <p className={classes.stateText}>{t("notFound")}</p>
         <Button variant="default" onClick={() => void navigate({ to: "/meta" })}>
           {t("detail.backToLibrary")}
@@ -694,7 +694,7 @@ function TitleDetailPage() {
           zIndex: 1,
         }}
       >
-        <IconPlayerPlay size={28} />
+        <IconPlayerPlayFilled size={28} />
       </ActionIcon>
     ) : null;
 
@@ -775,7 +775,7 @@ function TitleDetailPage() {
                       onClick={() => setPlayingTrailer(false)}
                       style={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}
                     >
-                      <IconX size={14} />
+                      <IconXFilled size={14} />
                     </ActionIcon>
                   </>
                 ) : coverUrl ? (
@@ -816,7 +816,7 @@ function TitleDetailPage() {
                         onClick={openTrailer}
                         style={{ opacity: 0.88 }}
                       >
-                        <IconPlayerPlay size={22} />
+                        <IconPlayerPlayFilled size={22} />
                       </ActionIcon>
                     )}
                   </div>
@@ -938,7 +938,7 @@ function TitleDetailPage() {
               {canPlay && (
                 <Button
                   className={classes.primary}
-                  leftSection={<IconPlayerPlay size={15} />}
+                  leftSection={<IconPlayerPlayFilled size={15} />}
                   onClick={scrollToPlayer}
                 >
                   {t("detail.play")}
@@ -948,7 +948,7 @@ function TitleDetailPage() {
                 variant={item.is_favorite ? "light" : "default"}
                 color={item.is_favorite ? "yellow" : undefined}
                 leftSection={
-                  <IconStar size={14} fill={item.is_favorite ? "currentColor" : "none"} />
+                  <IconStarFilled size={14} fill={item.is_favorite ? "currentColor" : "none"} />
                 }
                 loading={favoriteMutation.isPending}
                 aria-pressed={item.is_favorite === true}
@@ -965,7 +965,7 @@ function TitleDetailPage() {
               </Button>
               <Button
                 variant="default"
-                leftSection={<IconPencil size={14} />}
+                leftSection={<IconPencilFilled size={14} />}
                 onClick={() => setEditOpen(true)}
               >
                 {t("common:actions.edit")}
@@ -1008,7 +1008,7 @@ function TitleDetailPage() {
               <Menu shadow="md" position="bottom-end">
                 <Menu.Target>
                   <Button variant="default" px={10} aria-label={t("detail.more")}>
-                    <IconDots size={16} />
+                    <IconDotsFilled size={16} />
                   </Button>
                 </Menu.Target>
                 <Menu.Dropdown>
@@ -1016,7 +1016,7 @@ function TitleDetailPage() {
                     <Menu.Sub.Target>
                       <Menu.Sub.Item
                         leftSection={
-                          allLocked ? <IconLock size={14} /> : <IconLockOpen size={14} />
+                          allLocked ? <IconLockFilled size={14} /> : <IconLockOpen size={14} />
                         }
                       >
                         {t("lock.manage")}
@@ -1036,13 +1036,13 @@ function TitleDetailPage() {
                           onClick={() => toggleLock(field)}
                           leftSection={
                             lockedFields.has(field) ? (
-                              <IconLock size={14} />
+                              <IconLockFilled size={14} />
                             ) : (
                               <IconLockOpen size={14} />
                             )
                           }
                           rightSection={
-                            lockedFields.has(field) ? <IconCheck size={14} /> : undefined
+                            lockedFields.has(field) ? <IconCheckFilled size={14} /> : undefined
                           }
                         >
                           {t(FIELD_LABEL_KEY[field])}
@@ -1059,7 +1059,7 @@ function TitleDetailPage() {
                   </Menu.Item>
                   <Menu.Item
                     color="red"
-                    leftSection={<IconTrash size={14} />}
+                    leftSection={<IconTrashFilled size={14} />}
                     onClick={() => void handleDelete()}
                   >
                     {t("common:actions.delete")}
@@ -1070,7 +1070,12 @@ function TitleDetailPage() {
 
             {item.score != null && (
               <div className={classes.score}>
-                <IconStar size={18} fill="var(--am-gold)" color="var(--am-gold)" aria-hidden />
+                <IconStarFilled
+                  size={18}
+                  fill="var(--am-gold)"
+                  color="var(--am-gold)"
+                  aria-hidden
+                />
                 <span className={classes.scoreValue}>{item.score.toFixed(2)}</span>
                 <span className={classes.scoreLabel}>{t("detail.fields.score")}</span>
               </div>
@@ -1131,7 +1136,7 @@ function TitleDetailPage() {
                   <Button
                     size="compact-xs"
                     variant="subtle"
-                    leftSection={<IconPlayerPlay size={12} />}
+                    leftSection={<IconPlayerPlayFilled size={12} />}
                     onClick={scrollToPlayer}
                   >
                     {t("detail.play")}
@@ -1212,7 +1217,7 @@ function TitleDetailPage() {
                               })
                             }
                           >
-                            <IconFolders size={16} />
+                            <IconFoldersFilled size={16} />
                           </HintedActionIcon>
                         </Table.Td>
                       </Table.Tr>
@@ -1229,7 +1234,7 @@ function TitleDetailPage() {
             ) : playbackEmpty ? (
               <Panel title={t("detail.playback")}>
                 <EmptyState
-                  icon={<IconPlayerPlay size={22} stroke={1.25} aria-hidden />}
+                  icon={<IconPlayerPlayFilled size={22} stroke={1.25} aria-hidden />}
                   text={t("detail.playbackEmpty")}
                   hint={t("detail.playbackEmptyHint")}
                   action={
@@ -1354,7 +1359,7 @@ function TitleDetailPage() {
                   lock={lockProps("score")}
                   value={
                     <span className={classes.infoScore}>
-                      <IconStar
+                      <IconStarFilled
                         size={11}
                         fill="var(--am-gold)"
                         color="var(--am-gold)"
@@ -1381,7 +1386,7 @@ function TitleDetailPage() {
                           variant="outline"
                           color="gray"
                           size="xs"
-                          rightSection={<IconExternalLink size={10} />}
+                          rightSection={<IconExternalLinkFilled size={10} />}
                           style={{
                             cursor: "pointer",
                             textTransform: "none",
@@ -1401,7 +1406,7 @@ function TitleDetailPage() {
           <Panel title={t("detail.libraries")}>
             {libraryIds.length === 0 ? (
               <EmptyState
-                icon={<IconFolders size={22} stroke={1.25} aria-hidden />}
+                icon={<IconFoldersFilled size={22} stroke={1.25} aria-hidden />}
                 text={t("detail.noLibraries")}
                 action={
                   <Button
@@ -1432,7 +1437,7 @@ function TitleDetailPage() {
                       params={{ libraryId: String(libraryId) }}
                       className={classes.libraryRow}
                     >
-                      <IconFolders size={15} aria-hidden />
+                      <IconFoldersFilled size={15} aria-hidden />
                       <span className={classes.libraryMain}>
                         <span className={classes.libraryName}>
                           {library?.name ?? `#${libraryId}`}

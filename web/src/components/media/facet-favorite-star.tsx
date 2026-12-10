@@ -8,7 +8,7 @@
  */
 
 import { notifications } from "@mantine/notifications";
-import { IconStar } from "@tabler/icons-react";
+import { IconStarFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { batchFacetsMutation, getFacetQueryKey } from "@/client/@tanstack/react-query.gen";
@@ -62,5 +62,5 @@ export function FacetFavoriteStar({ kind, facetId, isFavorite }: FacetFavoriteSt
 
 /** 词云徽章与索引页徽章内的只读收藏标记; 那两处没有动作位, 收藏在列表视图切换. */
 export function FacetFavoriteMark() {
-  return <IconStar size={12} fill="currentColor" aria-hidden />;
+  return <IconStarFilled size={12} fill="currentColor" aria-hidden />;
 }

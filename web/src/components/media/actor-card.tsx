@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
+import { IconHeartFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo, type MouseEvent, useState } from "react";
@@ -141,7 +141,7 @@ export const ActorCard = memo(function ActorCard({ item }: ActorCardProps) {
         disabled={favoritePending}
         onClick={toggleFavorite}
       >
-        {item.is_favorite ? <IconHeartFilled size={13} /> : <IconHeart size={13} />}
+        {item.is_favorite ? <IconHeartFilled size={13} /> : <IconHeartFilled size={13} />}
       </button>
     </div>
   );

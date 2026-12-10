@@ -1,6 +1,6 @@
 import { Menu, Text, UnstyledButton } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconExternalLink, IconRefresh, IconRotateClockwise } from "@tabler/icons-react";
+import { IconExternalLinkFilled, IconRefresh, IconRotateClockwise } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -99,7 +99,7 @@ export function VersionMenu({ visibleFrom }: { visibleFrom?: "sm" }) {
         </Menu.Item>
         {newer && htmlUrl ? (
           <Menu.Item
-            leftSection={<IconExternalLink size={14} />}
+            leftSection={<IconExternalLinkFilled size={14} />}
             component="a"
             href={htmlUrl}
             target="_blank"

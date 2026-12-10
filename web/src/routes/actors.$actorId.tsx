@@ -2,19 +2,19 @@ import { ActionIcon, Button, Group, Menu, Skeleton, Tooltip } from "@mantine/cor
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconCheck,
+  IconCheckFilled,
   IconCrop,
-  IconDots,
+  IconDotsFilled,
   IconEraser,
-  IconExternalLink,
-  IconFilter,
-  IconLock,
+  IconExternalLinkFilled,
+  IconFilterFilled,
+  IconLockFilled,
   IconLockOpen,
-  IconPencil,
+  IconPencilFilled,
   IconRefresh,
-  IconStar,
-  IconTrash,
-  IconUser,
+  IconStarFilled,
+  IconTrashFilled,
+  IconUserFilled,
 } from "@tabler/icons-react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -597,7 +597,7 @@ function ActorHero({
           </button>
         ) : (
           <div className={classes.avatarFallback}>
-            <IconUser size={26} stroke={1.5} />
+            <IconUserFilled size={26} stroke={1.5} />
             <span>{t("actors.noPhoto")}</span>
           </div>
         )}
@@ -656,7 +656,7 @@ function ActorHero({
                   {index > 0 && <span className={classes.dot} aria-hidden />}
                   <a className={classes.sourceLink} href={url} target="_blank" rel="noreferrer">
                     {site}
-                    <IconExternalLink size={10} />
+                    <IconExternalLinkFilled size={10} />
                   </a>
                 </Fragment>
               ))}
@@ -684,7 +684,7 @@ function ActorHero({
             variant="default"
             size="sm"
             className={favorite ? classes.favoriteActive : undefined}
-            leftSection={<IconStar size={15} fill={favorite ? "currentColor" : "none"} />}
+            leftSection={<IconStarFilled size={15} fill={favorite ? "currentColor" : "none"} />}
             loading={favoritePending}
             aria-pressed={favorite}
             onClick={onToggleFavorite}
@@ -718,7 +718,7 @@ function ActorHero({
           <Button
             size="sm"
             variant="default"
-            leftSection={<IconPencil size={14} />}
+            leftSection={<IconPencilFilled size={14} />}
             onClick={onEdit}
           >
             {t("common:actions.edit")}
@@ -732,7 +732,7 @@ function ActorHero({
             <Button
               size="sm"
               variant="default"
-              leftSection={<IconFilter size={14} />}
+              leftSection={<IconFilterFilled size={14} />}
               component="span"
             >
               {t("actors.goToLibrary")}
@@ -747,13 +747,13 @@ function ActorHero({
                 aria-label={t("actors.more")}
                 title={t("actors.more")}
               >
-                <IconDots size={17} />
+                <IconDotsFilled size={17} />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Sub>
                 <Menu.Sub.Target>
-                  <Menu.Sub.Item leftSection={<IconLock size={14} />}>
+                  <Menu.Sub.Item leftSection={<IconLockFilled size={14} />}>
                     {t("actors.lockManage")}
                   </Menu.Sub.Item>
                 </Menu.Sub.Target>
@@ -768,12 +768,14 @@ function ActorHero({
                       onClick={() => onToggleLock(field)}
                       leftSection={
                         lockedFields.has(field) ? (
-                          <IconLock size={14} />
+                          <IconLockFilled size={14} />
                         ) : (
                           <IconLockOpen size={14} />
                         )
                       }
-                      rightSection={lockedFields.has(field) ? <IconCheck size={14} /> : undefined}
+                      rightSection={
+                        lockedFields.has(field) ? <IconCheckFilled size={14} /> : undefined
+                      }
                     >
                       {t(ACTOR_FIELD_LABEL_KEY[field])}
                     </Menu.Item>
@@ -788,7 +790,7 @@ function ActorHero({
               >
                 {t("actors.clearPerson")}
               </Menu.Item>
-              <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={onDelete}>
+              <Menu.Item color="red" leftSection={<IconTrashFilled size={14} />} onClick={onDelete}>
                 {t("common:actions.delete")}
               </Menu.Item>
             </Menu.Dropdown>
@@ -929,7 +931,7 @@ function ActorProfile({
               <Button
                 size="compact-sm"
                 variant="subtle"
-                leftSection={<IconPencil size={13} />}
+                leftSection={<IconPencilFilled size={13} />}
                 onClick={onEdit}
               >
                 {t("common:actions.edit")}

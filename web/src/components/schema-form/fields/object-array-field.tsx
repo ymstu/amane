@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Divider, Group, Paper, Stack, Text } from "@mantine/core";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useTranslation } from "react-i18next";
 import type { ArrayFieldProps, ObjectJSONSchema } from "../schema";
@@ -50,7 +50,7 @@ export function ObjectArrayField({
                   type="button"
                   size="xs"
                   variant="outline"
-                  leftSection={<IconPlus size={14} />}
+                  leftSection={<IconPlusFilled size={14} />}
                   onClick={() => field.handleChange([...items, createDefaultItem()])}
                 >
                   {t("actions.add")}
@@ -83,7 +83,7 @@ export function ObjectArrayField({
                           field.handleChange(next);
                         }}
                       >
-                        <IconTrash size={14} />
+                        <IconTrashFilled size={14} />
                       </ActionIcon>
                     )}
                   </Group>

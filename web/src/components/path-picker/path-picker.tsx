@@ -1,5 +1,5 @@
 import { Button, Group, Input, Modal, Stack } from "@mantine/core";
-import { IconFolder } from "@tabler/icons-react";
+import { IconFolderFilled } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileBrowser } from "./file-browser";
@@ -62,7 +62,7 @@ export function PathPicker({
           <Button
             type="button"
             variant="outline"
-            leftSection={<IconFolder size={16} />}
+            leftSection={<IconFolderFilled size={16} />}
             onClick={() => setDialogOpen(true)}
           >
             {t("actions.browse", { defaultValue: "Browse" })}

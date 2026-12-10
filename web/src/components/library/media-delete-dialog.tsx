@@ -1,5 +1,5 @@
 import { Alert, Group, Loader, Modal, Stack, Text } from "@mantine/core";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { IconAlertTriangleFilled } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { expandCleanupSelection } from "@/client/sdk.gen";
@@ -59,7 +59,7 @@ export function MediaDeleteDialog({
               key={`${notice.kind}:${notice.path ?? ""}`}
               color="yellow"
               variant="light"
-              icon={<IconAlertTriangle size={16} />}
+              icon={<IconAlertTriangleFilled size={16} />}
             >
               <Text size="xs">
                 {t(`cleanup.notice.${notice.kind}`, {

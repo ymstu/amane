@@ -1,6 +1,6 @@
 import { Button, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconPin, IconPinnedOff } from "@tabler/icons-react";
+import { IconPinFilled, IconPinnedOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import type { NavListDefaultsUpdate } from "@/lib/nav-defaults";
@@ -24,7 +24,7 @@ export function ListDefaultActions({ update }: { update: NavListDefaultsUpdate }
       <Button
         size="sm"
         variant={stored == null ? "default" : "light"}
-        leftSection={<IconPin size={16} />}
+        leftSection={<IconPinFilled size={16} />}
         onClick={() => {
           setListDefault(update);
           notifications.show({ color: "green", message: t("defaults.saved") });

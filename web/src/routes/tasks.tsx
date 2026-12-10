@@ -18,18 +18,18 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconCheck,
-  IconChevronDown,
+  IconCheckFilled,
+  IconChevronDownFilled,
   IconChevronUp,
-  IconDots,
-  IconFilter,
-  IconListDetails,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconPlayerStop,
-  IconPlus,
+  IconDotsFilled,
+  IconFilterFilled,
+  IconListDetailsFilled,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconPlayerStopFilled,
+  IconPlusFilled,
   IconRefresh,
-  IconTrash,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -261,7 +261,7 @@ function TypeFilterMenu({
         <Button
           size="compact-sm"
           variant="default"
-          rightSection={<IconChevronDown size={14} />}
+          rightSection={<IconChevronDownFilled size={14} />}
           aria-label={t("filters.typeLabel")}
         >
           {label}
@@ -279,7 +279,7 @@ function TypeFilterMenu({
             key={type}
             leftSection={
               selected.includes(type) ? (
-                <IconCheck size={14} />
+                <IconCheckFilled size={14} />
               ) : (
                 <span style={{ width: 14 }} aria-hidden />
               )
@@ -677,7 +677,7 @@ function TasksPage() {
           size="compact-sm"
           variant="subtle"
           color="orange"
-          leftSection={<IconPlayerStop size={14} />}
+          leftSection={<IconPlayerStopFilled size={14} />}
           loading={batchMutation.isPending}
           onClick={runCancelFilter}
         >
@@ -700,7 +700,7 @@ function TasksPage() {
           size="compact-sm"
           variant="subtle"
           color="red"
-          leftSection={<IconTrash size={14} />}
+          leftSection={<IconTrashFilled size={14} />}
           loading={batchMutation.isPending}
           onClick={runClearDoneFilter}
         >
@@ -712,7 +712,7 @@ function TasksPage() {
           size="compact-sm"
           variant="subtle"
           color="red"
-          leftSection={<IconTrash size={14} />}
+          leftSection={<IconTrashFilled size={14} />}
           loading={batchMutation.isPending}
           onClick={runClearFailedFilter}
         >
@@ -727,7 +727,7 @@ function TasksPage() {
       <Button
         size="compact-sm"
         variant="subtle"
-        leftSection={<IconChevronDown size={14} />}
+        leftSection={<IconChevronDownFilled size={14} />}
         disabled={!canExpand}
         onClick={() => handleExpandAll(expandableIds)}
       >
@@ -769,7 +769,9 @@ function TasksPage() {
     <>
       <Button
         variant="default"
-        leftSection={paused ? <IconPlayerPlay size={15} /> : <IconPlayerPause size={15} />}
+        leftSection={
+          paused ? <IconPlayerPlayFilled size={15} /> : <IconPlayerPauseFilled size={15} />
+        }
         loading={pauseMutation.isPending || resumeMutation.isPending}
         onClick={() => (paused ? resumeMutation.mutate({}) : pauseMutation.mutate({}))}
       >
@@ -777,13 +779,13 @@ function TasksPage() {
       </Button>
       <Button
         variant={batchOpen ? "light" : "default"}
-        leftSection={<IconListDetails size={15} />}
+        leftSection={<IconListDetailsFilled size={15} />}
         aria-expanded={batchOpen}
         onClick={() => setBatchOpen((v) => !v)}
       >
         {t("batchScrape.toggle")}
       </Button>
-      <Button leftSection={<IconPlus size={15} />} onClick={() => setSubmitOpen(true)}>
+      <Button leftSection={<IconPlusFilled size={15} />} onClick={() => setSubmitOpen(true)}>
         {t("actions.submit")}
       </Button>
     </>
@@ -793,12 +795,12 @@ function TasksPage() {
     <Menu position="bottom-end" width={230} shadow="md">
       <Menu.Target>
         <ActionIcon variant="default" size={36} aria-label={t("feeds:columns.actions")}>
-          <IconDots size={16} />
+          <IconDotsFilled size={16} />
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Item
-          leftSection={<IconChevronDown size={14} />}
+          leftSection={<IconChevronDownFilled size={14} />}
           disabled={!canExpand}
           onClick={() => handleExpandAll(expandableIds)}
         >
@@ -812,14 +814,17 @@ function TasksPage() {
           {t("toolbar.collapseAll")}
         </Menu.Item>
         <Menu.Divider />
-        <Menu.Item leftSection={<IconListDetails size={14} />} onClick={() => setBatchOpen(true)}>
+        <Menu.Item
+          leftSection={<IconListDetailsFilled size={14} />}
+          onClick={() => setBatchOpen(true)}
+        >
           {t("batchScrape.toggle")}
         </Menu.Item>
         {hasBatchActions && <Menu.Divider />}
         {showCancel && (
           <Menu.Item
             color="orange"
-            leftSection={<IconPlayerStop size={14} />}
+            leftSection={<IconPlayerStopFilled size={14} />}
             disabled={batchMutation.isPending}
             onClick={runCancelFilter}
           >
@@ -838,7 +843,7 @@ function TasksPage() {
         {showClearDone && (
           <Menu.Item
             color="red"
-            leftSection={<IconTrash size={14} />}
+            leftSection={<IconTrashFilled size={14} />}
             disabled={batchMutation.isPending}
             onClick={runClearDoneFilter}
           >
@@ -848,7 +853,7 @@ function TasksPage() {
         {showClearFailed && (
           <Menu.Item
             color="red"
-            leftSection={<IconTrash size={14} />}
+            leftSection={<IconTrashFilled size={14} />}
             disabled={batchMutation.isPending}
             onClick={runClearFailedFilter}
           >
@@ -876,7 +881,7 @@ function TasksPage() {
               loading={pauseMutation.isPending || resumeMutation.isPending}
               onClick={() => (paused ? resumeMutation.mutate({}) : pauseMutation.mutate({}))}
             >
-              {paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />}
+              {paused ? <IconPlayerPlayFilled size={16} /> : <IconPlayerPauseFilled size={16} />}
             </HintedActionIcon>
             <HintedActionIcon
               label={t("feeds:filter.title")}
@@ -884,12 +889,12 @@ function TasksPage() {
               size={36}
               onClick={() => setFilterOpen(true)}
             >
-              <IconFilter size={16} />
+              <IconFilterFilled size={16} />
             </HintedActionIcon>
             {narrowMenu}
             <Button
               size="sm"
-              leftSection={<IconPlus size={14} />}
+              leftSection={<IconPlusFilled size={14} />}
               onClick={() => setSubmitOpen(true)}
             >
               {t("actions.submit")}
@@ -979,7 +984,7 @@ function TasksPage() {
           ) : items.length === 0 ? (
             <div className={classes.state}>
               <span className={classes.stateIcon}>
-                <IconListDetails size={18} />
+                <IconListDetailsFilled size={18} />
               </span>
               <span className={classes.stateText}>
                 {hasActiveFilter ? t("emptyFiltered") : t("emptyDescription")}
@@ -991,7 +996,7 @@ function TasksPage() {
               ) : (
                 <Button
                   size="sm"
-                  leftSection={<IconPlus size={14} />}
+                  leftSection={<IconPlusFilled size={14} />}
                   onClick={() => setSubmitOpen(true)}
                 >
                   {t("actions.submit")}

@@ -16,7 +16,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { IconAlertTriangle, IconCheck, IconCopy } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconCheckFilled, IconCopyFilled } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { notifications } from "@mantine/notifications";
@@ -145,7 +145,9 @@ function ConnectSection() {
                 <Button
                   variant={copied ? "light" : "filled"}
                   color={copied ? "teal" : undefined}
-                  leftSection={copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                  leftSection={
+                    copied ? <IconCheckFilled size={16} /> : <IconCopyFilled size={16} />
+                  }
                   onClick={copy}
                 >
                   {copied ? t("connect.copied") : t("connect.copy")}
@@ -313,7 +315,7 @@ function SemanticSection() {
       <Paper withBorder p="md" radius="md">
         <Group gap="xs" mb="sm">
           <ThemeIcon color="yellow" variant="light" size="sm">
-            <IconAlertTriangle size={16} />
+            <IconAlertTriangleFilled size={16} />
           </ThemeIcon>
           <Title order={5}>{t("semantic.tips.title")}</Title>
         </Group>

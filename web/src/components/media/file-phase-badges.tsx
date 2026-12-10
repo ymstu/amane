@@ -1,11 +1,11 @@
 import { Badge, Box, Group } from "@mantine/core";
 import {
-  IconBadgeHd,
-  IconBlur,
-  IconDroplet,
-  IconEye,
+  IconBadgeHdFilled,
+  IconBlurFilled,
+  IconDropletFilled,
+  IconEyeFilled,
   IconLockOpen,
-  IconSubtitles,
+  IconSubtitlesFilled,
 } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
@@ -32,17 +32,17 @@ type PhaseChip = { key: PhaseChipKey; label: string };
 const PHASE_CHIP = exhaustiveRecord<PhaseChipKey>()({
   sub: {
     color: "orange",
-    Icon: IconSubtitles,
+    Icon: IconSubtitlesFilled,
     iconColor: "var(--mantine-color-orange-4)",
   },
   cen: {
     color: "gray",
-    Icon: IconBlur,
+    Icon: IconBlurFilled,
     iconColor: "var(--mantine-color-gray-4)",
   },
   u: {
     color: "red",
-    Icon: IconEye,
+    Icon: IconEyeFilled,
     iconColor: "var(--mantine-color-red-4)",
   },
   crack: {
@@ -52,12 +52,12 @@ const PHASE_CHIP = exhaustiveRecord<PhaseChipKey>()({
   },
   leak: {
     color: "teal",
-    Icon: IconDroplet,
+    Icon: IconDropletFilled,
     iconColor: "var(--mantine-color-teal-3)",
   },
   def: {
     color: "blue",
-    Icon: IconBadgeHd,
+    Icon: IconBadgeHdFilled,
     iconColor: "var(--mantine-color-blue-4)",
   },
 });

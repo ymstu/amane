@@ -1,6 +1,6 @@
 import { Button, Group, Paper, Skeleton, Stack, Text, ThemeIcon } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import { IconAlertTriangle, IconFilterOff, IconPlugOff } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconFilterOff, IconPlugOff } from "@tabler/icons-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NetworkCheckList } from "@/components/network-check/network-check-list";
@@ -75,7 +75,7 @@ export function NetworkCheckPanel({
     // 但还可以再试一次", 给两套外观只会让人以为是两类东西.
     return (
       <NetworkCheckPlaceholder
-        icon={<IconAlertTriangle size={24} />}
+        icon={<IconAlertTriangleFilled size={24} />}
         title={t("emptyFailed.title")}
         action={<NetworkCheckRetry busy={busy} onCheck={onCheck} />}
       />

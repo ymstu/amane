@@ -14,7 +14,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconChevronDown, IconRefresh } from "@tabler/icons-react";
+import { IconChevronDownFilled, IconRefresh } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import {
@@ -191,7 +191,7 @@ function PickerMenu({
           size="compact-sm"
           variant="default"
           maw={260}
-          rightSection={<IconChevronDown size={14} />}
+          rightSection={<IconChevronDownFilled size={14} />}
         >
           <Text size="sm" truncate="end" title={current?.label}>
             {current?.label ?? ""}

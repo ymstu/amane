@@ -13,13 +13,13 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import {
-  IconChevronDown,
-  IconChevronRight,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
   IconChevronUp,
-  IconDots,
-  IconDownload,
-  IconFileText,
-  IconTrash,
+  IconDotsFilled,
+  IconDownloadFilled,
+  IconFileTextFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,7 +56,7 @@ function CollapsibleJson({ title, value }: { title: string; value: unknown }) {
         style={{ display: "block", width: "100%" }}
       >
         <Group gap={6} wrap="nowrap">
-          {opened ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+          {opened ? <IconChevronDownFilled size={14} /> : <IconChevronRightFilled size={14} />}
           <Text size="sm" c="dimmed" fw={500}>
             {title}
           </Text>
@@ -202,7 +202,7 @@ export function TaskDetailPanel({ task, linkKey, actions }: TaskDetailPanelProps
           <Button
             size="xs"
             variant="light"
-            leftSection={<IconDownload size={14} />}
+            leftSection={<IconDownloadFilled size={14} />}
             onClick={() =>
               window.open(`${client.getConfig().baseUrl}/api/tasks/${task.id}/record`, "_blank")
             }
@@ -276,26 +276,28 @@ export function TaskRowActions({
       <Menu position="bottom-end" width={170} shadow="md">
         <Menu.Target>
           <ActionIcon variant="subtle" size={32} aria-label={t("actions.more")}>
-            <IconDots size={15} />
+            <IconDotsFilled size={15} />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
-            leftSection={expanded ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+            leftSection={
+              expanded ? <IconChevronUp size={14} /> : <IconChevronDownFilled size={14} />
+            }
             onClick={onToggle}
           >
             {expanded ? t("actions.collapse") : t("actions.expand")}
           </Menu.Item>
           {isTerminal && <Menu.Divider />}
           {isTerminal && (
-            <Menu.Item leftSection={<IconFileText size={14} />} onClick={openRecord}>
+            <Menu.Item leftSection={<IconFileTextFilled size={14} />} onClick={openRecord}>
               {t("actions.record")}
             </Menu.Item>
           )}
           {isTerminal && (
             <Menu.Item
               color="red"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               disabled={actions.pending}
               onClick={() => void actions.onDelete(task.id)}
             >

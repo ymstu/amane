@@ -16,12 +16,12 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconArrowMerge,
-  IconDots,
+  IconDotsFilled,
   IconRefresh,
-  IconStar,
+  IconStarFilled,
   IconStarOff,
-  IconTag,
-  IconTrash,
+  IconTagFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -208,7 +208,7 @@ const MetaTableRow = memo(function MetaTableRow({
             label={t("common:actions.delete")}
             onClick={() => void onDelete(item.id)}
           >
-            <IconTrash size={16} />
+            <IconTrashFilled size={16} />
           </HintedActionIcon>
         </Group>
         {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
@@ -216,7 +216,7 @@ const MetaTableRow = memo(function MetaTableRow({
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
               <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                <IconDots size={14} />
+                <IconDotsFilled size={14} />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
@@ -225,7 +225,7 @@ const MetaTableRow = memo(function MetaTableRow({
                   item.is_favorite ? (
                     <IconStarOff size={14} />
                   ) : (
-                    <IconStar size={14} fill="currentColor" />
+                    <IconStarFilled size={14} fill="currentColor" />
                   )
                 }
                 onClick={() => void onToggleFavorite(item)}
@@ -251,7 +251,7 @@ const MetaTableRow = memo(function MetaTableRow({
               </Menu.Item>
               <Menu.Item
                 color="red"
-                leftSection={<IconTrash size={14} />}
+                leftSection={<IconTrashFilled size={14} />}
                 onClick={() => void onDelete(item.id)}
               >
                 {t("common:actions.delete")}
@@ -611,7 +611,7 @@ export function MetaTable({
             <Button
               size="xs"
               variant="light"
-              leftSection={<IconTag size={14} />}
+              leftSection={<IconTagFilled size={14} />}
               loading={busy}
               disabled={selected.size === 0}
               onClick={() => setTagModalOpen(true)}
@@ -621,7 +621,7 @@ export function MetaTable({
             <Button
               size="xs"
               variant="light"
-              leftSection={<IconStar size={14} />}
+              leftSection={<IconStarFilled size={14} />}
               loading={batchFavorite.isPending}
               disabled={selected.size === 0}
               onClick={() =>
@@ -646,7 +646,7 @@ export function MetaTable({
               size="xs"
               variant="light"
               color="red"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               loading={busy}
               disabled={selected.size === 0}
               onClick={() => void handleBatchDelete()}

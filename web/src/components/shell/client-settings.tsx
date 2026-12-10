@@ -1,5 +1,5 @@
 import { Alert, Anchor, Button, Code, Group, Stack, Text } from "@mantine/core";
-import { IconAlertTriangle, IconLogout, IconServer } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconLogout, IconServerFilled } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,7 +30,7 @@ export function ClientSettings() {
   return (
     <Stack gap="lg">
       {!shell.bridgeAvailable || bridgeFailure ? (
-        <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} />}>
+        <Alert color="red" variant="light" icon={<IconAlertTriangleFilled size={16} />}>
           {t("client.bridgeMissing")}
         </Alert>
       ) : null}
@@ -42,7 +42,7 @@ export function ClientSettings() {
           <Button
             size="xs"
             variant="light"
-            leftSection={<IconServer size={14} />}
+            leftSection={<IconServerFilled size={14} />}
             onClick={() => run(shellSwitchServer)}
           >
             {t("client.switchServer")}
@@ -64,7 +64,7 @@ export function ClientSettings() {
         <Text fw={600}>{t("client.chromium")}</Text>
         <Code>{shell.chromiumVersion ?? t("client.webViewUnknown")}</Code>
         {shell.chromiumOutdated ? (
-          <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} />} mt="xs">
+          <Alert color="red" variant="light" icon={<IconAlertTriangleFilled size={16} />} mt="xs">
             <Stack gap="xs">
               <Text size="sm">
                 {t("client.chromiumOutdated", {

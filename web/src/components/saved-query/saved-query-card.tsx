@@ -1,5 +1,5 @@
 import { ActionIcon, Checkbox, Group } from "@mantine/core";
-import { IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconDownloadFilled, IconPencilFilled, IconTrashFilled } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -88,7 +88,7 @@ export function SavedQueryCard({
           aria-label={t("common:actions.edit")}
           onClick={onEdit}
         >
-          <IconPencil size={15} />
+          <IconPencilFilled size={15} />
         </ActionIcon>
         <ActionIcon
           variant="subtle"
@@ -97,7 +97,7 @@ export function SavedQueryCard({
           aria-label={t("download")}
           onClick={onDownload}
         >
-          <IconDownload size={15} />
+          <IconDownloadFilled size={15} />
         </ActionIcon>
         <ActionIcon
           variant="subtle"
@@ -106,7 +106,7 @@ export function SavedQueryCard({
           aria-label={t("delete")}
           onClick={onDelete}
         >
-          <IconTrash size={15} />
+          <IconTrashFilled size={15} />
         </ActionIcon>
       </Group>
     </div>

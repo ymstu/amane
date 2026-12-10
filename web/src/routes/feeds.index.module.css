@@ -1,6 +1,9 @@
+/* 订阅页: 新作列表为主, 源清单收进右侧栏. 面板自身不内套带边框容器. */
+
 .page {
   display: flex;
   flex-direction: column;
+  gap: 14px;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -14,21 +17,22 @@
   min-height: 0;
 }
 
+.reader {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+/* 源清单: 312px 侧栏, 与智能体右栏同宽. */
 .sidebar {
-  width: 252px;
+  width: 312px;
   flex: none;
   min-height: 0;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
   background: linear-gradient(180deg, #17171a 0%, #131315 100%);
   overflow: hidden;
-}
-
-.reader {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
 }
 
 .empty {

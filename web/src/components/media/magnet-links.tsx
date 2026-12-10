@@ -1,5 +1,5 @@
 import { ActionIcon, CopyButton, Group, Stack, Text, Tooltip } from "@mantine/core";
-import { IconCheck, IconCopy, IconExternalLink } from "@tabler/icons-react";
+import { IconCheckFilled, IconCopyFilled, IconExternalLinkFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import type { MagnetLinkResponse } from "@/client/types.gen";
@@ -51,7 +51,7 @@ export function MagnetLinks({ magnets }: { magnets: MagnetLinkResponse[] }) {
                     onClick={copy}
                     aria-label={t("detail.copyMagnet")}
                   >
-                    {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                    {copied ? <IconCheckFilled size={16} /> : <IconCopyFilled size={16} />}
                   </ActionIcon>
                 </Tooltip>
               )}
@@ -64,7 +64,7 @@ export function MagnetLinks({ magnets }: { magnets: MagnetLinkResponse[] }) {
                 color="gray"
                 aria-label={t("detail.openMagnet")}
               >
-                <IconExternalLink size={16} />
+                <IconExternalLinkFilled size={16} />
               </ActionIcon>
             </Tooltip>
           </Group>

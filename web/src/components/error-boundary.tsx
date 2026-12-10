@@ -1,5 +1,5 @@
 import { Alert, Button, Code, Group, Stack, Text } from "@mantine/core";
-import { IconAlertTriangle, IconRefresh, IconServer } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconRefresh, IconServerFilled } from "@tabler/icons-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -25,7 +25,7 @@ function ErrorFallback({ message, onRetry }: ErrorFallbackProps) {
     <Alert
       color="red"
       variant="light"
-      icon={<IconAlertTriangle size={20} />}
+      icon={<IconAlertTriangleFilled size={20} />}
       title={t("errorBoundary.title")}
       m="xl"
       radius="md"
@@ -48,7 +48,7 @@ function ErrorFallback({ message, onRetry }: ErrorFallbackProps) {
               size="xs"
               variant="light"
               color="gray"
-              leftSection={<IconServer size={14} />}
+              leftSection={<IconServerFilled size={14} />}
               onClick={() => shellSwitchServer()}
             >
               {t("errorBoundary.switchServer")}

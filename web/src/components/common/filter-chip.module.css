@@ -1,0 +1,52 @@
+/* 筛选芯片: 药丸, surface 底; 选中为蓝 12% 底 + 30% 蓝边 (DESIGN.md 第 6 节). */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--am-border);
+  border-radius: 999px;
+  background: var(--am-surface);
+  color: var(--am-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+.chip:hover {
+  border-color: var(--am-border-strong);
+  color: var(--am-text);
+}
+
+.chip[data-active="true"] {
+  background: rgba(79, 141, 255, 0.12);
+  border-color: rgba(79, 141, 255, 0.3);
+  color: var(--am-text);
+}
+
+.chipIcon {
+  display: inline-flex;
+  line-height: 0;
+  color: var(--am-text-3);
+}
+
+.chip[data-active="true"] .chipIcon {
+  color: var(--am-blue);
+}
+
+.count {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  color: var(--am-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[data-active="true"] .count {
+  color: var(--am-blue);
+}

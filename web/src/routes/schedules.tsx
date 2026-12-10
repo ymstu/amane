@@ -2,12 +2,12 @@ import { PageHead } from "@/components/layout/page-head";
 import { Button, Divider, Group, Modal, Stack, Switch, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconClock,
+  IconClockFilled,
   IconClockPlay,
-  IconCopy,
-  IconPencil,
-  IconPlus,
-  IconTrash,
+  IconCopyFilled,
+  IconPencilFilled,
+  IconPlusFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -152,7 +152,7 @@ function SchedulesPage() {
         count={t("pageCount", { total: items.length, enabled: enabledCount })}
         description={t("pageDescription")}
         actions={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+          <Button leftSection={<IconPlusFilled size={16} />} onClick={() => openCreate()}>
             {t("newSchedule")}
           </Button>
         }
@@ -161,11 +161,11 @@ function SchedulesPage() {
       {!isLoading && items.length === 0 ? (
         <div className={classes.empty}>
           <span className={classes.emptyIcon}>
-            <IconClock size={18} />
+            <IconClockFilled size={18} />
           </span>
           <span className={classes.emptyTitle}>{t("empty")}</span>
           <span className={classes.emptyHint}>{t("emptyHint")}</span>
-          <Button size="sm" leftSection={<IconPlus size={14} />} onClick={() => openCreate()}>
+          <Button size="sm" leftSection={<IconPlusFilled size={14} />} onClick={() => openCreate()}>
             {t("newSchedule")}
           </Button>
         </div>
@@ -175,7 +175,7 @@ function SchedulesPage() {
             <div key={schedule.id} className={classes.tile}>
               <div className={classes.head}>
                 <span className={classes.iconBox}>
-                  <IconClock size={16} />
+                  <IconClockFilled size={16} />
                 </span>
                 <div className={classes.titleWrap}>
                   <div className={classes.name}>
@@ -242,7 +242,7 @@ function SchedulesPage() {
                       setEditEnabled(schedule.enabled);
                     }}
                   >
-                    <IconPencil size={15} />
+                    <IconPencilFilled size={15} />
                   </HintedActionIcon>
                   <HintedActionIcon
                     variant="subtle"
@@ -250,7 +250,7 @@ function SchedulesPage() {
                     label={t("common:actions.copyConfig")}
                     onClick={() => openCreate(schedule)}
                   >
-                    <IconCopy size={15} />
+                    <IconCopyFilled size={15} />
                   </HintedActionIcon>
                   <HintedActionIcon
                     variant="subtle"
@@ -260,7 +260,7 @@ function SchedulesPage() {
                     loading={deleteMutation.isPending}
                     onClick={() => void handleDelete(schedule.id)}
                   >
-                    <IconTrash size={15} />
+                    <IconTrashFilled size={15} />
                   </HintedActionIcon>
                 </div>
               </div>

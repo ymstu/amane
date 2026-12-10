@@ -1,5 +1,5 @@
 import { Box, Group, Table, Text, UnstyledButton, type MantineBreakpoint } from "@mantine/core";
-import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
+import { IconChevronDownFilled, IconChevronUp, IconSelector } from "@tabler/icons-react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
 interface ResizeHandleProps {
@@ -53,7 +53,7 @@ export function SortableTh<T extends string>({
   visibleFrom,
 }: SortableThProps<T>) {
   const active = sortBy === field;
-  const Icon = !active ? IconSelector : order === "asc" ? IconChevronUp : IconChevronDown;
+  const Icon = !active ? IconSelector : order === "asc" ? IconChevronUp : IconChevronDownFilled;
 
   return (
     <Table.Th

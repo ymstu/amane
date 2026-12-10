@@ -1,5 +1,10 @@
 import { ActionIcon, Box, Group, Menu, Text, Textarea, UnstyledButton } from "@mantine/core";
-import { IconBrain, IconChevronDown, IconPlayerStopFilled, IconSend } from "@tabler/icons-react";
+import {
+  IconBrain,
+  IconChevronDownFilled,
+  IconPlayerStopFilled,
+  IconSendFilled,
+} from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
@@ -173,7 +178,7 @@ export function ChatComposer({
                 <Text span size="xs" fw={500} c="dimmed">
                   {t(thinkingI18nKey(thinking ?? null))}
                 </Text>
-                <IconChevronDown size={12} stroke={2} />
+                <IconChevronDownFilled size={12} stroke={2} />
               </UnstyledButton>
             </Menu.Target>
             <Menu.Dropdown>
@@ -218,7 +223,7 @@ export function ChatComposer({
             disabled={disabled || !value.trim()}
             aria-label={t("send")}
           >
-            <IconSend size={17} />
+            <IconSendFilled size={17} />
           </ActionIcon>
         )}
       </Group>

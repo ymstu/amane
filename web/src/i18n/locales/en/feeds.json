@@ -11,6 +11,7 @@
   "empty": "No feeds yet",
   "emptyHint": "Add a fetch address and new releases will collect here at the poll interval.",
   "goToManage": "Manage feed sources",
+  "refreshAll": "Refresh all",
   "searchSources": "Filter by name, address, or group",
   "newFeed": "Add feed",
   "editFeed": "Edit feed",

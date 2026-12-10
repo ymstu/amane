@@ -1,7 +1,13 @@
 import { PageHead } from "@/components/layout/page-head";
 import { ActionIcon, Box, Button, Group, Modal, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFilter, IconPlus, IconRss, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconFilterFilled,
+  IconPlusFilled,
+  IconRss,
+  IconSearchFilled,
+  IconXFilled,
+} from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -75,7 +81,7 @@ function ActiveFilterChip({ label, onClear }: { label: string; onClear: () => vo
         onClick={onClear}
         aria-label={t("actions.clear")}
       >
-        <IconX size={12} />
+        <IconXFilled size={12} />
       </ActionIcon>
     </Group>
   );
@@ -248,7 +254,7 @@ function FeedSourcesPage() {
                 groupOptions={groupOptions}
                 onImported={invalidate}
               />
-              <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+              <Button leftSection={<IconPlusFilled size={16} />} onClick={() => openCreate()}>
                 {t("newFeed")}
               </Button>
             </Group>
@@ -262,7 +268,7 @@ function FeedSourcesPage() {
               value={searchInput}
               onChange={(event) => handleSearchChange(event.currentTarget.value)}
               placeholder={t("searchSources")}
-              leftSection={<IconSearch size={16} />}
+              leftSection={<IconSearchFilled size={16} />}
             />
             <Button
               className={classes.chip}
@@ -310,7 +316,7 @@ function FeedSourcesPage() {
               onClick={() => setAdvancedOpen((open) => !open)}
               label={t("filter.title")}
             >
-              <IconFilter size={16} />
+              <IconFilterFilled size={16} />
             </HintedActionIcon>
             <span className={classes.grow} />
             <PageSizeSelect sizeKey="feedSources" onChanged={() => patchSearch({ page: 1 })} />
@@ -358,7 +364,11 @@ function FeedSourcesPage() {
                 {feeds.length === 0 ? t("sourcesEmptyHint") : t("sourcesDescription")}
               </span>
               {feeds.length === 0 ? (
-                <Button size="sm" leftSection={<IconPlus size={14} />} onClick={() => openCreate()}>
+                <Button
+                  size="sm"
+                  leftSection={<IconPlusFilled size={14} />}
+                  onClick={() => openCreate()}
+                >
                   {t("newFeed")}
                 </Button>
               ) : (

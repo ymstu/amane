@@ -1,6 +1,6 @@
 import { Combobox, Input, InputBase, useCombobox } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheckFilled } from "@tabler/icons-react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ type BrowseFacetPickerProps = {
 function renderOption({ id, name }: PickerOption, checked: boolean) {
   return (
     <Combobox.Option key={id} value={String(id)} aria-selected={checked} className={classes.option}>
-      {checked ? <IconCheck size={16} aria-hidden /> : <span aria-hidden />}
+      {checked ? <IconCheckFilled size={16} aria-hidden /> : <span aria-hidden />}
       <span className={classes.optionName}>{name}</span>
     </Combobox.Option>
   );

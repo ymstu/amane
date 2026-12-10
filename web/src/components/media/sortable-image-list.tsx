@@ -1,5 +1,5 @@
 import { ActionIcon, Badge, Box, Group } from "@mantine/core";
-import { IconGripVertical, IconTrash } from "@tabler/icons-react";
+import { IconGripVertical, IconTrashFilled } from "@tabler/icons-react";
 import { Fragment, type DragEvent, useCallback, useRef, useState } from "react";
 import { proxyImageUrl } from "@/lib/utils";
 import { ProxyImage } from "@/components/media/proxy-image";
@@ -188,7 +188,7 @@ export function SortableImageList({
                 onMouseDown={(e) => e.stopPropagation()}
                 draggable={false}
               >
-                <IconTrash size={12} />
+                <IconTrashFilled size={12} />
               </ActionIcon>
             </Box>
           </Fragment>

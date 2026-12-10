@@ -33,21 +33,21 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconArchive,
+  IconArchiveFilled,
   IconBrain,
-  IconCheck,
-  IconChevronDown,
-  IconChevronRight,
-  IconCopy,
-  IconDots,
-  IconList,
-  IconPencil,
-  IconPlus,
+  IconCheckFilled,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
+  IconCopyFilled,
+  IconDotsFilled,
+  IconListFilled,
+  IconPencilFilled,
+  IconPlusFilled,
   IconRefresh,
-  IconSearch,
-  IconSparkles,
-  IconTool,
-  IconTrash,
+  IconSearchFilled,
+  IconSparklesFilled,
+  IconToolFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -141,7 +141,7 @@ function FoldBar({
           {header(expanded)}
           <Box className={classes.foldAside}>
             {aside}
-            {expanded ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
+            {expanded ? <IconChevronDownFilled size={13} /> : <IconChevronRightFilled size={13} />}
           </Box>
         </Group>
       </UnstyledButton>
@@ -417,17 +417,17 @@ function ToolCallPart({ part, running }: { part: AgentToolCallPart; running: boo
     <Box className={classes.foldBar}>
       <UnstyledButton ref={headerRef} className={classes.foldHead} onClick={toggle}>
         <Group gap={6} wrap="nowrap">
-          <IconTool size={14} stroke={1.6} />
+          <IconToolFilled size={14} stroke={1.6} />
           <Text size="xs" fw={500} ff="monospace">
             {toolName}
           </Text>
           {running ? (
             <Loader size={12} />
           ) : result !== undefined ? (
-            <IconCheck size={13} color="var(--mantine-color-teal-6)" />
+            <IconCheckFilled size={13} color="var(--mantine-color-teal-6)" />
           ) : null}
           <Box className={classes.foldAside}>
-            {open ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
+            {open ? <IconChevronDownFilled size={13} /> : <IconChevronRightFilled size={13} />}
           </Box>
         </Group>
       </UnstyledButton>
@@ -1026,19 +1026,19 @@ function AgUiThread({
               <Menu position="bottom-end" withinPortal shadow="md">
                 <Menu.Target>
                   <ActionIcon variant="subtle" color="gray" size="md" aria-label={t("more")}>
-                    <IconDots size={16} />
+                    <IconDotsFilled size={16} />
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item
-                    leftSection={<IconCopy size={14} />}
+                    leftSection={<IconCopyFilled size={14} />}
                     onClick={() => void copySessionId()}
                   >
                     {t("copySessionId")}
                   </Menu.Item>
                   <Menu.Item
                     color="red"
-                    leftSection={<IconTrash size={14} />}
+                    leftSection={<IconTrashFilled size={14} />}
                     onClick={onDeleteSession}
                   >
                     {t("deleteSession")}
@@ -1227,20 +1227,20 @@ function SessionItem({
             size="sm"
             aria-label={t("more")}
           >
-            <IconDots size={14} />
+            <IconDotsFilled size={14} />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
-            leftSection={<IconCopy size={14} />}
+            leftSection={<IconCopyFilled size={14} />}
             onClick={() => void copySessionId(session.id)}
           >
             {t("copySessionId")}
           </Menu.Item>
-          <Menu.Item leftSection={<IconPencil size={14} />} onClick={() => setEditing(true)}>
+          <Menu.Item leftSection={<IconPencilFilled size={14} />} onClick={() => setEditing(true)}>
             {t("renameSession")}
           </Menu.Item>
-          <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={onDelete}>
+          <Menu.Item color="red" leftSection={<IconTrashFilled size={14} />} onClick={onDelete}>
             {t("deleteSession")}
           </Menu.Item>
         </Menu.Dropdown>
@@ -1282,7 +1282,7 @@ function RecentSessionsPanel({
               aria-label={t("newSession")}
               onClick={onCreate}
             >
-              <IconPlus size={16} />
+              <IconPlusFilled size={16} />
             </ActionIcon>
           </Tooltip>
         </Group>
@@ -1313,11 +1313,11 @@ function RecentSessionsPanel({
 
 const SUGGESTIONS: readonly {
   readonly key: "rail.suggestionArchive" | "rail.suggestionSubtitle" | "rail.suggestionSemantic";
-  readonly Icon: typeof IconSparkles;
+  readonly Icon: typeof IconSparklesFilled;
 }[] = [
-  { key: "rail.suggestionArchive", Icon: IconArchive },
-  { key: "rail.suggestionSubtitle", Icon: IconSearch },
-  { key: "rail.suggestionSemantic", Icon: IconSparkles },
+  { key: "rail.suggestionArchive", Icon: IconArchiveFilled },
+  { key: "rail.suggestionSubtitle", Icon: IconSearchFilled },
+  { key: "rail.suggestionSemantic", Icon: IconSparklesFilled },
 ];
 
 function SuggestionPanel({ onPick }: { onPick: (text: string) => void }) {
@@ -1587,7 +1587,7 @@ export function AgentHome() {
         <Button
           variant="default"
           size="sm"
-          leftSection={<IconList size={15} />}
+          leftSection={<IconListFilled size={15} />}
           onClick={rail.open}
         >
           {t("sessions")}
@@ -1596,7 +1596,7 @@ export function AgentHome() {
           <Button
             variant="light"
             size="sm"
-            leftSection={<IconPlus size={15} />}
+            leftSection={<IconPlusFilled size={15} />}
             onClick={handleCreate}
           >
             {t("newSession")}

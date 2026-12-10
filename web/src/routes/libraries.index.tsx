@@ -1,7 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Badge, Button, Group, Modal, Skeleton, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFolders, IconFoldersFilled, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { IconFoldersFilled, IconPlusFilled, IconRefresh } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -310,7 +310,7 @@ function LibrariesPage() {
             ) : null}
             <Button
               variant={libraries.length === 0 ? "default" : "filled"}
-              leftSection={<IconPlus size={16} />}
+              leftSection={<IconPlusFilled size={16} />}
               onClick={() => openCreate()}
             >
               {t("common:actions.add")}
@@ -323,9 +323,9 @@ function LibrariesPage() {
 
       {!isLoading && libraries.length === 0 ? (
         <div className={classes.empty}>
-          <IconFolders size={30} stroke={1} className={classes.emptyIcon} />
+          <IconFoldersFilled size={30} stroke={1} className={classes.emptyIcon} />
           <p className={classes.emptyText}>{t("emptyList")}</p>
-          <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+          <Button leftSection={<IconPlusFilled size={16} />} onClick={() => openCreate()}>
             {t("common:actions.add")}
           </Button>
         </div>

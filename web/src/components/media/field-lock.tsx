@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Tooltip } from "@mantine/core";
-import { IconLock, IconLockOpen } from "@tabler/icons-react";
+import { IconLockFilled, IconLockOpen } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export type LockProps<F extends string> = {
@@ -23,7 +23,7 @@ export function LockToggle<F extends string>({ field, locked, busy, onToggleLock
         onClick={() => onToggleLock(field)}
         style={{ opacity: locked ? 1 : 0.45 }}
       >
-        {locked ? <IconLock size={12} /> : <IconLockOpen size={12} />}
+        {locked ? <IconLockFilled size={12} /> : <IconLockOpen size={12} />}
       </ActionIcon>
     </Tooltip>
   );
@@ -38,7 +38,7 @@ export function LockChip<F extends string>({ label, ...lock }: LockProps<F> & { 
         size="compact-xs"
         variant={lock.locked ? "light" : "subtle"}
         color={lock.locked ? "yellow" : "gray"}
-        leftSection={lock.locked ? <IconLock size={12} /> : <IconLockOpen size={12} />}
+        leftSection={lock.locked ? <IconLockFilled size={12} /> : <IconLockOpen size={12} />}
         disabled={lock.busy}
         onClick={() => lock.onToggleLock(lock.field)}
         style={lock.locked ? undefined : { opacity: 0.65 }}

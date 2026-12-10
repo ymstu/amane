@@ -2,13 +2,13 @@ import { Slider } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconChevronRight,
-  IconClock,
-  IconLink,
+  IconChevronRightFilled,
+  IconClockFilled,
+  IconLinkFilled,
   IconMessagePlus,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconSun,
+  IconSunFilled,
   IconVolume,
   IconVolumeOff,
 } from "@tabler/icons-react";
@@ -363,7 +363,7 @@ function ContextMenu({
           disabled={!seekable}
           onClick={() => void copy(formatPlaybackTimestamp(readSeconds()))}
         >
-          <IconClock size={16} aria-hidden />
+          <IconClockFilled size={16} aria-hidden />
           {t("detail.playbackCopyTimestamp")}
         </button>
         <button
@@ -373,7 +373,7 @@ function ContextMenu({
           disabled={!seekable}
           onClick={() => void copy(shareableTimeUrl(readSeconds()))}
         >
-          <IconLink size={16} aria-hidden />
+          <IconLinkFilled size={16} aria-hidden />
           {t("detail.playbackCopyLink")}
         </button>
         {onComment == null ? null : (
@@ -2031,7 +2031,7 @@ export function PlaybackPlayer({
                   <IconVolume size={16} />
                 )
               ) : (
-                <IconSun size={16} />
+                <IconSunFilled size={16} />
               )}
               <div className={classes.volumeIndicatorBar}>
                 <div
@@ -2053,8 +2053,16 @@ export function PlaybackPlayer({
             <div className={classes.speedBadge} role="status" aria-live="polite">
               {`${HOLD_SEEK_RATE}×`}
               <span className={classes.speedBadgeArrows} aria-hidden="true">
-                <IconChevronRight className={classes.speedBadgeArrow} size={16} stroke={2.5} />
-                <IconChevronRight className={classes.speedBadgeArrow} size={16} stroke={2.5} />
+                <IconChevronRightFilled
+                  className={classes.speedBadgeArrow}
+                  size={16}
+                  stroke={2.5}
+                />
+                <IconChevronRightFilled
+                  className={classes.speedBadgeArrow}
+                  size={16}
+                  stroke={2.5}
+                />
               </span>
             </div>
           </div>

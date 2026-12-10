@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Center, Group, Loader, Modal, Stack, Tabs, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconRefresh } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -117,7 +117,7 @@ function RulesTab({ library, enabled, onDone }: TabProps) {
           <Alert
             color="red"
             variant="light"
-            icon={<IconAlertTriangle size={16} />}
+            icon={<IconAlertTriangleFilled size={16} />}
             title={t("cleanup.scanFailed")}
           >
             <Text size="xs">{inventory.last_scan_error}</Text>
@@ -177,7 +177,7 @@ function InventoryNotices({ inventory }: { inventory: InventorySummaryResponse }
       <TruncationNotice truncated={inventory.truncated} dropped={inventory.dropped} />
       {inventory.skipped_dirs || inventory.skipped_files ? (
         <Group gap={4} c="yellow.7">
-          <IconAlertTriangle size={14} />
+          <IconAlertTriangleFilled size={14} />
           <Text size="xs">
             {t("cleanup.skipped", { dirs: inventory.skipped_dirs, files: inventory.skipped_files })}
           </Text>
@@ -204,7 +204,7 @@ export function TruncationNotice({
   if (!truncated) return null;
   return (
     <Group gap={4} c="yellow.7">
-      <IconAlertTriangle size={14} />
+      <IconAlertTriangleFilled size={14} />
       <Text size="xs">{t("cleanup.truncated")}</Text>
       {dropped ? <Text size="xs">{t("cleanup.truncatedMore", { count: dropped })}</Text> : null}
     </Group>

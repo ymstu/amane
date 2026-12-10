@@ -18,11 +18,11 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconClockPlay,
-  IconCopy,
-  IconDots,
-  IconFilter,
-  IconPencil,
-  IconTrash,
+  IconCopyFilled,
+  IconDotsFilled,
+  IconFilterFilled,
+  IconPencilFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -394,7 +394,7 @@ export function FeedSourcesTable({
               <Button
                 size="xs"
                 variant="light"
-                leftSection={<IconFilter size={14} />}
+                leftSection={<IconFilterFilled size={14} />}
                 loading={batchKind === "keywords"}
                 disabled={selectedIds.length === 0 || busy}
                 onClick={() => {
@@ -409,7 +409,7 @@ export function FeedSourcesTable({
                 size="xs"
                 variant="light"
                 color="red"
-                leftSection={<IconTrash size={14} />}
+                leftSection={<IconTrashFilled size={14} />}
                 loading={batchKind === "delete"}
                 disabled={selectedIds.length === 0 || busy}
                 onClick={() => void handleDelete(selectedIds)}
@@ -470,7 +470,7 @@ export function FeedSourcesTable({
                     {t("actions.disableAutoEnqueueSelected")}
                   </Menu.Item>
                   <Menu.Item
-                    leftSection={<IconFilter size={14} />}
+                    leftSection={<IconFilterFilled size={14} />}
                     disabled={busy}
                     onClick={() => {
                       setKeywordDraft("");
@@ -483,7 +483,7 @@ export function FeedSourcesTable({
                   <Menu.Divider />
                   <Menu.Item
                     color="red"
-                    leftSection={<IconTrash size={14} />}
+                    leftSection={<IconTrashFilled size={14} />}
                     disabled={busy}
                     onClick={() => void handleDelete(selectedIds)}
                   >
@@ -680,7 +680,7 @@ export function FeedSourcesTable({
                         label={t("common:actions.edit")}
                         onClick={() => onEdit(feed)}
                       >
-                        <IconPencil size={16} />
+                        <IconPencilFilled size={16} />
                       </HintedActionIcon>
                       <HintedActionIcon
                         variant="subtle"
@@ -688,7 +688,7 @@ export function FeedSourcesTable({
                         label={t("common:actions.copyConfig")}
                         onClick={() => onCopyConfig(feed)}
                       >
-                        <IconCopy size={16} />
+                        <IconCopyFilled size={16} />
                       </HintedActionIcon>
                       <HintedActionIcon
                         variant="subtle"
@@ -697,7 +697,7 @@ export function FeedSourcesTable({
                         label={t("common:actions.delete")}
                         onClick={() => void handleDelete([feed.id])}
                       >
-                        <IconTrash size={16} />
+                        <IconTrashFilled size={16} />
                       </HintedActionIcon>
                     </Group>
                     {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
@@ -705,7 +705,7 @@ export function FeedSourcesTable({
                       <Menu position="bottom-end" withinPortal>
                         <Menu.Target>
                           <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                            <IconDots size={14} />
+                            <IconDotsFilled size={14} />
                           </ActionIcon>
                         </Menu.Target>
                         <Menu.Dropdown>
@@ -717,14 +717,14 @@ export function FeedSourcesTable({
                             {t("actions.poll")}
                           </Menu.Item>
                           <Menu.Item
-                            leftSection={<IconPencil size={14} />}
+                            leftSection={<IconPencilFilled size={14} />}
                             disabled={busy}
                             onClick={() => onEdit(feed)}
                           >
                             {t("common:actions.edit")}
                           </Menu.Item>
                           <Menu.Item
-                            leftSection={<IconCopy size={14} />}
+                            leftSection={<IconCopyFilled size={14} />}
                             disabled={busy}
                             onClick={() => onCopyConfig(feed)}
                           >
@@ -733,7 +733,7 @@ export function FeedSourcesTable({
                           <Menu.Divider />
                           <Menu.Item
                             color="red"
-                            leftSection={<IconTrash size={14} />}
+                            leftSection={<IconTrashFilled size={14} />}
                             disabled={busy}
                             onClick={() => void handleDelete([feed.id])}
                           >

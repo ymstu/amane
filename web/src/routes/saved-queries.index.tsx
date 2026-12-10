@@ -1,7 +1,12 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Button, Checkbox, Group, Modal, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconBookmark, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import {
+  IconBookmarkFilled,
+  IconPlusFilled,
+  IconSearchFilled,
+  IconTrashFilled,
+} from "@tabler/icons-react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -198,7 +203,7 @@ function SavedQueriesPage() {
         count={t("pageCount", { count: items.length })}
         description={t("pageDescription")}
         actions={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
+          <Button leftSection={<IconPlusFilled size={16} />} onClick={() => setCreateOpen(true)}>
             {t("newPreset")}
           </Button>
         }
@@ -210,7 +215,7 @@ function SavedQueriesPage() {
           value={search}
           onChange={(e) => setSearch(e.currentTarget.value)}
           placeholder={t("searchPlaceholder")}
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearchFilled size={16} />}
         />
         {ENTITY_FILTERS.map((entity) => (
           <Button
@@ -240,7 +245,7 @@ function SavedQueriesPage() {
               size="compact-sm"
               color="red"
               variant="light"
-              leftSection={<IconTrash size={14} />}
+              leftSection={<IconTrashFilled size={14} />}
               loading={deleteMutation.isPending}
               onClick={() => void handleBatchDelete()}
             >
@@ -284,13 +289,13 @@ function SavedQueriesPage() {
         {!listQuery.isPending && !listQuery.isError && items.length === 0 && (
           <div className={classes.empty}>
             <span className={classes.emptyIcon}>
-              <IconBookmark size={18} />
+              <IconBookmarkFilled size={18} />
             </span>
             <span className={classes.emptyTitle}>{t("empty")}</span>
             <span className={classes.emptyHint}>{t("emptyHint")}</span>
             <Button
               size="sm"
-              leftSection={<IconPlus size={14} />}
+              leftSection={<IconPlusFilled size={14} />}
               onClick={() => setCreateOpen(true)}
             >
               {t("newPreset")}
@@ -301,7 +306,7 @@ function SavedQueriesPage() {
         {!listQuery.isPending && !listQuery.isError && items.length > 0 && visible.length === 0 && (
           <div className={classes.empty}>
             <span className={classes.emptyIcon}>
-              <IconSearch size={18} />
+              <IconSearchFilled size={18} />
             </span>
             <span className={classes.emptyTitle}>{t("emptyFiltered")}</span>
             <span className={classes.emptyHint}>{t("emptyFilteredHint")}</span>

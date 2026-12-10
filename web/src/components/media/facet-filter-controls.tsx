@@ -1,5 +1,5 @@
 import { Input } from "@mantine/core";
-import { IconMovie, IconTags } from "@tabler/icons-react";
+import { IconMovieFilled, IconTagsFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type {
   ContentType,
@@ -119,7 +119,7 @@ export function FacetFilterControls({
 
   return (
     <BrowseFilterPanel opened={opened}>
-      <BrowseFilterSection label={t("search.facetSection")} icon={<IconTags size={16} />}>
+      <BrowseFilterSection label={t("search.facetSection")} icon={<IconTagsFilled size={16} />}>
         <div className={classes.facetGrid}>
           {FACET_KINDS.map((kind) => (
             <BrowseFacetPicker
@@ -148,7 +148,10 @@ export function FacetFilterControls({
           />
         </div>
       </BrowseFilterSection>
-      <BrowseFilterSection label={t("search.filmFilesSection")} icon={<IconMovie size={16} />}>
+      <BrowseFilterSection
+        label={t("search.filmFilesSection")}
+        icon={<IconMovieFilled size={16} />}
+      >
         <div className={classes.compactFields}>
           <BooleanFilter
             label={t("search.hasFiles")}

@@ -15,11 +15,11 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   IconArrowMerge,
-  IconDots,
-  IconPencil,
-  IconPlus,
-  IconStar,
-  IconTrash,
+  IconDotsFilled,
+  IconPencilFilled,
+  IconPlusFilled,
+  IconStarFilled,
+  IconTrashFilled,
 } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -104,7 +104,7 @@ const CatalogFacetRow = memo(function CatalogFacetRow({
             label={t("common:actions.edit")}
             onClick={() => onRename(facet)}
           >
-            <IconPencil size={16} />
+            <IconPencilFilled size={16} />
           </HintedActionIcon>
           <HintedActionIcon
             variant="subtle"
@@ -119,7 +119,7 @@ const CatalogFacetRow = memo(function CatalogFacetRow({
             label={t("common:actions.delete")}
             onClick={() => void onDelete(facet)}
           >
-            <IconTrash size={16} />
+            <IconTrashFilled size={16} />
           </HintedActionIcon>
         </Group>
         {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
@@ -127,11 +127,14 @@ const CatalogFacetRow = memo(function CatalogFacetRow({
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
               <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                <IconDots size={14} />
+                <IconDotsFilled size={14} />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item leftSection={<IconPencil size={14} />} onClick={() => onRename(facet)}>
+              <Menu.Item
+                leftSection={<IconPencilFilled size={14} />}
+                onClick={() => onRename(facet)}
+              >
                 {t("common:actions.edit")}
               </Menu.Item>
               <Menu.Item
@@ -143,7 +146,7 @@ const CatalogFacetRow = memo(function CatalogFacetRow({
               <Menu.Divider />
               <Menu.Item
                 color="red"
-                leftSection={<IconTrash size={14} />}
+                leftSection={<IconTrashFilled size={14} />}
                 onClick={() => void onDelete(facet)}
               >
                 {t("common:actions.delete")}
@@ -291,7 +294,7 @@ export function CatalogFacetTable({
                 />
                 <Button
                   size="sm"
-                  leftSection={<IconPlus size={14} />}
+                  leftSection={<IconPlusFilled size={14} />}
                   disabled={!newTagName.trim()}
                   loading={createMutation.isPending}
                   onClick={() => createMutation.mutate({ body: { names: [newTagName.trim()] } })}
@@ -305,7 +308,7 @@ export function CatalogFacetTable({
                 size="xs"
                 variant="light"
                 color="red"
-                leftSection={<IconTrash size={14} />}
+                leftSection={<IconTrashFilled size={14} />}
                 loading={identity.deletePending}
                 disabled={selected.size === 0}
                 onClick={() =>
@@ -324,7 +327,7 @@ export function CatalogFacetTable({
                   <Button
                     size="xs"
                     variant="light"
-                    leftSection={<IconStar size={14} />}
+                    leftSection={<IconStarFilled size={14} />}
                     loading={favoriteMutation.isPending}
                     disabled={selected.size === 0}
                     onClick={() =>
@@ -339,7 +342,7 @@ export function CatalogFacetTable({
                   <Button
                     size="xs"
                     variant="light"
-                    leftSection={<IconStar size={14} />}
+                    leftSection={<IconStarFilled size={14} />}
                     loading={favoriteMutation.isPending}
                     disabled={selected.size === 0}
                     onClick={() =>

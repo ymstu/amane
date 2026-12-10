@@ -8,7 +8,12 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconChevronDown, IconFilterOff, IconTable, IconX } from "@tabler/icons-react";
+import {
+  IconChevronDownFilled,
+  IconFilterOff,
+  IconTableFilled,
+  IconXFilled,
+} from "@tabler/icons-react";
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import classes from "./browse-filter-summary.module.css";
@@ -156,7 +161,7 @@ export function BrowseFilterGroup({
             {matchBadge}
             <span className={classes.preview}>{preview}</span>
             {more > 0 && <span className={classes.count}>+{more}</span>}
-            <IconChevronDown size={13} className={classes.chevron} aria-hidden />
+            <IconChevronDownFilled size={13} className={classes.chevron} aria-hidden />
           </UnstyledButton>
         </Popover.Target>
         <Popover.Dropdown
@@ -200,7 +205,7 @@ function RemoveFilterAction({ label, onRemove }: { label: string; onRemove: () =
       aria-label={t("actions.remove") + ": " + label}
       onClick={onRemove}
     >
-      <IconX size={14} aria-hidden />
+      <IconXFilled size={14} aria-hidden />
     </HintedActionIcon>
   );
 }
@@ -240,7 +245,7 @@ export function BrowseFilterChip({
             variant="subtle"
             color="gray"
           >
-            <IconTable size={14} aria-hidden />
+            <IconTableFilled size={14} aria-hidden />
           </ActionIcon>
         </Tooltip>
       )}

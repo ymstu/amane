@@ -1,5 +1,5 @@
 import { Alert, Box, Code, Text } from "@mantine/core";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { IconAlertTriangleFilled } from "@tabler/icons-react";
 import { devLog } from "@/lib/dev-logger";
 import { useSchemaI18n } from "../hooks";
 import type { FieldVariant, JSONSchemaObject, SchemaFormInstance } from "../schema";
@@ -172,7 +172,7 @@ export function FieldRouter({
     <Alert
       color="yellow"
       variant="light"
-      icon={<IconAlertTriangle size={16} />}
+      icon={<IconAlertTriangleFilled size={16} />}
       title="Unsupported field"
     >
       <Text size="sm" mb={4}>

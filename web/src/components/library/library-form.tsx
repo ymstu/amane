@@ -14,7 +14,7 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
+import { IconChevronDownFilled, IconChevronRightFilled } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { useQuery } from "@tanstack/react-query";
@@ -512,9 +512,9 @@ export function LibraryFormFields({ value, onChange, showCreateOnly }: LibraryFo
         disableChevronRotation
         chevron={
           sidecarOpen === "templates" ? (
-            <IconChevronDown size={16} />
+            <IconChevronDownFilled size={16} />
           ) : (
-            <IconChevronRight size={16} />
+            <IconChevronRightFilled size={16} />
           )
         }
         value={sidecarOpen}

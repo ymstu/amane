@@ -12,27 +12,25 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
-  IconArticleFilled,
   IconBookFilled,
   IconBookmarkFilled,
-  IconBrandGithub,
-  IconCategoryFilled,
+  IconBrandGithubFilled,
   IconClockFilled,
   IconDeviceMobileFilled,
   IconFileTextFilled,
   IconFoldersFilled,
   IconLanguage,
   IconListDetailsFilled,
-  IconMessageChatbotFilled,
   IconMoonFilled,
   IconMovieFilled,
   IconPuzzleFilled,
-  IconSearch,
+  IconSearchFilled,
+  IconSparkleFilled,
   IconSettingsFilled,
-  IconSitemapFilled,
+  IconStack2Filled,
   IconSunFilled,
   IconSunMoon,
-  IconUserFilled,
+  IconTagFilled,
   IconWorldFilled,
   type Icon,
 } from "@tabler/icons-react";
@@ -41,6 +39,7 @@ import type { ParseKeys } from "i18next";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import classes from "@/components/layout/app-shell.module.css";
+import { RssFilledIcon, UsersFilledIcon } from "@/components/icons/solid";
 import { VersionMenu } from "@/components/layout/version-menu";
 import { APP_NAME, GITHUB_URL } from "@/lib/app";
 import { navItemClick } from "@/lib/nav-defaults";
@@ -85,11 +84,11 @@ const NAV_GROUPS: NavGroup[] = [
     key: "browse",
     labelKey: "nav.groups.browse",
     items: [
-      { to: "/", labelKey: "nav.agent", icon: IconMessageChatbotFilled },
+      { to: "/", labelKey: "nav.agent", icon: IconSparkleFilled },
       { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
-      { to: "/actors", labelKey: "nav.actors", icon: IconUserFilled },
-      { to: "/catalog", labelKey: "nav.catalog", icon: IconCategoryFilled },
-      { to: "/feeds", labelKey: "nav.feeds", icon: IconArticleFilled, end: true },
+      { to: "/actors", labelKey: "nav.actors", icon: UsersFilledIcon },
+      { to: "/catalog", labelKey: "nav.catalog", icon: IconTagFilled },
+      { to: "/feeds", labelKey: "nav.feeds", icon: RssFilledIcon, end: true },
       { to: "/saved-queries", labelKey: "nav.savedQueries", icon: IconBookmarkFilled },
     ],
   },
@@ -99,7 +98,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/libraries", labelKey: "nav.libraries", icon: IconFoldersFilled },
       { to: "/plugins", labelKey: "nav.plugins", icon: IconPuzzleFilled },
-      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconSitemapFilled },
+      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconStack2Filled },
       { to: "/manual", labelKey: "nav.manual", icon: IconBookFilled },
     ],
   },
@@ -332,7 +331,7 @@ function GithubLink({ className }: { className?: string }) {
         className={className}
         aria-label={t("about.github")}
       >
-        <IconBrandGithub size={17} />
+        <IconBrandGithubFilled size={17} />
       </ActionIcon>
     </Tooltip>
   );
@@ -441,7 +440,7 @@ function HeaderSearch() {
         value={value}
         onChange={(e) => setValue(e.currentTarget.value)}
         placeholder={t("search.placeholder")}
-        leftSection={<IconSearch size={15} />}
+        leftSection={<IconSearchFilled size={15} />}
         rightSection={<span className={classes.searchKbd}>⌘ K</span>}
         rightSectionWidth={46}
         classNames={{ input: classes.searchInput }}
@@ -455,9 +454,9 @@ function BottomTabs({ onMore }: { onMore: () => void }) {
   const { pathname } = useLocation();
   const { t } = useTranslation("common");
   const items: { to: NavTo; labelKey: CommonKey; icon: Icon }[] = [
-    { to: "/", labelKey: "nav.agent", icon: IconMessageChatbotFilled },
+    { to: "/", labelKey: "nav.agent", icon: IconSparkleFilled },
     { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
-    { to: "/actors", labelKey: "nav.actors", icon: IconUserFilled },
+    { to: "/actors", labelKey: "nav.actors", icon: UsersFilledIcon },
   ];
 
   return (
@@ -479,7 +478,7 @@ function BottomTabs({ onMore }: { onMore: () => void }) {
         );
       })}
       <UnstyledButton className={classes.tabItem} onClick={onMore}>
-        <IconCategoryFilled size={19} />
+        <IconTagFilled size={19} />
         <span>{t("nav.groups.manage")}</span>
       </UnstyledButton>
     </nav>
@@ -533,7 +532,7 @@ export function AppShellLayout(): ReactNode {
                 className={classes.mobileSearch}
                 aria-label={t("nav.meta")}
               >
-                <IconSearch size={17} />
+                <IconSearchFilled size={17} />
               </ActionIcon>
               <span className={classes.actionLanguage}>
                 <LanguageMenu />

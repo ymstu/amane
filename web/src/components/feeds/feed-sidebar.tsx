@@ -1,12 +1,12 @@
 import { ActionIcon, Box, Group, NavLink, ScrollArea, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconChevronDown,
-  IconChevronRight,
-  IconFolder,
+  IconChevronDownFilled,
+  IconChevronRightFilled,
+  IconFolderFilled,
   IconRefresh,
   IconRss,
-  IconSearch,
+  IconSearchFilled,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -208,13 +208,17 @@ function FolderNav({
                 onToggle(node.path);
               }}
             >
-              {expanded ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+              {expanded ? (
+                <IconChevronDownFilled size={14} />
+              ) : (
+                <IconChevronRightFilled size={14} />
+              )}
             </ActionIcon>
             <ManageIconButton
               label={t("actions.openGroupInSources")}
               onClick={() => onManageGroup(node.path)}
             >
-              <IconFolder size={16} />
+              <IconFolderFilled size={16} />
             </ManageIconButton>
           </Group>
         }
@@ -418,7 +422,7 @@ export function FeedSidebar({
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
           placeholder={t("sidebar.searchFeeds")}
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearchFilled size={16} />}
           size="sm"
         />
       </Box>
@@ -435,7 +439,7 @@ export function FeedSidebar({
         {tree.ungrouped.length > 0 && (
           <NavLink
             label={t("sidebar.ungrouped")}
-            leftSection={<IconFolder size={16} />}
+            leftSection={<IconFolderFilled size={16} />}
             rightSection={<UnreadCountBadge count={sumFeedUnread(tree.ungrouped)} />}
             disableRightSectionRotation
             active={selection.kind === "ungrouped"}
