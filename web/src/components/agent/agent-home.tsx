@@ -1238,8 +1238,8 @@ function SessionsPanel({
   return (
     <Paper
       withBorder
-      radius="md"
-      w={260}
+      radius="lg"
+      w={288}
       style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
     >
       <Group justify="space-between" px="sm" py="xs" wrap="nowrap">
@@ -1380,12 +1380,6 @@ export function AgentHome() {
         wrap="nowrap"
         style={{ flex: 1, minHeight: 0, overflow: "hidden" }}
       >
-        {hasSessions && (
-          <Box visibleFrom="md" style={{ display: "flex", flexShrink: 0, minHeight: 0 }}>
-            {sessionsPanel}
-          </Box>
-        )}
-
         {activeId !== null ? (
           <AgUiThread
             key={activeId}
@@ -1404,7 +1398,7 @@ export function AgentHome() {
               <Loader size="sm" />
             ) : (
               <Stack align="center" gap="md" maw={640} w="100%">
-                <Text size="xl" fw={700}>
+                <Text size="xl" fw={700} ff="heading">
                   Amane
                 </Text>
                 <Text c="dimmed" size="sm">
@@ -1428,6 +1422,12 @@ export function AgentHome() {
               </Stack>
             )}
           </Center>
+        )}
+
+        {hasSessions && (
+          <Box visibleFrom="md" style={{ display: "flex", flexShrink: 0, minHeight: 0 }}>
+            {sessionsPanel}
+          </Box>
         )}
       </Group>
 
