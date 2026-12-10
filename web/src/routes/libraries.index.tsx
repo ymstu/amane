@@ -325,7 +325,12 @@ function LibrariesPage() {
         <div className={classes.empty}>
           <IconFoldersFilled size={30} stroke={1} className={classes.emptyIcon} />
           <p className={classes.emptyText}>{t("emptyList")}</p>
-          <Button leftSection={<IconPlusFilled size={16} />} onClick={() => openCreate()}>
+          {/* 页头已有主行动, 空态里的同一个动作退为次级, 每屏只留一个 Primary. */}
+          <Button
+            variant="default"
+            leftSection={<IconPlusFilled size={16} />}
+            onClick={() => openCreate()}
+          >
             {t("common:actions.add")}
           </Button>
         </div>

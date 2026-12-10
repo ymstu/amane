@@ -143,7 +143,7 @@ function FeedsPage() {
           </span>
           <span className={classes.emptyTitle}>{t("empty")}</span>
           <span className={classes.emptyHint}>{t("emptyHint")}</span>
-          <Button component={Link} to="/feeds/sources" size="sm">
+          <Button component={Link} to="/feeds/sources" size="sm" variant="default">
             {t("goToManage")}
           </Button>
         </Box>

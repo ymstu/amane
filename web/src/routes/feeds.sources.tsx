@@ -353,8 +353,10 @@ function FeedSourcesPage() {
                 {feeds.length === 0 ? t("sourcesEmptyHint") : t("sourcesDescription")}
               </span>
               {feeds.length === 0 ? (
+                // 页头已有主行动, 空态里的同一个动作退为次级, 每屏只留一个 Primary.
                 <Button
                   size="sm"
+                  variant="default"
                   leftSection={<IconPlusFilled size={14} />}
                   onClick={() => openCreate()}
                 >
