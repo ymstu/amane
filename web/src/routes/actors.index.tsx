@@ -1,13 +1,19 @@
 import { PageHead } from "@/components/layout/page-head";
-import { type MantineColor, SegmentedControl, Text, TextInput } from "@mantine/core";
-import { IconFilter, IconSearch } from "@tabler/icons-react";
+import {
+  Group,
+  type MantineColor,
+  SegmentedControl,
+  TextInput,
+  UnstyledButton,
+} from "@mantine/core";
+import { IconArrowRight, IconFilter, IconSearch } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listActorsInfiniteOptions, listActorsOptions } from "@/client/@tanstack/react-query.gen";
-import type { ActorGender, ActorSortField } from "@/client/types.gen";
+import type { ActorGender, ActorResponse, ActorSortField } from "@/client/types.gen";
 import { BrowseFilterChip, BrowseFilterSummary } from "@/components/common/browse-filter-summary";
 import { BrowsePageShell } from "@/components/common/browse-page-shell";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
@@ -19,6 +25,7 @@ import { ActorFilterControls } from "@/components/media/actor-filter-controls";
 import { ActorGrid } from "@/components/media/actor-grid";
 import { ActorTable } from "@/components/media/actor-table";
 import { BrowseAppliedFacetGroup } from "@/components/media/browse-applied-facet-group";
+import { ProxyImage } from "@/components/media/proxy-image";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useResettingState } from "@/hooks/use-resetting-state";
 import {
@@ -42,9 +49,12 @@ import {
 } from "@/lib/actors/browse";
 import { exhaustiveRecord } from "@/lib/exhaustive";
 import { ACTOR_SORT_FIELDS } from "@/lib/exhaustive-maps";
+import { ageFromBirthday } from "@/lib/format-birthday";
 import { BROWSE_GC_TIME, GRID_PREFETCH_MARGIN, nextOffsetPageParam } from "@/lib/infinite-list";
 import { actorListDefaults } from "@/lib/nav-defaults";
+import { proxyImageUrl } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui";
+import classes from "./actors.module.css";
 
 const ACTOR_SORT_I18N_KEY = exhaustiveRecord<ActorSortField>()({
   name: "manage.name",
@@ -94,10 +104,111 @@ export const Route = createFileRoute("/actors/")({
 /** 头像墙每批条数 - 与片库 grid 一样固定 chunk, 不暴露页大小控件. */
 const GRID_CHUNK = 30;
 
+/** 焦点演员取当前已加载数据中作品最多者; 同数按 id 升序, 保证每次渲染一致. */
+function pickSpotlightActor(items: readonly ActorResponse[]): ActorResponse | null {
+  let best: ActorResponse | null = null;
+  for (const item of items) {
+    if (best == null) {
+      best = item;
+      continue;
+    }
+    const bestCount = best.count ?? 0;
+    const itemCount = item.count ?? 0;
+    if (itemCount > bestCount || (itemCount === bestCount && item.id < best.id)) {
+      best = item;
+    }
+  }
+  return best;
+}
+
+function ActorSpotlight({ actor }: { actor: ActorResponse }) {
+  const { t } = useTranslation("metadata");
+  const imageUrl = proxyImageUrl(actor.image_urls?.[0]);
+  const age = ageFromBirthday(actor.birthday);
+  const alias = actor.aliases?.find((value) => value.trim().length > 0);
+  const birthdayLabel = actor.birthday
+    ? age != null
+      ? t("actors.birthdayWithAge", { date: actor.birthday, age })
+      : actor.birthday
+    : null;
+  const stats = [
+    actor.count != null ? t("actors.worksCount", { count: actor.count }) : null,
+    birthdayLabel,
+    actor.height != null ? t("browse.person.cm", { value: actor.height }) : null,
+  ].filter((value): value is string => value != null);
+
+  return (
+    <div className={classes.spotlight}>
+      {imageUrl != null && (
+        <ProxyImage
+          src={imageUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className={classes.spotlightBg}
+        />
+      )}
+      <div className={classes.spotlightGlow} aria-hidden />
+      <div className={classes.spotlightBody}>
+        <div className={classes.spotlightAvatar}>
+          {imageUrl != null ? (
+            <ProxyImage
+              src={imageUrl}
+              alt={actor.name}
+              referrerPolicy="no-referrer"
+              className={classes.spotlightAvatarImage}
+            />
+          ) : (
+            <span className={classes.spotlightAvatarFallback}>{actor.name.slice(0, 1)}</span>
+          )}
+        </div>
+        <div className={classes.spotlightInfo}>
+          <div className={classes.spotlightEyebrow}>{t("actors.spotlight")}</div>
+          <div className={classes.spotlightName}>
+            {actor.name}
+            {alias != null && <span className={classes.spotlightAlias}>{alias}</span>}
+          </div>
+          {stats.length > 0 && (
+            <div className={classes.spotlightStats}>
+              {stats.map((stat, index) => (
+                <Fragment key={stat}>
+                  {index > 0 && <span className={classes.dotsep} aria-hidden />}
+                  <span>{stat}</span>
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className={classes.spotlightSide}>
+        {actor.count != null && (
+          <div className={classes.kpi}>
+            <span className={classes.kpiValue}>{actor.count}</span>
+            <span className={classes.kpiLabel}>{t("actors.works")}</span>
+          </div>
+        )}
+        {age != null && (
+          <div className={classes.kpi}>
+            <span className={`${classes.kpiValue} ${classes.kpiValueGold}`}>{age}</span>
+            <span className={classes.kpiLabel}>{t("actors.age")}</span>
+          </div>
+        )}
+        <Link
+          to="/actors/$actorId"
+          params={{ actorId: String(actor.id) }}
+          className={classes.primaryLink}
+        >
+          <IconArrowRight size={15} />
+          {t("actors.viewProfile")}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function ActorsIndexPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { t } = useTranslation(["metadata", "common", "savedQueries"]);
+  const { t, i18n } = useTranslation(["metadata", "common", "savedQueries"]);
   const listLimit = useUIStore((s) => s.pageSizes.actorsList);
 
   const filters = actorFilterValuesFromSearch(search);
@@ -154,6 +265,15 @@ function ActorsIndexPage() {
   );
   const gridTotal = gridQuery.data?.pages[0]?.total ?? 0;
   const total = isList ? listTotal : gridTotal;
+
+  const spotlightActor = useMemo(
+    () => (isList ? null : pickSpotlightActor(gridItems)),
+    [gridItems, isList],
+  );
+  const genderFilter = filters.gender;
+  const isGenderAll = genderFilter.length === 0;
+  const isGenderFemale = genderFilter.length === 1 && genderFilter[0] === "female";
+  const isGenderMale = genderFilter.length === 1 && genderFilter[0] === "male";
 
   function handleSearchChange(v: string) {
     setSearchInput(v);
@@ -213,33 +333,136 @@ function ActorsIndexPage() {
     });
   }
 
+  const viewSwitch = (
+    <SegmentedControl
+      value={search.view}
+      onChange={(v) =>
+        void navigate({
+          search: (prev) => ({
+            ...prev,
+            view: v === "list" ? "list" : "grid",
+            page: 1,
+          }),
+        })
+      }
+      data={[
+        { value: "grid", label: t("view.grid") },
+        { value: "list", label: t("view.list") },
+      ]}
+    />
+  );
+
+  const sortMenu = !isList ? (
+    <SortMenu
+      options={ACTOR_SORT_FIELDS.map((f) => ({
+        value: f,
+        label: t(ACTOR_SORT_I18N_KEY[f]),
+      }))}
+      sortBy={search.sort_by}
+      order={search.order}
+      defaultSortBy="count"
+      defaultOrder="desc"
+      onChange={(nextSortBy, nextOrder) =>
+        void navigate({
+          search: (prev) => ({
+            ...prev,
+            sort_by: nextSortBy,
+            order: nextOrder,
+            page: 1,
+          }),
+        })
+      }
+    />
+  ) : null;
+
+  const filterButton = (
+    <HintedActionIcon
+      variant={advancedOpen || hasNonDefaultFilters ? "filled" : "default"}
+      size={36}
+      aria-expanded={advancedOpen}
+      onClick={() => setBrowseFilterOpen("actors", !advancedOpen)}
+      label={t("search.advanced")}
+    >
+      <IconFilter size={16} />
+    </HintedActionIcon>
+  );
+
+  const defaultActions = (
+    <ListDefaultActions update={{ key: "actors", value: actorListDefaults(search) }} />
+  );
+
+  const quickFilters = !isList ? (
+    <div className={classes.quickFilters}>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={isGenderAll}
+        onClick={() => applyFilterPatch({ gender: [] })}
+      >
+        {t("actors.chipAll")}
+      </UnstyledButton>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={isGenderFemale}
+        onClick={() => applyFilterPatch({ gender: ["female"] })}
+      >
+        {t("actors.chipFemale")}
+      </UnstyledButton>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={isGenderMale}
+        onClick={() => applyFilterPatch({ gender: ["male"] })}
+      >
+        {t("actors.chipMale")}
+      </UnstyledButton>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={filters.has_image === "true"}
+        onClick={() =>
+          applyFilterPatch({
+            has_image: filters.has_image === "true" ? undefined : "true",
+          })
+        }
+      >
+        {t("actors.filterHasImage")}
+      </UnstyledButton>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={filters.has_person === "true"}
+        onClick={() =>
+          applyFilterPatch({
+            has_person: filters.has_person === "true" ? undefined : "true",
+          })
+        }
+      >
+        {t("actors.filterHasPerson")}
+      </UnstyledButton>
+    </div>
+  ) : null;
+
   return (
     <BrowsePageShell
       fill={isList}
-      title={<PageHead group="browse" title={t("actors.title")} />}
-      actions={<ListDefaultActions update={{ key: "actors", value: actorListDefaults(search) }} />}
-      viewSwitch={
-        <SegmentedControl
-          value={search.view}
-          onChange={(v) =>
-            void navigate({
-              search: (prev) => ({
-                ...prev,
-                view: v === "list" ? "list" : "grid",
-                page: 1,
-              }),
-            })
-          }
-          data={[
-            { value: "grid", label: t("view.grid") },
-            { value: "list", label: t("view.list") },
-          ]}
+      title={
+        <PageHead
+          group="browse"
+          title={t("actors.title")}
+          count={t("actors.totalCount", { count: total.toLocaleString(i18n.language) })}
+          description={t("actors.description")}
         />
       }
-      summary={
-        <Text size="sm" c="dimmed">
-          {t("common:pagination.totalItems", { count: total })}
-        </Text>
+      viewSwitch={narrowViewport ? viewSwitch : undefined}
+      actions={
+        <Group gap="sm" wrap="wrap">
+          {narrowViewport ? null : viewSwitch}
+          {narrowViewport ? null : sortMenu}
+          {narrowViewport ? null : filterButton}
+          {defaultActions}
+        </Group>
       }
       search={
         <TextInput
@@ -250,44 +473,7 @@ function ActorsIndexPage() {
           w="100%"
         />
       }
-      extras={
-        <>
-          {/* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */}
-          {narrowViewport ? null : (
-            <HintedActionIcon
-              variant={advancedOpen || hasNonDefaultFilters ? "filled" : "default"}
-              size={36}
-              aria-expanded={advancedOpen}
-              onClick={() => setBrowseFilterOpen("actors", !advancedOpen)}
-              label={t("search.advanced")}
-            >
-              <IconFilter size={16} />
-            </HintedActionIcon>
-          )}
-          {!isList && (
-            <SortMenu
-              options={ACTOR_SORT_FIELDS.map((f) => ({
-                value: f,
-                label: t(ACTOR_SORT_I18N_KEY[f]),
-              }))}
-              sortBy={search.sort_by}
-              order={search.order}
-              defaultSortBy="count"
-              defaultOrder="desc"
-              onChange={(nextSortBy, nextOrder) =>
-                void navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    sort_by: nextSortBy,
-                    order: nextOrder,
-                    page: 1,
-                  }),
-                })
-              }
-            />
-          )}
-        </>
-      }
+      extras={narrowViewport ? sortMenu : quickFilters}
       pageSize={
         isList ? (
           <PageSizeSelect
@@ -306,6 +492,7 @@ function ActorsIndexPage() {
       }
       onClearFilters={hasFiltersToClear ? clearFilters : undefined}
     >
+      {narrowViewport ? quickFilters : null}
       {hasFiltersToClear && (
         <BrowseFilterSummary onClear={clearFilters}>
           {search.q && (
@@ -396,6 +583,7 @@ function ActorsIndexPage() {
           )}
         </BrowseFilterSummary>
       )}
+      {spotlightActor != null && <ActorSpotlight actor={spotlightActor} />}
       {isList ? (
         <ActorTable
           selectionScope={JSON.stringify(listQueryParams)}

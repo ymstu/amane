@@ -1,0 +1,283 @@
+/* ---------------- 快速筛选 ---------------- */
+
+.quickFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--am-border);
+  border-radius: 999px;
+  background: var(--am-surface);
+  color: var(--am-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--am-border-strong);
+  color: var(--am-text);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: rgba(79, 141, 255, 0.35);
+  background: rgba(79, 141, 255, 0.12);
+  color: #a9c8ff;
+}
+
+/* ---------------- Spotlight ---------------- */
+
+.spotlight {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 142px;
+  padding: 16px 22px;
+  overflow: hidden;
+  border: 1px solid rgba(79, 141, 255, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(100deg, #151517 0%, #111113 55%, #17171a 100%);
+}
+
+.spotlightBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: blur(2px) saturate(0.9);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 52%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 52%);
+  pointer-events: none;
+}
+
+.spotlightGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(60% 120% at 82% 0%, rgba(79, 141, 255, 0.16), transparent 60%);
+  pointer-events: none;
+}
+
+.spotlightBody {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.spotlightInfo {
+  min-width: 0;
+}
+
+.spotlightAvatar {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 68px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  background: var(--am-surface-2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.spotlightAvatarImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spotlightAvatarFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.spotlightEyebrow {
+  margin-bottom: 5px;
+  color: var(--am-gold);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.spotlightName {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  color: var(--am-text);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.spotlightAlias {
+  overflow: hidden;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spotlightStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 6px;
+  color: var(--am-text-2);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+}
+
+.dotsep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--am-text-3);
+}
+
+.spotlightSide {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-left: auto;
+  padding-left: 18px;
+}
+
+.kpi {
+  min-width: 44px;
+  text-align: right;
+}
+
+.kpiValue {
+  display: block;
+  color: var(--am-text);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.kpiValueGold {
+  color: var(--am-gold);
+}
+
+.kpiLabel {
+  display: block;
+  margin-top: 2px;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.primaryLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #4a86f5;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #5b96ff, #2f6bdd);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 18px rgba(40, 102, 220, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease;
+}
+
+.primaryLink:hover {
+  background: linear-gradient(180deg, #6ba2ff, #3674e8);
+  color: #fff;
+}
+
+.primaryLink:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 900px) {
+  .spotlight {
+    flex-wrap: wrap;
+  }
+
+  .spotlightSide {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .spotlight {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .spotlightBg {
+    mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
+  }
+
+  .spotlightName {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 22px;
+  }
+
+  .spotlightSide {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}

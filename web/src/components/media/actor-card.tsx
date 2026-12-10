@@ -1,34 +1,32 @@
-import { AspectRatio, Box, Card, Center, Group, Stack, Text } from "@mantine/core";
-import { IconCalendar, IconGenderFemale, IconGenderMale, IconMovie } from "@tabler/icons-react";
+import { notifications } from "@mantine/notifications";
+import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { memo, useState } from "react";
+import { memo, type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { batchActorsMutation, listActorsQueryKey } from "@/client/@tanstack/react-query.gen";
 import type { ActorResponse } from "@/client/types.gen";
-import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
 import { ProxyImage } from "@/components/media/proxy-image";
+import { useFavoritePending } from "@/hooks/use-favorite-pending";
+import { extractErrorMessage } from "@/lib/api-error";
 import { ageFromBirthday } from "@/lib/format-birthday";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { proxyImageUrl } from "@/lib/utils";
+import classes from "./actor-card.module.css";
 
 interface ActorCardProps {
   item: ActorResponse;
 }
 
-/** 海报墙性别符号角标: 仅已知性别渲染, unknown 不显示 (避免满墙灰色符号噪音). */
-const GENDER_CHIP = {
-  female: {
-    Icon: IconGenderFemale,
-    color: "var(--mantine-color-pink-3)",
-    label: "browse.person.genderFemale",
-  },
-  male: {
-    Icon: IconGenderMale,
-    color: "var(--mantine-color-blue-3)",
-    label: "browse.person.genderMale",
-  },
-} as const;
+/** 列表接口的别名/标签为空; 有则用它当第二行, 没有时退回生日, 不凭名字造罗马字. */
+function secondaryLine(item: ActorResponse, birthdayLabel: string | null): string | null {
+  const alias = item.aliases?.find((value) => value.trim().length > 0);
+  return alias ?? birthdayLabel;
+}
 
 export const ActorCard = memo(function ActorCard({ item }: ActorCardProps) {
-  const { t } = useTranslation("metadata");
+  const { t, i18n } = useTranslation(["metadata", "common"]);
+  const queryClient = useQueryClient();
   const [errored, setErrored] = useState(false);
   const imageUrl = proxyImageUrl(item.image_urls?.[0]);
   const showImage = Boolean(imageUrl) && !errored;
@@ -38,95 +36,113 @@ export const ActorCard = memo(function ActorCard({ item }: ActorCardProps) {
       ? t("actors.birthdayWithAge", { date: item.birthday, age })
       : item.birthday
     : null;
-  const heightLabel = item.height != null ? t("browse.person.cm", { value: item.height }) : null;
-  const metaBits = [heightLabel, item.cup ? t("actors.cupShort", { cup: item.cup }) : null].filter(
-    (v): v is string => Boolean(v),
-  );
-  const genderChip =
-    item.gender === "female" || item.gender === "male" ? GENDER_CHIP[item.gender] : null;
+  const secondary = secondaryLine(item, birthdayLabel);
+  const genderLabel =
+    item.gender === "female"
+      ? t("browse.person.genderFemale")
+      : item.gender === "male"
+        ? t("browse.person.genderMale")
+        : null;
+  const tags =
+    item.user_tags != null && item.user_tags.length > 0
+      ? item.user_tags.slice(0, 2).map((tag) => tag.name)
+      : [
+          genderLabel,
+          item.cup ? t("actors.cupShort", { cup: item.cup }) : null,
+          item.height != null ? t("browse.person.cm", { value: item.height }) : null,
+        ].filter((value): value is string => value != null);
+  const updatedLabel =
+    item.updated_at != null
+      ? t("actors.updatedRelative", {
+          time: formatRelativeTime(item.updated_at, i18n.language, t("actors.justNow")),
+        })
+      : null;
+
+  const favorite = useMutation({
+    ...batchActorsMutation(),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: listActorsQueryKey() }),
+    onError: (err) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      }),
+  });
+  const { pendingIds, run } = useFavoritePending();
+  const favoritePending = pendingIds.has(item.id);
+
+  function toggleFavorite(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    void run(item.id, async () => {
+      await favorite.mutateAsync({
+        body: { ids: [item.id], action: item.is_favorite ? "unfavorite" : "favorite" },
+      });
+    });
+  }
 
   return (
-    <Link
-      to="/actors/$actorId"
-      params={{ actorId: String(item.id) }}
-      style={{ textDecoration: "none", color: "inherit", display: "block" }}
-    >
-      <Card padding={0} radius="md" withBorder style={{ overflow: "hidden" }}>
-        <Box pos="relative">
-          <AspectRatio ratio={0.75}>
-            {showImage ? (
-              <ProxyImage
-                src={imageUrl}
-                alt={item.name}
-                referrerPolicy="no-referrer"
-                style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
-                onError={() => setErrored(true)}
-              />
-            ) : (
-              <Center bg="var(--mantine-color-default-hover)" h="100%">
-                <Text size="sm" c="dimmed" ta="center" px="xs" lineClamp={2}>
-                  {item.name}
-                </Text>
-              </Center>
+    <div className={classes.card}>
+      <Link
+        to="/actors/$actorId"
+        params={{ actorId: String(item.id) }}
+        className={classes.link}
+        aria-label={item.name}
+      >
+        <div className={classes.media}>
+          {showImage ? (
+            <ProxyImage
+              src={imageUrl}
+              alt={item.name}
+              referrerPolicy="no-referrer"
+              className={classes.image}
+              onError={() => setErrored(true)}
+            />
+          ) : (
+            <div className={classes.empty}>
+              <span className={classes.emptyInitial}>{item.name.slice(0, 1)}</span>
+            </div>
+          )}
+          <div className={classes.scrim} aria-hidden />
+          <div className={classes.copy}>
+            <div className={classes.name} title={item.name}>
+              {item.name}
+            </div>
+            {secondary != null && <div className={classes.secondary}>{secondary}</div>}
+            {tags.length > 0 && (
+              <div className={classes.tags}>
+                {tags.map((tag) => (
+                  <span key={tag} className={classes.tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
             )}
-          </AspectRatio>
-          <Box pos="absolute" top={6} right={6}>
-            <OverlayChip>
-              <IconMovie size={11} color="var(--mantine-color-grape-3)" />
-              <OverlayChipLabel>{item.count}</OverlayChipLabel>
-            </OverlayChip>
-          </Box>
-          {genderChip != null && (
-            <Box pos="absolute" top={6} left={6}>
-              <OverlayChip title={t(genderChip.label)} aria-label={t(genderChip.label)}>
-                <genderChip.Icon size={12} color={genderChip.color} />
-              </OverlayChip>
-            </Box>
-          )}
-          {age != null && (
-            <Box pos="absolute" bottom={6} right={6}>
-              <OverlayChip>
-                <IconCalendar size={12} color="var(--mantine-color-cyan-3)" />
-                <OverlayChipLabel ff="monospace" lts={0.3}>
-                  {t("actors.ageShort", { age })}
-                </OverlayChipLabel>
-              </OverlayChip>
-            </Box>
-          )}
-        </Box>
-        <Stack gap={4} p="xs">
-          <Text size="sm" fw={600} lineClamp={1} title={item.name}>
-            {item.name}
-          </Text>
-          {birthdayLabel && (
-            <Group gap={5} wrap="nowrap" align="center" title={birthdayLabel}>
-              <Box
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                  width: 18,
-                  height: 18,
-                  borderRadius: "var(--mantine-radius-sm)",
-                  background: "var(--mantine-color-cyan-filled)",
-                  color: "var(--mantine-color-white)",
-                }}
-              >
-                <IconCalendar size={11} stroke={2.2} />
-              </Box>
-              <Text size="xs" fw={600} lineClamp={1} style={{ minWidth: 0, flex: 1 }} c="dimmed">
-                {birthdayLabel}
-              </Text>
-            </Group>
-          )}
-          {metaBits.length > 0 && (
-            <Text size="xs" c="dimmed" lineClamp={1}>
-              {metaBits.join(" · ")}
-            </Text>
-          )}
-        </Stack>
-      </Card>
-    </Link>
+            {updatedLabel != null && (
+              <div className={classes.foot}>
+                <span className={classes.dot} aria-hidden />
+                {updatedLabel}
+              </div>
+            )}
+          </div>
+        </div>
+      </Link>
+      {item.count != null && (
+        <div className={classes.top}>
+          <span className={classes.works}>
+            {t("actors.worksCountShort", { count: item.count })}
+          </span>
+        </div>
+      )}
+      <button
+        type="button"
+        className={`${classes.fav}${favoritePending ? ` ${classes.favBusy}` : ""}`}
+        aria-pressed={item.is_favorite === true}
+        aria-label={item.is_favorite ? t("favorite.remove") : t("favorite.add")}
+        disabled={favoritePending}
+        onClick={toggleFavorite}
+      >
+        {item.is_favorite ? <IconHeartFilled size={13} /> : <IconHeart size={13} />}
+      </button>
+    </div>
   );
 });
