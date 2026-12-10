@@ -1,5 +1,5 @@
-import { Badge, Card, Group, Stack, Switch, Text } from "@mantine/core";
-import { IconSettings, IconTrash } from "@tabler/icons-react";
+import { Card, Group, Stack, Switch } from "@mantine/core";
+import { IconPuzzleFilled, IconSettings, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginResponse } from "@/client/types.gen";
@@ -8,6 +8,21 @@ import { PluginSettingsDialog } from "@/components/plugins/plugin-settings-dialo
 import { hasConfigurableFields, resolvePluginSchema } from "@/components/plugins/plugin-schema";
 import { useUninstallPlugin, useUpdatePlugin } from "@/hooks/use-plugins";
 import { confirm } from "@/lib/confirm";
+import classes from "./plugin-card.module.css";
+
+/** 图标底色只区分能力类别, 不承载状态含义. */
+function iconClass(capability: string | undefined): string {
+  switch (capability) {
+    case "playback":
+      return classes.iconViolet;
+    case "actor_profile":
+      return classes.iconGold;
+    case "actor_image":
+      return classes.iconGreen;
+    default:
+      return classes.iconBlue;
+  }
+}
 
 /**
  * 一个插件一张卡片, 能力以标签铺开. 只有声明了可渲染字段的插件才出现设置入口 —
@@ -23,6 +38,8 @@ export function PluginCard({ plugin }: { plugin: PluginResponse }) {
   const enabled = plugin.config.enabled ?? true;
   const pending = mutation.isPending || uninstall.isPending;
   const configurable = hasConfigurableFields(schema);
+  const capabilities = plugin.descriptor.capabilities ?? [];
+  const identity = plugin.path ?? plugin.descriptor.id;
 
   const update = (
     nextConfig: Record<string, unknown>,
@@ -51,22 +68,33 @@ export function PluginCard({ plugin }: { plugin: PluginResponse }) {
   };
 
   return (
-    <Card withBorder radius="md" padding="md">
-      <Stack gap="xs" h="100%">
-        <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
-          <Stack gap={2} style={{ minWidth: 0 }}>
-            <Text fw={600} lineClamp={2}>
-              {plugin.descriptor.name}
+    <Card withBorder radius="lg" padding="md" className={classes.card}>
+      <Stack gap={0} h="100%">
+        <div className={classes.head}>
+          <span className={`${classes.icon} ${iconClass(capabilities[0])}`}>
+            <IconPuzzleFilled size={17} />
+          </span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className={classes.title}>
+              <span className={classes.name} title={plugin.descriptor.name}>
+                {plugin.descriptor.name}
+              </span>
               {plugin.descriptor.version ? (
-                <Text span size="xs" c="dimmed" ml={6}>
-                  v{plugin.descriptor.version}
-                </Text>
+                <span className={classes.version}>v{plugin.descriptor.version}</span>
               ) : null}
-            </Text>
-            <Text size="xs" c="dimmed" ff="monospace" lineClamp={1}>
-              {plugin.descriptor.id}
-            </Text>
-          </Stack>
+            </div>
+            <div className={classes.kind}>
+              {capabilities.length > 0 ? (
+                capabilities.map((capability) => (
+                  <span key={capability} className={classes.tag}>
+                    {t(`capabilities.${capability}`, { defaultValue: capability })}
+                  </span>
+                ))
+              ) : (
+                <span className={classes.tag}>{t("card.noCapabilities")}</span>
+              )}
+            </div>
+          </div>
           <Switch
             size="sm"
             checked={enabled}
@@ -74,38 +102,39 @@ export function PluginCard({ plugin }: { plugin: PluginResponse }) {
             disabled={pending}
             aria-label={t("enabled")}
           />
-        </Group>
+        </div>
 
-        <Group gap={4}>
-          {(plugin.descriptor.capabilities ?? []).map((capability) => (
-            <Badge key={capability} size="sm" variant="light" color="blue">
-              {t(`capabilities.${capability}`, { defaultValue: capability })}
-            </Badge>
-          ))}
-        </Group>
+        <div className={classes.identity} title={identity}>
+          {identity}
+        </div>
 
-        <Group gap={4} justify="flex-end" mt="auto">
-          {configurable ? (
+        <div className={classes.foot}>
+          <span className={classes.footMeta}>
+            {enabled ? t("card.enabled") : t("card.disabled")}
+          </span>
+          <Group gap={4} justify="flex-end" ml="auto" wrap="nowrap">
+            {configurable ? (
+              <HintedActionIcon
+                variant="subtle"
+                size="sm"
+                onClick={() => setSettingsOpen(true)}
+                label={t("settings")}
+              >
+                <IconSettings size={16} />
+              </HintedActionIcon>
+            ) : null}
             <HintedActionIcon
               variant="subtle"
+              color="red"
               size="sm"
-              onClick={() => setSettingsOpen(true)}
-              label={t("settings")}
+              onClick={() => void handleUninstall()}
+              label={t("uninstall")}
+              disabled={pending}
             >
-              <IconSettings size={16} />
+              <IconTrash size={16} />
             </HintedActionIcon>
-          ) : null}
-          <HintedActionIcon
-            variant="subtle"
-            color="red"
-            size="sm"
-            onClick={() => void handleUninstall()}
-            label={t("uninstall")}
-            disabled={pending}
-          >
-            <IconTrash size={16} />
-          </HintedActionIcon>
-        </Group>
+          </Group>
+        </div>
       </Stack>
 
       {/* 关闭时卸载: 表单状态与初值随列表数据一并重建, 再次打开看到的是保存后的配置. */}

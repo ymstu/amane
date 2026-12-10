@@ -7,12 +7,21 @@ import {
   FileButton,
   Group,
   Loader,
+  Modal,
   Paper,
   SimpleGrid,
   Stack,
   Text,
+  TextInput,
 } from "@mantine/core";
-import { IconAlertCircle, IconUpload } from "@tabler/icons-react";
+import {
+  IconAlertCircle,
+  IconDownload,
+  IconPuzzle,
+  IconReload,
+  IconSearch,
+  IconUpload,
+} from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,40 +34,115 @@ import { useInstallPlugin, usePlugins, useReloadPlugins } from "@/hooks/use-plug
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { orderPlaybackSources } from "@/lib/media/source-order";
 import { useUIStore } from "@/stores/ui";
+import classes from "./plugins.module.css";
 
 export const Route = createFileRoute("/plugins")({
   component: PluginsPage,
 });
 
 /** 列数随容器宽度调整; 不按能力分区 — 同一插件可同时提供多项能力. */
-const PLUGIN_GRID_COLS = { base: 1, xs: 2, md: 3, lg: 4 } as const;
+const PLUGIN_GRID_COLS = { base: 1, sm: 2, md: 3 } as const;
 
 /** 插件页信息量小于片库类页面, 宽屏下限制内容宽度并居中. */
 const PAGE_MAX_WIDTH = 1120;
 
+type PluginFilter = "all" | "enabled" | "disabled";
+
 function PluginsPage() {
-  const { t } = useTranslation("plugins");
+  const { t } = useTranslation(["plugins", "common"]);
   const query = usePlugins();
   const plugins = query.data?.items ?? [];
   const failures = query.data?.failures ?? [];
+  const reload = useReloadPlugins();
+  const [filter, setFilter] = useState<PluginFilter>("all");
+  const [searchInput, setSearchInput] = useState("");
+  const [installOpen, setInstallOpen] = useState(false);
+
+  const enabledCount = plugins.filter((plugin) => plugin.config.enabled ?? true).length;
+  const needle = searchInput.trim().toLowerCase();
+  const visiblePlugins = plugins.filter((plugin) => {
+    if (filter === "enabled" && !(plugin.config.enabled ?? true)) return false;
+    if (filter === "disabled" && (plugin.config.enabled ?? true)) return false;
+    if (needle === "") return true;
+    const haystack = [
+      plugin.descriptor.name,
+      plugin.descriptor.id,
+      ...(plugin.descriptor.capabilities ?? []),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(needle);
+  });
+
+  const filters: { value: PluginFilter; label: string; count: number }[] = [
+    { value: "all", label: t("filters.all"), count: plugins.length },
+    { value: "enabled", label: t("filters.enabled"), count: enabledCount },
+    { value: "disabled", label: t("filters.disabled"), count: plugins.length - enabledCount },
+  ];
 
   return (
-    <Stack gap="md" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
-      <div>
-        <PageHead group="manage" title={t("title")} />
-        <Text size="sm" c="dimmed" mt={4}>
-          {t("routeHint")}{" "}
-          <Link to="/settings" search={{ section: "scraping" }}>
-            <Anchor component="span" size="sm">
-              {t("routeLink")}
-            </Anchor>
-          </Link>
-        </Text>
-      </div>
+    <Stack gap="lg" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
+      <PageHead
+        group="manage"
+        title={t("title")}
+        count={t("headCount", { count: plugins.length, enabled: enabledCount })}
+        description={
+          <>
+            {t("routeHint")}{" "}
+            <Link to="/settings" search={{ section: "scraping" }}>
+              <Anchor component="span" size="sm">
+                {t("routeLink")}
+              </Anchor>
+            </Link>
+          </>
+        }
+        actions={
+          <Group gap="sm">
+            <Button
+              variant="default"
+              leftSection={<IconReload size={16} />}
+              loading={reload.isPending}
+              onClick={() => reload.mutate({})}
+            >
+              {t("reload")}
+            </Button>
+            <Button
+              variant={plugins.length === 0 ? "default" : "filled"}
+              leftSection={<IconDownload size={16} />}
+              onClick={() => setInstallOpen(true)}
+            >
+              {t("install")}
+            </Button>
+          </Group>
+        }
+      />
 
-      <PluginCatalogActions />
-
-      <PlaybackOrderSection plugins={plugins} />
+      {!query.isLoading && plugins.length > 0 ? (
+        <div className={classes.toolbar}>
+          <TextInput
+            className={classes.search}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.currentTarget.value)}
+            placeholder={t("searchPlaceholder")}
+            leftSection={<IconSearch size={15} />}
+            aria-label={t("searchPlaceholder")}
+          />
+          {filters.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={filter === item.value}
+              className={
+                filter === item.value ? `${classes.chip} ${classes.chipActive}` : classes.chip
+              }
+              onClick={() => setFilter(item.value)}
+            >
+              {item.label}
+              <span className={classes.chipCount}>{item.count}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {query.isLoading ? (
         <Center py="xl">
@@ -79,15 +163,30 @@ function PluginsPage() {
         </Alert>
       ))}
       {!query.isLoading && !query.error && plugins.length === 0 ? (
-        <Text c="dimmed">{t("empty")}</Text>
+        <div className={classes.empty}>
+          <IconPuzzle size={30} stroke={1} className={classes.emptyIcon} />
+          <p className={classes.emptyText}>{t("empty")}</p>
+          <Button leftSection={<IconDownload size={16} />} onClick={() => setInstallOpen(true)}>
+            {t("install")}
+          </Button>
+        </div>
       ) : null}
       {!query.isLoading && !query.error && plugins.length > 0 ? (
-        <SimpleGrid cols={PLUGIN_GRID_COLS} spacing="md">
-          {plugins.map((plugin) => (
-            <PluginCard key={plugin.descriptor.id} plugin={plugin} />
-          ))}
-        </SimpleGrid>
+        <>
+          {visiblePlugins.length === 0 ? (
+            <p className={classes.filteredEmpty}>{t("emptyFiltered")}</p>
+          ) : (
+            <SimpleGrid cols={PLUGIN_GRID_COLS} spacing="md">
+              {visiblePlugins.map((plugin) => (
+                <PluginCard key={plugin.descriptor.id} plugin={plugin} />
+              ))}
+            </SimpleGrid>
+          )}
+          <PlaybackOrderSection plugins={plugins} />
+        </>
       ) : null}
+
+      <PluginInstallDialog opened={installOpen} onClose={() => setInstallOpen(false)} />
     </Stack>
   );
 }
@@ -123,7 +222,7 @@ function PlaybackOrderSection({ plugins }: { plugins: PluginResponse[] }) {
   }
 
   return (
-    <Paper withBorder p="md">
+    <Paper withBorder p="md" radius="lg" className={classes.panel}>
       <Stack gap="xs">
         <Text fw={600} size="sm">
           {t("playbackOrder")}
@@ -140,13 +239,11 @@ function PlaybackOrderSection({ plugins }: { plugins: PluginResponse[] }) {
   );
 }
 
-function PluginCatalogActions() {
-  const { t } = useTranslation("plugins");
+function PluginInstallDialog({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+  const { t } = useTranslation(["plugins", "common"]);
   const resetRef = useRef<() => void>(null);
   const [path, setPath] = useState("");
   const install = useInstallPlugin();
-  const reload = useReloadPlugins();
-  const pending = install.isPending || reload.isPending;
 
   const submitPath = () => {
     const spec = path.trim();
@@ -154,7 +251,10 @@ function PluginCatalogActions() {
     install.mutate(
       { body: { path: spec } },
       {
-        onSuccess: () => setPath(""),
+        onSuccess: () => {
+          setPath("");
+          onClose();
+        },
       },
     );
   };
@@ -162,32 +262,24 @@ function PluginCatalogActions() {
   const submitZip = (file: File | null) => {
     resetRef.current?.();
     if (file == null) return;
-    install.mutate({ body: { file } });
+    install.mutate({ body: { file } }, { onSuccess: onClose });
   };
 
   return (
-    <Paper withBorder p="md">
+    <Modal opened={opened} onClose={onClose} title={t("install")} size="lg" centered>
       <Stack gap="sm">
         <PathPicker
-          label={t("install")}
+          label={t("installSource")}
           value={path}
           onChange={setPath}
           pathType="mixed"
           placeholder={t("installPlaceholder")}
-          disabled={pending}
+          disabled={install.isPending}
         />
         <Text size="xs" c="dimmed">
           {t("installHint")}
         </Text>
-        <Group gap="xs">
-          <Button
-            size="sm"
-            onClick={submitPath}
-            loading={install.isPending}
-            disabled={pending || path.trim() === ""}
-          >
-            {t("install")}
-          </Button>
+        <Group justify="space-between">
           <FileButton resetRef={resetRef} onChange={submitZip} accept=".zip,application/zip">
             {(props) => (
               <HintedActionIcon
@@ -195,23 +287,26 @@ function PluginCatalogActions() {
                 variant="default"
                 size="lg"
                 label={t("pickZip")}
-                disabled={pending}
+                disabled={install.isPending}
               >
                 <IconUpload size={16} />
               </HintedActionIcon>
             )}
           </FileButton>
-          <Button
-            size="sm"
-            variant="default"
-            onClick={() => reload.mutate({})}
-            loading={reload.isPending}
-            disabled={pending}
-          >
-            {t("reload")}
-          </Button>
+          <Group gap="xs">
+            <Button variant="default" onClick={onClose}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button
+              onClick={submitPath}
+              loading={install.isPending}
+              disabled={install.isPending || path.trim() === ""}
+            >
+              {t("installSubmit")}
+            </Button>
+          </Group>
         </Group>
       </Stack>
-    </Paper>
+    </Modal>
   );
 }

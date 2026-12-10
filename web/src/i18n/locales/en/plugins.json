@@ -1,5 +1,18 @@
 {
   "title": "Plugins",
+  "headCount": "Installed {{count}} · {{enabled}} enabled",
+  "searchPlaceholder": "Search plugins…",
+  "emptyFiltered": "No matching plugins",
+  "filters": {
+    "all": "All",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "card": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "noCapabilities": "No capabilities declared"
+  },
   "loadError": "Failed to load plugins",
   "empty": "No external plugins installed",
   "save": "Save plugin configuration",
@@ -9,6 +22,8 @@
   "path": "Source path",
   "enabled": "Enable plugin",
   "install": "Install plugin",
+  "installSource": "Install source",
+  "installSubmit": "Install",
   "installPlaceholder": "Plugin directory or zip on the server",
   "installHint": "Browse a server path to install, or upload a zip from this computer",
   "pickZip": "Upload zip",
@@ -26,5 +41,7 @@
     "playback": "Playback",
     "actor_profile": "Actor profile",
     "actor_image": "Actor image"
-  }
+  },
+  "headCount_one": "Installed {{count}} · {{enabled}} enabled",
+  "headCount_other": "Installed {{count}} · {{enabled}} enabled"
 }

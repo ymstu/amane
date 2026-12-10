@@ -1,5 +1,18 @@
 {
   "title": "插件",
+  "headCount": "已安装 {{count}} · {{enabled}} 项启用",
+  "searchPlaceholder": "搜索插件…",
+  "emptyFiltered": "没有匹配的插件",
+  "filters": {
+    "all": "全部",
+    "enabled": "已启用",
+    "disabled": "已停用"
+  },
+  "card": {
+    "enabled": "已启用",
+    "disabled": "已停用",
+    "noCapabilities": "未声明能力"
+  },
   "loadError": "插件加载失败",
   "empty": "暂无外部插件",
   "save": "保存插件配置",
@@ -9,6 +22,8 @@
   "path": "源码路径",
   "enabled": "启用插件",
   "install": "安装插件",
+  "installSource": "安装来源",
+  "installSubmit": "安装",
   "installPlaceholder": "服务器上的插件目录或 zip",
   "installHint": "浏览服务器路径安装, 或点上传图标从本机选择 zip",
   "pickZip": "上传 zip",

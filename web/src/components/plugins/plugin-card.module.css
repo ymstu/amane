@@ -1,0 +1,114 @@
+/* 插件卡片: 与索引页瓦片同形, 一列信息 + 底部动作行. */
+.card {
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+}
+
+.iconBlue {
+  color: var(--am-blue);
+  background: rgba(79, 141, 255, 0.1);
+}
+
+.iconViolet {
+  color: var(--am-violet);
+  background: rgba(167, 139, 250, 0.1);
+}
+
+.iconGold {
+  color: var(--am-gold);
+  background: rgba(233, 184, 106, 0.1);
+}
+
+.iconGreen {
+  color: var(--am-green);
+  background: rgba(78, 203, 155, 0.1);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--mantine-font-family-headings);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--am-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  color: var(--am-text-3);
+  flex: none;
+}
+
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--am-surface-2);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  color: var(--am-text-2);
+}
+
+.identity {
+  margin-top: 10px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  color: var(--am-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--am-border-soft);
+}
+
+.footMeta {
+  min-width: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  color: var(--am-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
