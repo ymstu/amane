@@ -1,11 +1,50 @@
 /* 表格最小宽度: 固定列宽之和超过表格宽度时, 自适应列 (名称 / URL) 被压到数十像素. */
 .table {
-  min-width: 992px;
+  min-width: 1040px;
 }
 
 /* 行内动作列宽度: 窄屏动作移入菜单后, 该列只须容纳一个触发按钮. */
 .actionsColumn {
   width: 152px;
+}
+
+.panel {
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+}
+
+.name {
+  display: block;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--am-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name:hover {
+  color: var(--am-blue);
+}
+
+.host {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  color: var(--am-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unread {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10.5px;
+  color: #a9c8ff;
 }
 
 /* lg 以下次要列已隐藏, 最小宽度同步下调: 沿用宽屏取值会使容器出现横向滚动. */

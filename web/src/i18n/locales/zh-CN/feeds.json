@@ -1,7 +1,15 @@
 {
   "title": "订阅",
   "manageTitle": "订阅源",
+  "pageDescription": "新作按订阅源汇总；逐条入库或让自动规则接管。",
+  "pageCount": "{{sources}} 个源 · {{unread}} 条未读",
+  "sourcesDescription": "管理抓取地址、频率与自动入库策略。",
+  "sourcesCount": "{{total}} 个 · {{enabled}} 个启用",
+  "sourcesSummary": "共 {{count}} 个源",
+  "sourcesEmptyHint": "添加抓取地址后会按间隔拉取新作。",
+  "sourcesEmptyFiltered": "没有符合筛选条件的订阅源",
   "empty": "暂无订阅源",
+  "emptyHint": "添加抓取地址后，新作会按拉取间隔汇总到这里。",
   "goToManage": "管理订阅源",
   "searchSources": "筛选名称、地址或分组",
   "newFeed": "添加订阅源",
@@ -23,7 +31,9 @@
     "all": "全部订阅",
     "ungrouped": "未分组",
     "searchFeeds": "筛选订阅源",
-    "noMatches": "没有匹配的订阅源"
+    "noMatches": "没有匹配的订阅源",
+    "autoEnqueue": "自动刮削",
+    "disabled": "已停用"
   },
   "reader": {
     "noContent": "没有正文",
@@ -36,6 +46,14 @@
     "selectPage": "全选本页",
     "itemCount": "{{count}} 条",
     "shortcutHint": "← → 切换条目",
+    "justNow": "刚刚",
+    "columns": {
+      "item": "新条目",
+      "date": "发行日",
+      "source": "来源",
+      "status": "状态",
+      "actions": "操作"
+    },
     "dateBuckets": {
       "today": "今天",
       "yesterday": "昨天"
@@ -107,10 +125,13 @@
   },
   "filter": {
     "title": "筛选",
+    "all": "全部",
+    "clear": "清除筛选",
     "any": "不限",
     "enabled": "已启用",
     "disabled": "已停用",
     "autoEnqueue": "自动刮削新条目",
+    "autoEnqueueShort": "自动入库",
     "discoverOnly": "不自动刮削"
   },
   "labels": {
@@ -119,6 +140,7 @@
     "intervalMinutes": "{{count}} 分钟",
     "intervalSeconds": "{{count}} 秒",
     "lastFetch": "上次拉取",
+    "newItems": "新条目",
     "never": "从未",
     "noNumber": "未解析到番号",
     "inLibrary": "已在库",

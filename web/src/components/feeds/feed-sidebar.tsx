@@ -1,4 +1,4 @@
-import { ActionIcon, Badge, Box, Group, NavLink, ScrollArea, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Box, Group, NavLink, ScrollArea, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
   IconChevronDown,
@@ -28,6 +28,7 @@ import {
   type FeedTreeNode,
   UNGROUPED_GROUP,
 } from "@/lib/feeds/groups";
+import classes from "./feed-sidebar.module.css";
 
 export type FeedSelection =
   | { kind: "all" }
@@ -96,11 +97,7 @@ function UnreadCountBadge({ count }: { count: number }) {
   if (count <= 0) {
     return null;
   }
-  return (
-    <Badge size="xs" variant="light" color="violet">
-      {count}
-    </Badge>
-  );
+  return <span className={classes.count}>{count}</span>;
 }
 
 function FeedLeafNav({
@@ -126,9 +123,12 @@ function FeedLeafNav({
     <NavLink
       component="button"
       label={
-        <Text span size="sm" fw={unread > 0 ? 700 : 500} lineClamp={1}>
-          {feedDisplayName(feed)}
-        </Text>
+        <span className={classes.label}>
+          <span className={classes.dot} data-on={feed.enabled} />
+          <Text span size="sm" fw={unread > 0 ? 700 : 500} lineClamp={1}>
+            {feedDisplayName(feed)}
+          </Text>
+        </span>
       }
       leftSection={
         <ManageIconButton label={t("actions.openInSources")} onClick={() => onManage(feed)}>
@@ -408,17 +408,12 @@ export function FeedSidebar({
     void navigate({ to: "/feeds/sources", search: { q: path } });
   }
 
+  const autoCount = feeds.filter((feed) => feed.auto_enqueue).length;
+  const disabledCount = feeds.filter((feed) => !feed.enabled).length;
+
   return (
-    <Box
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        minHeight: 0,
-        height: "100%",
-        borderRight: "1px solid var(--mantine-color-default-border)",
-      }}
-    >
-      <Box p="sm" pb="xs">
+    <Box className={classes.root}>
+      <Box className={classes.search}>
         <TextInput
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
@@ -427,7 +422,10 @@ export function FeedSidebar({
           size="sm"
         />
       </Box>
-      <ScrollArea style={{ flex: 1 }} offsetScrollbars type="hover">
+      <Box className={classes.section}>
+        <span className={classes.sectionLabel}>{t("sidebar.title")}</span>
+      </Box>
+      <ScrollArea className={classes.nav} offsetScrollbars type="hover">
         <NavLink
           label={t("sidebar.all")}
           rightSection={<UnreadCountBadge count={sumFeedUnread(feeds)} />}
@@ -481,6 +479,18 @@ export function FeedSidebar({
           </Text>
         )}
       </ScrollArea>
+      {feeds.length > 0 && (
+        <Box className={classes.footer}>
+          <div className={classes.footRow}>
+            <span>{t("sidebar.autoEnqueue")}</span>
+            <span className={classes.footValue}>{autoCount}</span>
+          </div>
+          <div className={classes.footRow}>
+            <span>{t("sidebar.disabled")}</span>
+            <span className={classes.footValue}>{disabledCount}</span>
+          </div>
+        </Box>
+      )}
     </Box>
   );
 }

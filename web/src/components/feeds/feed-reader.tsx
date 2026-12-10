@@ -21,6 +21,7 @@ import {
   IconMail,
   IconMailOpened,
   IconRefresh,
+  IconRss,
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
@@ -58,6 +59,7 @@ import { feedNavDelta, nextFeedItemIndex, shouldIgnoreFeedNavHotkey } from "@/li
 import { feedDateBucket, feedDateBucketKey, feedDateBucketLabel } from "@/lib/feeds/time";
 import { useUIStore } from "@/stores/ui";
 import { FeedArticle } from "./feed-article";
+import classes from "./feed-reader.module.css";
 
 type DateGroup = { key: string; label: string; items: DedupedFeedItem[] };
 
@@ -618,11 +620,7 @@ export function FeedReader({
   const renderListEntry = useCallback(
     (_index: number, entry: FeedListEntry) => {
       if (entry.kind === "header") {
-        return (
-          <Text size="xs" tt="uppercase" c="dimmed" fw={600} pt="sm" pb={4}>
-            {entry.label}
-          </Text>
-        );
+        return <div className={classes.dateHeader}>{entry.label}</div>;
       }
       const row = entry.row;
       return (
@@ -760,17 +758,15 @@ export function FeedReader({
         </Group>
       ) : (
         <>
-          <Group justify="space-between" wrap="wrap" align="flex-end">
-            <Group gap="xs" wrap="wrap">
-              {filters}
-            </Group>
-            <Group gap="xs">
+          <div className={classes.toolbar}>
+            <div className={classes.toolbarFilters}>{filters}</div>
+            <div className={classes.toolbarRight}>
               {expandButton}
               {pageSizeSelect}
-            </Group>
-          </Group>
+            </div>
+          </div>
 
-          <Group gap="xs">
+          <div className={classes.metaRow}>
             {selectAllCheckbox}
             <Text size="sm" c="dimmed">
               {t("reader.itemCount", { count: total })}
@@ -780,7 +776,7 @@ export function FeedReader({
                 {t("reader.shortcutHint")}
               </Text>
             )}
-          </Group>
+          </div>
         </>
       )}
 
@@ -875,23 +871,38 @@ export function FeedReader({
       </Drawer>
 
       {/* 列表下界: 窄屏筛选行与批量条折行后, 缺下界时列表会被压成 0 高. */}
-      <div style={{ flex: 1, minHeight: 160 }}>
-        {!isLoading && rows.length === 0 ? (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {t("historyEmpty")}
-          </Text>
-        ) : (
-          <Virtuoso
-            ref={virtuosoRef}
-            key={`${itemQuery.offset}:${itemQuery.state}:${itemQuery.read}:${itemQuery.search ?? ""}:${itemQuery.feed_id ?? ""}:${itemQuery.group ?? ""}`}
-            style={{ height: "100%" }}
-            data={listEntries}
-            computeItemKey={(_index, entry) => entry.key}
-            // 上下各预渲染一段: 向上滚动时条目已挂载测量过, 不会先按旧高度定位再被撑开.
-            increaseViewportBy={400}
-            itemContent={renderListEntry}
-          />
-        )}
+      <div className={classes.panel}>
+        <div className={classes.listHead}>
+          <span />
+          <span />
+          <span>{t("reader.columns.item")}</span>
+          <span className={classes.date}>{t("reader.columns.date")}</span>
+          <span className={classes.source}>{t("reader.columns.source")}</span>
+          <span>{t("reader.columns.status")}</span>
+          <span className={classes.end}>{t("reader.columns.actions")}</span>
+        </div>
+        <div style={{ flex: 1, minHeight: 0 }}>
+          {!isLoading && rows.length === 0 ? (
+            <div className={classes.empty}>
+              <span className={classes.emptyIcon}>
+                <IconRss size={18} />
+              </span>
+              <span className={classes.emptyTitle}>{t("historyEmpty")}</span>
+              <span className={classes.emptyHint}>{t("emptyHint")}</span>
+            </div>
+          ) : (
+            <Virtuoso
+              ref={virtuosoRef}
+              key={`${itemQuery.offset}:${itemQuery.state}:${itemQuery.read}:${itemQuery.search ?? ""}:${itemQuery.feed_id ?? ""}:${itemQuery.group ?? ""}`}
+              style={{ height: "100%" }}
+              data={listEntries}
+              computeItemKey={(_index, entry) => entry.key}
+              // 上下各预渲染一段: 向上滚动时条目已挂载测量过, 不会先按旧高度定位再被撑开.
+              increaseViewportBy={400}
+              itemContent={renderListEntry}
+            />
+          )}
+        </div>
       </div>
 
       <Group justify="center">

@@ -1,7 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Box, Button, Drawer, Group, Text } from "@mantine/core";
+import { Box, Button, Drawer, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconList } from "@tabler/icons-react";
+import { IconList, IconRss } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -12,8 +12,9 @@ import { FeedReader } from "@/components/feeds/feed-reader";
 import { FeedSidebar } from "@/components/feeds/feed-sidebar";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
 import { feedsSearchSchema } from "@/lib/feeds/browse";
-import { UNGROUPED_GROUP } from "@/lib/feeds/groups";
+import { sumFeedUnread, UNGROUPED_GROUP } from "@/lib/feeds/groups";
 import { feedListDefaults } from "@/lib/nav-defaults";
+import classes from "./feeds.index.module.css";
 
 export const Route = createFileRoute("/feeds/")({
   validateSearch: feedsSearchSchema,
@@ -60,48 +61,51 @@ function FeedsPage() {
 
   return (
     <Box
+      className={classes.page}
       style={{
         height: APP_SHELL_MAIN_HEIGHT,
-        minHeight: 0,
-        display: "flex",
-        flexDirection: "column",
         // 高度钉在 Main 内容区; 窄屏 chrome 折行超出时改为页面内滚动, 避免内容溢出到内容区之外.
-        overflowY: "auto",
-        overflowX: "hidden",
       }}
     >
-      <Group justify="space-between" wrap="wrap" mb="sm">
-        <Group gap="sm">
-          <Button
-            hiddenFrom="md"
-            variant="default"
-            size="sm"
-            leftSection={<IconList size={16} />}
-            onClick={mobileNavHandlers.open}
-          >
-            {t("sidebar.title")}
-          </Button>
-          <PageHead group="browse" title={t("title")} />
-        </Group>
-        <ListDefaultActions update={{ key: "feeds", value: feedListDefaults(search) }} />
-      </Group>
+      <PageHead
+        group="browse"
+        title={t("title")}
+        count={t("pageCount", { sources: feeds.length, unread: sumFeedUnread(feeds) })}
+        description={t("pageDescription")}
+        actions={
+          <Group gap="sm" wrap="nowrap">
+            <Button
+              hiddenFrom="md"
+              variant="default"
+              size="sm"
+              leftSection={<IconList size={16} />}
+              onClick={mobileNavHandlers.open}
+            >
+              {t("sidebar.title")}
+            </Button>
+            <ListDefaultActions update={{ key: "feeds", value: feedListDefaults(search) }} />
+          </Group>
+        }
+      />
 
       {!isLoading && feeds.length === 0 ? (
-        <Box ta="center" py="xl">
-          <Text c="dimmed" size="sm">
-            {t("empty")}
-          </Text>
-          <Button component={Link} to="/feeds/sources" mt="md" size="sm">
+        <Box className={classes.empty} mt="md">
+          <span className={classes.emptyIcon}>
+            <IconRss size={18} />
+          </span>
+          <span className={classes.emptyTitle}>{t("empty")}</span>
+          <span className={classes.emptyHint}>{t("emptyHint")}</span>
+          <Button component={Link} to="/feeds/sources" size="sm">
             {t("goToManage")}
           </Button>
         </Box>
       ) : (
-        <Group align="stretch" gap={0} wrap="nowrap" style={{ flex: 1, minHeight: 0 }}>
+        <Group align="stretch" gap={0} wrap="nowrap" className={classes.layout}>
           {/* md 而非 sm: 768px 时导航栏同时展开, 260px 侧栏会把阅读列压到 460px. */}
-          <Box visibleFrom="md" w={260} style={{ minHeight: 0, flexShrink: 0 }}>
+          <Box visibleFrom="md" className={classes.sidebar}>
             {sidebar}
           </Box>
-          <Box style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex" }} pl={{ md: "md" }}>
+          <Box className={classes.reader}>
             <FeedReader
               feeds={feeds}
               feedId={search.feed}

@@ -1,7 +1,15 @@
 {
   "title": "Feeds",
   "manageTitle": "Feed sources",
+  "pageDescription": "New releases gather by source; import item by item or let auto rules take over.",
+  "pageCount": "{{sources}} sources · {{unread}} unread",
+  "sourcesDescription": "Manage fetch addresses, frequency, and auto-import policy.",
+  "sourcesCount": "{{total}} total · {{enabled}} enabled",
+  "sourcesSummary": "{{count}} sources",
+  "sourcesEmptyHint": "Add a fetch address and new releases will be polled at its interval.",
+  "sourcesEmptyFiltered": "No feed sources match the filters",
   "empty": "No feeds yet",
+  "emptyHint": "Add a fetch address and new releases will collect here at the poll interval.",
   "goToManage": "Manage feed sources",
   "searchSources": "Filter by name, address, or group",
   "newFeed": "Add feed",
@@ -23,7 +31,9 @@
     "all": "All feeds",
     "ungrouped": "Ungrouped",
     "searchFeeds": "Filter feeds",
-    "noMatches": "No matching feeds"
+    "noMatches": "No matching feeds",
+    "autoEnqueue": "Auto-scrape",
+    "disabled": "Disabled"
   },
   "reader": {
     "noContent": "No content",
@@ -39,6 +49,14 @@
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items",
     "shortcutHint": "← → switch article",
+    "justNow": "just now",
+    "columns": {
+      "item": "New item",
+      "date": "Released",
+      "source": "Source",
+      "status": "Status",
+      "actions": "Actions"
+    },
     "dateBuckets": {
       "today": "Today",
       "yesterday": "Yesterday"
@@ -113,10 +131,13 @@
   },
   "filter": {
     "title": "Filters",
+    "all": "All",
+    "clear": "Clear filters",
     "any": "Any",
     "enabled": "Enabled",
     "disabled": "Disabled",
     "autoEnqueue": "Auto-scrape new items",
+    "autoEnqueueShort": "Auto-import",
     "discoverOnly": "No auto-scrape"
   },
   "labels": {
@@ -131,6 +152,7 @@
     "intervalSeconds_one": "{{count}} second",
     "intervalSeconds_other": "{{count}} seconds",
     "lastFetch": "Last fetch",
+    "newItems": "New items",
     "never": "Never",
     "noNumber": "No number parsed",
     "inLibrary": "In library",
@@ -177,5 +199,7 @@
   "batchActionResult": "Processed {{affected}} entries",
   "batchActionResultWithMissing": "Processed {{affected}}, {{missing}} no longer exist",
   "batchSourceResult": "Processed {{ok}} feeds",
-  "batchSourceResultWithFailed": "Processed {{ok}} feeds, {{failed}} failed"
+  "batchSourceResultWithFailed": "Processed {{ok}} feeds, {{failed}} failed",
+  "sourcesSummary_one": "{{count}} source",
+  "sourcesSummary_other": "{{count}} sources"
 }

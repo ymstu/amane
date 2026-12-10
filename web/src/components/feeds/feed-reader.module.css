@@ -1,0 +1,140 @@
+/* 列表面板与表头; 列宽与 feed-article.module.css 的 .grid 保持一致. */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbarFilters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 160px;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  overflow: hidden;
+}
+
+.listHead {
+  display: grid;
+  grid-template-columns: 24px 46px minmax(0, 1fr) 92px 150px 86px 104px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--am-border-soft);
+  background: rgba(255, 255, 255, 0.012);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
+  flex: none;
+}
+
+.listHead .end {
+  text-align: right;
+}
+
+.dateHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--am-border-soft);
+  background: var(--am-bg-elev);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
+}
+
+.dateHeader::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--am-border-soft);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 54px 20px;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--am-border);
+  border-radius: 10px;
+  color: var(--am-text-3);
+}
+
+.emptyTitle {
+  font-size: 12.5px;
+  color: var(--am-text-2);
+}
+
+.emptyHint {
+  font-size: 11px;
+  color: var(--am-text-3);
+}
+
+@media (max-width: 74.99em) {
+  .listHead {
+    grid-template-columns: 24px 46px minmax(0, 1fr) 92px 86px 104px;
+  }
+
+  .listHead .source {
+    display: none;
+  }
+}
+
+@media (max-width: 61.99em) {
+  .listHead {
+    grid-template-columns: 24px 40px minmax(0, 1fr) 86px 96px;
+  }
+
+  .listHead .date {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .listHead {
+    display: none;
+  }
+}

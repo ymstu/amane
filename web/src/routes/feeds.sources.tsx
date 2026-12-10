@@ -1,7 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
-import { ActionIcon, Badge, Button, Group, Modal, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Box, Button, Group, Modal, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFilter, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
+import { IconFilter, IconPlus, IconRss, IconSearch, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +15,6 @@ import {
   updateFeedMutation,
 } from "@/client/@tanstack/react-query.gen";
 import type { FeedResponse } from "@/client/types.gen";
-import { BrowsePageShell } from "@/components/common/browse-page-shell";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import {
@@ -29,7 +28,7 @@ import {
 import { FeedSourceFilterControls } from "@/components/feeds/feed-source-filters";
 import { FeedSourcesTable } from "@/components/feeds/feed-sources-table";
 import { OpmlImportButton } from "@/components/feeds/opml-import";
-import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
+import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
 import { useResettingState } from "@/hooks/use-resetting-state";
 import { extractErrorMessage } from "@/lib/api-error";
 import { SORT_ORDERS } from "@/lib/exhaustive-maps";
@@ -44,6 +43,7 @@ import {
   uniqueFeedGroups,
 } from "@/lib/feeds/groups";
 import { useUIStore } from "@/stores/ui";
+import classes from "./feeds.sources.module.css";
 
 const EMPTY_FEEDS: FeedResponse[] = [];
 
@@ -66,16 +66,16 @@ export const Route = createFileRoute("/feeds/sources")({
 function ActiveFilterChip({ label, onClear }: { label: string; onClear: () => void }) {
   const { t } = useTranslation("common");
   return (
-    <Group gap={4} wrap="nowrap">
-      <Badge variant="outline">{label}</Badge>
+    <Group gap={4} wrap="nowrap" className={classes.chip} data-active="true">
+      <span>{label}</span>
       <ActionIcon
-        size="sm"
+        size="xs"
         variant="subtle"
         color="gray"
         onClick={onClear}
         aria-label={t("actions.clear")}
       >
-        <IconX size={14} />
+        <IconX size={12} />
       </ActionIcon>
     </Group>
   );
@@ -104,7 +104,6 @@ function FeedSourcesPage() {
   };
   const hasFilters = hasActiveFeedSourceFilters(filters);
   const [advancedOpen, setAdvancedOpen] = useState(hasFilters);
-  const narrowViewport = useNarrowViewport("md");
 
   const filtered = useMemo(() => {
     const matched = filterFeedSources(feeds, search.q ?? "", {
@@ -231,40 +230,80 @@ function FeedSourcesPage() {
       }),
   });
 
+  const enabledCount = feeds.filter((feed) => feed.enabled).length;
+  const autoCount = feeds.filter((feed) => feed.auto_enqueue).length;
+
   return (
     <>
-      <BrowsePageShell
-        fill
-        title={<PageHead group="manage" title={t("manageTitle")} />}
-        actions={
-          <Group gap="sm">
-            <OpmlImportButton
-              existingUrls={new Set(feeds.map((feed) => feed.url))}
-              groupOptions={groupOptions}
-              onImported={invalidate}
+      <Box component="div" className={classes.page} style={{ height: APP_SHELL_MAIN_HEIGHT }}>
+        <PageHead
+          group="manage"
+          title={t("manageTitle")}
+          count={t("sourcesCount", { total: feeds.length, enabled: enabledCount })}
+          description={t("sourcesDescription")}
+          actions={
+            <Group gap="sm">
+              <OpmlImportButton
+                existingUrls={new Set(feeds.map((feed) => feed.url))}
+                groupOptions={groupOptions}
+                onImported={invalidate}
+              />
+              <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+                {t("newFeed")}
+              </Button>
+            </Group>
+          }
+        />
+
+        <Group gap="md" mt="md" style={{ minWidth: 0 }}>
+          <div className={classes.toolbar}>
+            <TextInput
+              className={classes.search}
+              value={searchInput}
+              onChange={(event) => handleSearchChange(event.currentTarget.value)}
+              placeholder={t("searchSources")}
+              leftSection={<IconSearch size={16} />}
             />
-            <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
-              {t("newFeed")}
+            <Button
+              className={classes.chip}
+              variant="default"
+              radius="xl"
+              data-active={filters.enabled == null && filters.auto_enqueue == null}
+              onClick={() => patchSearch({ enabled: undefined, auto_enqueue: undefined, page: 1 })}
+            >
+              {t("filter.all")}
+              <span className={classes.chipCount}>{feeds.length}</span>
             </Button>
-          </Group>
-        }
-        summary={
-          <Text size="sm" c="dimmed">
-            {t("common:pagination.totalItems", { count: total })}
-          </Text>
-        }
-        search={
-          <TextInput
-            value={searchInput}
-            onChange={(event) => handleSearchChange(event.currentTarget.value)}
-            placeholder={t("searchSources")}
-            leftSection={<IconSearch size={16} />}
-            w="100%"
-          />
-        }
-        extras={
-          /* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */
-          narrowViewport ? null : (
+            <Button
+              className={classes.chip}
+              variant="default"
+              radius="xl"
+              data-active={filters.enabled === "true"}
+              onClick={() =>
+                patchSearch({
+                  enabled: filters.enabled === "true" ? undefined : "true",
+                  page: 1,
+                })
+              }
+            >
+              {t("filter.enabled")}
+              <span className={classes.chipCount}>{enabledCount}</span>
+            </Button>
+            <Button
+              className={classes.chip}
+              variant="default"
+              radius="xl"
+              data-active={filters.auto_enqueue === "true"}
+              onClick={() =>
+                patchSearch({
+                  auto_enqueue: filters.auto_enqueue === "true" ? undefined : "true",
+                  page: 1,
+                })
+              }
+            >
+              {t("filter.autoEnqueueShort")}
+              <span className={classes.chipCount}>{autoCount}</span>
+            </Button>
             <HintedActionIcon
               variant={advancedOpen || hasFilters ? "filled" : "default"}
               size={36}
@@ -273,72 +312,98 @@ function FeedSourcesPage() {
             >
               <IconFilter size={16} />
             </HintedActionIcon>
-          )
-        }
-        pageSize={
-          <PageSizeSelect sizeKey="feedSources" onChanged={() => patchSearch({ page: 1 })} />
-        }
-        filterPanel={
+            <span className={classes.grow} />
+            <PageSizeSelect sizeKey="feedSources" onChanged={() => patchSearch({ page: 1 })} />
+            <span className={classes.summary}>{t("sourcesSummary", { count: total })}</span>
+          </div>
+        </Group>
+
+        <div className={classes.filters}>
           <FeedSourceFilterControls
-            opened={narrowViewport || advancedOpen}
+            opened={advancedOpen}
             values={filters}
             onChange={(next) =>
               patchSearch({ enabled: next.enabled, auto_enqueue: next.auto_enqueue, page: 1 })
             }
           />
-        }
-      >
-        {hasFilters && (
-          <Group gap="xs">
-            {filters.enabled != null && (
+        </div>
+
+        {hasFilters && (filters.enabled === "false" || filters.auto_enqueue === "false") && (
+          <Group gap="xs" mt="xs">
+            {filters.enabled === "false" && (
               <ActiveFilterChip
-                label={`${t("fields.enabled")}: ${t(filters.enabled === "true" ? "filter.enabled" : "filter.disabled")}`}
+                label={`${t("fields.enabled")}: ${t("filter.disabled")}`}
                 onClear={() => patchSearch({ enabled: undefined, page: 1 })}
               />
             )}
-            {filters.auto_enqueue != null && (
+            {filters.auto_enqueue === "false" && (
               <ActiveFilterChip
-                label={`${t("fields.autoEnqueue")}: ${t(filters.auto_enqueue === "true" ? "filter.autoEnqueue" : "filter.discoverOnly")}`}
+                label={`${t("fields.autoEnqueue")}: ${t("filter.discoverOnly")}`}
                 onClear={() => patchSearch({ auto_enqueue: undefined, page: 1 })}
               />
             )}
           </Group>
         )}
 
-        {!isLoading && total === 0 ? (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {feeds.length === 0 ? t("empty") : t("sidebar.noMatches")}
-          </Text>
-        ) : (
-          <FeedSourcesTable
-            selectionScope={selectionScope}
-            items={pageItems}
-            isLoading={isLoading}
-            total={total}
-            page={search.page}
-            sortBy={search.sort_by}
-            order={search.order}
-            onPageChange={(page) => patchSearch({ page })}
-            onSort={(field) => {
-              if (search.sort_by === field) {
-                patchSearch({ order: search.order === "asc" ? "desc" : "asc", page: 1 });
-                return;
-              }
-              patchSearch({
-                sort_by: field,
-                order: field === "last_fetch" || field === "enabled" ? "desc" : "asc",
-                page: 1,
-              });
-            }}
-            highlightId={search.feed}
-            onEdit={(feed) => {
-              setEditing(feed);
-              setEditForm(feedFormFromResponse(feed));
-            }}
-            onCopyConfig={openCreate}
-          />
-        )}
-      </BrowsePageShell>
+        <div className={classes.body} style={{ marginTop: 12 }}>
+          {!isLoading && total === 0 ? (
+            <div className={classes.empty}>
+              <span className={classes.emptyIcon}>
+                <IconRss size={18} />
+              </span>
+              <span className={classes.emptyTitle}>
+                {feeds.length === 0 ? t("empty") : t("sourcesEmptyFiltered")}
+              </span>
+              <span className={classes.emptyHint}>
+                {feeds.length === 0 ? t("sourcesEmptyHint") : t("sourcesDescription")}
+              </span>
+              {feeds.length === 0 ? (
+                <Button size="sm" leftSection={<IconPlus size={14} />} onClick={() => openCreate()}>
+                  {t("newFeed")}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={() =>
+                    patchSearch({ enabled: undefined, auto_enqueue: undefined, page: 1 })
+                  }
+                >
+                  {t("filter.clear")}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <FeedSourcesTable
+              selectionScope={selectionScope}
+              items={pageItems}
+              isLoading={isLoading}
+              total={total}
+              page={search.page}
+              sortBy={search.sort_by}
+              order={search.order}
+              onPageChange={(page) => patchSearch({ page })}
+              onSort={(field) => {
+                if (search.sort_by === field) {
+                  patchSearch({ order: search.order === "asc" ? "desc" : "asc", page: 1 });
+                  return;
+                }
+                patchSearch({
+                  sort_by: field,
+                  order: field === "last_fetch" || field === "enabled" ? "desc" : "asc",
+                  page: 1,
+                });
+              }}
+              highlightId={search.feed}
+              onEdit={(feed) => {
+                setEditing(feed);
+                setEditForm(feedFormFromResponse(feed));
+              }}
+              onCopyConfig={openCreate}
+            />
+          )}
+        </div>
+      </Box>
 
       <Modal
         opened={createOpen}

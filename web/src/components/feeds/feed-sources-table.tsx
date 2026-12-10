@@ -46,6 +46,14 @@ import classes from "./feed-sources-table.module.css";
 
 const CELL_OVERFLOW = { overflow: "hidden", maxWidth: 0 } as const;
 
+function feedHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
 /**
  * 各列的隐藏断点: 可见列宽之和超出容器时表格横向滚动, 名称列随之移出首屏.
  * 该映射同时决定表头与单元格的显隐, 任一处缺失即列错位.
@@ -487,279 +495,292 @@ export function FeedSourcesTable({
           </SelectionBar>
         }
       >
-        <Table
-          stickyHeader
-          highlightOnHover
-          verticalSpacing="sm"
-          layout="fixed"
-          w="100%"
-          className={classes.table}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th w={36}>
-                <Checkbox
-                  checked={allSelected}
-                  disabled={pageIds.length === 0 || busy}
-                  onChange={() => toggleAll(pageIds)}
-                  aria-label={t("reader.selectPage")}
-                />
-              </Table.Th>
-              <SortableTh
-                field="name"
-                label={t("columns.name")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-              />
-              <SortableTh
-                field="group"
-                label={t("columns.group")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-                w={140}
-                visibleFrom={COLUMN_VISIBLE_FROM.group}
-              />
-              <SortableTh
-                field="url"
-                label={t("columns.url")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-                visibleFrom={COLUMN_VISIBLE_FROM.url}
-              />
-              <SortableTh
-                field="interval"
-                label={t("labels.interval")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-                w={110}
-                visibleFrom={COLUMN_VISIBLE_FROM.interval}
-              />
-              <SortableTh
-                field="last_fetch"
-                label={t("labels.lastFetch")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-                w={180}
-                visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}
-              />
-              <SortableTh
-                field="enabled"
-                label={t("fields.enabled")}
-                sortBy={sortBy}
-                order={order}
-                onSort={onSort}
-                w={88}
-              />
-              <Table.Th ta="right" className={classes.actionsColumn}>
-                {t("columns.actions")}
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((feed) => (
-              <Table.Tr
-                id={`feed-source-${feed.id}`}
-                key={feed.id}
-                bg={
-                  highlightId === feed.id
-                    ? "var(--mantine-color-brand-light)"
-                    : selected.has(feed.id)
-                      ? "var(--mantine-color-blue-light)"
-                      : undefined
-                }
-              >
-                <Table.Td>
+        <Box className={classes.panel}>
+          <Table
+            stickyHeader
+            highlightOnHover
+            verticalSpacing="xs"
+            layout="fixed"
+            w="100%"
+            className={classes.table}
+          >
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={36}>
                   <Checkbox
-                    checked={selected.has(feed.id)}
-                    disabled={busy}
-                    onChange={() => toggleOne(feed.id)}
+                    checked={allSelected}
+                    disabled={pageIds.length === 0 || busy}
+                    onChange={() => toggleAll(pageIds)}
+                    aria-label={t("reader.selectPage")}
                   />
-                </Table.Td>
-                <Table.Td style={CELL_OVERFLOW}>
-                  <Group gap="xs" wrap="nowrap">
-                    <Link
-                      to="/feeds"
-                      search={{ feed: feed.id }}
-                      style={{ textDecoration: "none", minWidth: 0 }}
-                    >
-                      <Text span c="brand" size="sm" truncate title={feedDisplayName(feed)}>
-                        {feedDisplayName(feed)}
-                      </Text>
-                    </Link>
-                    {feed.content_type != null && (
-                      <Badge size="xs" variant="light">
-                        {t(`contentTypes.${feed.content_type}`)}
-                      </Badge>
-                    )}
-                    {!feed.auto_enqueue && (
-                      <Badge size="xs" variant="light" color="gray">
-                        {t("labels.discoverOnly")}
-                      </Badge>
-                    )}
-                  </Group>
-                </Table.Td>
-                <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.group}>
-                  <Text
-                    size="sm"
-                    truncate
-                    c={feedGroup(feed) === "" ? "dimmed" : undefined}
-                    title={feedGroup(feed) === "" ? undefined : feedGroup(feed)}
-                  >
-                    {feedGroup(feed) === "" ? t("sidebar.ungrouped") : feedGroup(feed)}
-                  </Text>
-                </Table.Td>
-                <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.url}>
-                  <Text size="xs" ff="monospace" truncate title={feed.url}>
-                    {feed.url}
-                  </Text>
-                </Table.Td>
-                <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.interval}>
-                  <Text size="sm">
-                    {t(intervalLabelKey(feed.interval_seconds), {
-                      count: intervalLabelCount(feed.interval_seconds),
-                    })}
-                  </Text>
-                </Table.Td>
-                <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
-                  <Stack gap={2}>
-                    <Text size="sm" truncate>
-                      {feed.last_fetched_at
-                        ? new Date(feed.last_fetched_at).toLocaleString()
-                        : t("labels.never")}
-                    </Text>
-                    {feed.last_error != null && feed.last_error !== "" && (
-                      <Text size="xs" c="red" truncate title={feed.last_error}>
-                        {feed.last_error}
-                      </Text>
-                    )}
-                  </Stack>
-                </Table.Td>
-                <Table.Td>
-                  <Switch
-                    checked={feed.enabled}
-                    disabled={busy}
-                    onChange={() => void handleToggleEnabled(feed)}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  {/* 窄屏动作列只容得下一个按钮, 动作移入菜单. */}
-                  <Group gap={4} justify="flex-end" wrap="nowrap" visibleFrom="sm">
-                    <HintedActionIcon
-                      variant="subtle"
-                      disabled={busy}
-                      label={t("actions.poll")}
-                      onClick={() => void handlePoll([feed.id])}
-                    >
-                      <IconClockPlay size={16} />
-                    </HintedActionIcon>
-                    <HintedActionIcon
-                      variant="subtle"
-                      disabled={busy}
-                      label={t("common:actions.edit")}
-                      onClick={() => onEdit(feed)}
-                    >
-                      <IconPencil size={16} />
-                    </HintedActionIcon>
-                    <HintedActionIcon
-                      variant="subtle"
-                      disabled={busy}
-                      label={t("common:actions.copyConfig")}
-                      onClick={() => onCopyConfig(feed)}
-                    >
-                      <IconCopy size={16} />
-                    </HintedActionIcon>
-                    <HintedActionIcon
-                      variant="subtle"
-                      color="red"
-                      disabled={busy}
-                      label={t("common:actions.delete")}
-                      onClick={() => void handleDelete([feed.id])}
-                    >
-                      <IconTrash size={16} />
-                    </HintedActionIcon>
-                  </Group>
-                  {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
-                  <Box hiddenFrom="sm" style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <Menu position="bottom-end" withinPortal>
-                      <Menu.Target>
-                        <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                          <IconDots size={14} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item
-                          leftSection={<IconClockPlay size={14} />}
-                          disabled={busy}
-                          onClick={() => void handlePoll([feed.id])}
-                        >
-                          {t("actions.poll")}
-                        </Menu.Item>
-                        <Menu.Item
-                          leftSection={<IconPencil size={14} />}
-                          disabled={busy}
-                          onClick={() => onEdit(feed)}
-                        >
-                          {t("common:actions.edit")}
-                        </Menu.Item>
-                        <Menu.Item
-                          leftSection={<IconCopy size={14} />}
-                          disabled={busy}
-                          onClick={() => onCopyConfig(feed)}
-                        >
-                          {t("common:actions.copyConfig")}
-                        </Menu.Item>
-                        <Menu.Divider />
-                        <Menu.Item
-                          color="red"
-                          leftSection={<IconTrash size={14} />}
-                          disabled={busy}
-                          onClick={() => void handleDelete([feed.id])}
-                        >
-                          {t("common:actions.delete")}
-                        </Menu.Item>
-                      </Menu.Dropdown>
-                    </Menu>
-                  </Box>
-                </Table.Td>
+                </Table.Th>
+                <SortableTh
+                  field="name"
+                  label={t("columns.name")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  field="group"
+                  label={t("columns.group")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                  w={140}
+                  visibleFrom={COLUMN_VISIBLE_FROM.group}
+                />
+                <SortableTh
+                  field="url"
+                  label={t("columns.url")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                  visibleFrom={COLUMN_VISIBLE_FROM.url}
+                />
+                <SortableTh
+                  field="interval"
+                  label={t("labels.interval")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                  w={110}
+                  visibleFrom={COLUMN_VISIBLE_FROM.interval}
+                />
+                <SortableTh
+                  field="last_fetch"
+                  label={t("labels.lastFetch")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                  w={170}
+                  visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}
+                />
+                <Table.Th w={92} visibleFrom="sm">
+                  {t("labels.newItems")}
+                </Table.Th>
+                <SortableTh
+                  field="enabled"
+                  label={t("fields.enabled")}
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={onSort}
+                  w={100}
+                />
+                <Table.Th ta="right" className={classes.actionsColumn}>
+                  {t("columns.actions")}
+                </Table.Th>
               </Table.Tr>
-            ))}
-            {isLoading &&
-              items.length === 0 &&
-              Array.from({ length: 8 }, (_, i) => (
-                <Table.Tr key={`sk-${i}`}>
+            </Table.Thead>
+            <Table.Tbody>
+              {items.map((feed) => (
+                <Table.Tr
+                  id={`feed-source-${feed.id}`}
+                  key={feed.id}
+                  bg={
+                    highlightId === feed.id
+                      ? "var(--mantine-color-brand-light)"
+                      : selected.has(feed.id)
+                        ? "var(--mantine-color-blue-light)"
+                        : undefined
+                  }
+                >
                   <Table.Td>
-                    <Skeleton h={16} w={16} />
+                    <Checkbox
+                      checked={selected.has(feed.id)}
+                      disabled={busy}
+                      onChange={() => toggleOne(feed.id)}
+                    />
                   </Table.Td>
-                  <Table.Td>
-                    <Skeleton h={14} w="70%" />
+                  <Table.Td style={CELL_OVERFLOW}>
+                    <Group gap={6} wrap="nowrap">
+                      <Link
+                        to="/feeds"
+                        search={{ feed: feed.id }}
+                        className={classes.name}
+                        title={feedDisplayName(feed)}
+                      >
+                        {feedDisplayName(feed)}
+                      </Link>
+                      {feed.content_type != null && (
+                        <Badge size="xs" variant="light">
+                          {t(`contentTypes.${feed.content_type}`)}
+                        </Badge>
+                      )}
+                      {!feed.auto_enqueue && (
+                        <Badge size="xs" variant="light" color="gray">
+                          {t("labels.discoverOnly")}
+                        </Badge>
+                      )}
+                    </Group>
+                    <span className={classes.host} title={feed.url}>
+                      {feedHost(feed.url)}
+                    </span>
                   </Table.Td>
-                  <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.group}>
-                    <Skeleton h={14} w={80} />
+                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.group}>
+                    <Text
+                      size="sm"
+                      truncate
+                      c={feedGroup(feed) === "" ? "dimmed" : undefined}
+                      title={feedGroup(feed) === "" ? undefined : feedGroup(feed)}
+                    >
+                      {feedGroup(feed) === "" ? t("sidebar.ungrouped") : feedGroup(feed)}
+                    </Text>
                   </Table.Td>
-                  <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.url}>
-                    <Skeleton h={14} w="90%" />
+                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.url}>
+                    <Text size="xs" ff="monospace" truncate title={feed.url}>
+                      {feed.url}
+                    </Text>
                   </Table.Td>
                   <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.interval}>
-                    <Skeleton h={14} w={64} />
+                    <Text size="sm">
+                      {t(intervalLabelKey(feed.interval_seconds), {
+                        count: intervalLabelCount(feed.interval_seconds),
+                      })}
+                    </Text>
                   </Table.Td>
-                  <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
-                    <Skeleton h={14} w={120} />
+                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
+                    <Stack gap={2}>
+                      <Text size="sm" truncate>
+                        {feed.last_fetched_at
+                          ? new Date(feed.last_fetched_at).toLocaleString()
+                          : t("labels.never")}
+                      </Text>
+                      {feed.last_error != null && feed.last_error !== "" && (
+                        <Text size="xs" c="red" truncate title={feed.last_error}>
+                          {feed.last_error}
+                        </Text>
+                      )}
+                    </Stack>
+                  </Table.Td>
+                  <Table.Td visibleFrom="sm">
+                    <span className={classes.unread}>{feed.unread_count ?? 0}</span>
                   </Table.Td>
                   <Table.Td>
-                    <Skeleton h={18} w={36} />
+                    <Switch
+                      checked={feed.enabled}
+                      disabled={busy}
+                      onChange={() => void handleToggleEnabled(feed)}
+                    />
                   </Table.Td>
                   <Table.Td>
-                    <Skeleton h={14} w={80} ml="auto" />
+                    {/* 窄屏动作列只容得下一个按钮, 动作移入菜单. */}
+                    <Group gap={4} justify="flex-end" wrap="nowrap" visibleFrom="sm">
+                      <HintedActionIcon
+                        variant="subtle"
+                        disabled={busy}
+                        label={t("actions.poll")}
+                        onClick={() => void handlePoll([feed.id])}
+                      >
+                        <IconClockPlay size={16} />
+                      </HintedActionIcon>
+                      <HintedActionIcon
+                        variant="subtle"
+                        disabled={busy}
+                        label={t("common:actions.edit")}
+                        onClick={() => onEdit(feed)}
+                      >
+                        <IconPencil size={16} />
+                      </HintedActionIcon>
+                      <HintedActionIcon
+                        variant="subtle"
+                        disabled={busy}
+                        label={t("common:actions.copyConfig")}
+                        onClick={() => onCopyConfig(feed)}
+                      >
+                        <IconCopy size={16} />
+                      </HintedActionIcon>
+                      <HintedActionIcon
+                        variant="subtle"
+                        color="red"
+                        disabled={busy}
+                        label={t("common:actions.delete")}
+                        onClick={() => void handleDelete([feed.id])}
+                      >
+                        <IconTrash size={16} />
+                      </HintedActionIcon>
+                    </Group>
+                    {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
+                    <Box hiddenFrom="sm" style={{ display: "flex", justifyContent: "flex-end" }}>
+                      <Menu position="bottom-end" withinPortal>
+                        <Menu.Target>
+                          <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
+                            <IconDots size={14} />
+                          </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item
+                            leftSection={<IconClockPlay size={14} />}
+                            disabled={busy}
+                            onClick={() => void handlePoll([feed.id])}
+                          >
+                            {t("actions.poll")}
+                          </Menu.Item>
+                          <Menu.Item
+                            leftSection={<IconPencil size={14} />}
+                            disabled={busy}
+                            onClick={() => onEdit(feed)}
+                          >
+                            {t("common:actions.edit")}
+                          </Menu.Item>
+                          <Menu.Item
+                            leftSection={<IconCopy size={14} />}
+                            disabled={busy}
+                            onClick={() => onCopyConfig(feed)}
+                          >
+                            {t("common:actions.copyConfig")}
+                          </Menu.Item>
+                          <Menu.Divider />
+                          <Menu.Item
+                            color="red"
+                            leftSection={<IconTrash size={14} />}
+                            disabled={busy}
+                            onClick={() => void handleDelete([feed.id])}
+                          >
+                            {t("common:actions.delete")}
+                          </Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
+                    </Box>
                   </Table.Td>
                 </Table.Tr>
               ))}
-          </Table.Tbody>
-        </Table>
+              {isLoading &&
+                items.length === 0 &&
+                Array.from({ length: 8 }, (_, i) => (
+                  <Table.Tr key={`sk-${i}`}>
+                    <Table.Td>
+                      <Skeleton h={16} w={16} />
+                    </Table.Td>
+                    <Table.Td>
+                      <Skeleton h={14} w="70%" />
+                    </Table.Td>
+                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.group}>
+                      <Skeleton h={14} w={80} />
+                    </Table.Td>
+                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.url}>
+                      <Skeleton h={14} w="90%" />
+                    </Table.Td>
+                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.interval}>
+                      <Skeleton h={14} w={64} />
+                    </Table.Td>
+                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
+                      <Skeleton h={14} w={120} />
+                    </Table.Td>
+                    <Table.Td visibleFrom="sm">
+                      <Skeleton h={14} w={24} />
+                    </Table.Td>
+                    <Table.Td>
+                      <Skeleton h={18} w={36} />
+                    </Table.Td>
+                    <Table.Td>
+                      <Skeleton h={14} w={80} ml="auto" />
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+            </Table.Tbody>
+          </Table>
+        </Box>
       </ListToolbar>
     </>
   );
