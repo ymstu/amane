@@ -21,6 +21,48 @@
   min-width: 0;
 }
 
+/* 常驻快捷筛选行: 与筛选面板共用地址参数, 只把高频开关提到列表上方. */
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quickChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--am-border);
+  border-radius: 999px;
+  background: var(--am-surface);
+  color: var(--am-text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.quickChip:hover {
+  border-color: var(--am-border-strong);
+  color: var(--am-text);
+}
+
+.quickChip[data-active] {
+  background: rgba(79, 141, 255, 0.12);
+  border-color: rgba(79, 141, 255, 0.35);
+  color: #a9c8ff;
+}
+
+.quickSpacer {
+  flex: 1;
+}
+
 .semanticInput :global(.mantine-TextInput-input),
 .semanticInput :global(.mantine-TextInput-input:focus) {
   border-color: transparent;

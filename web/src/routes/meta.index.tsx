@@ -90,6 +90,28 @@ function triToSearch(value: HasFilesFilter): "true" | "false" | undefined {
   return undefined;
 }
 
+function QuickFilterChip({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={classes.quickChip}
+      data-active={active || undefined}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
 function MetaIndexPage() {
   const { t } = useTranslation(["metadata", "common", "savedQueries"]);
   const search = Route.useSearch();
@@ -582,6 +604,54 @@ function MetaIndexPage() {
         />
       }
     >
+      <div className={classes.quickRow}>
+        <QuickFilterChip
+          label={t("search.all")}
+          active={!hasActiveFilters}
+          onClick={clearFilters}
+        />
+        <QuickFilterChip
+          label={t("search.hasFilesYes")}
+          active={hasFiles === true}
+          onClick={() => setHasFilesFilter(hasFiles === true ? null : true)}
+        />
+        <QuickFilterChip
+          label={t("search.hasSubtitle")}
+          active={filePhase.has_subtitle === true}
+          onClick={() =>
+            setFilePhaseFilter({
+              ...filePhase,
+              has_subtitle: filePhase.has_subtitle === true ? null : true,
+            })
+          }
+        />
+        <QuickFilterChip
+          label={t("search.uncensored")}
+          active={filePhase.uncensored === true}
+          onClick={() =>
+            setFilePhaseFilter({
+              ...filePhase,
+              uncensored: filePhase.uncensored === true ? null : true,
+            })
+          }
+        />
+        <QuickFilterChip
+          label={t("search.vr")}
+          active={vr === true}
+          onClick={() => setVrFilter(vr === true ? null : true)}
+        />
+        <QuickFilterChip
+          label="4K"
+          active={filePhase.definition === "4K"}
+          onClick={() =>
+            setFilePhaseFilter({
+              ...filePhase,
+              definition: filePhase.definition === "4K" ? null : "4K",
+            })
+          }
+        />
+      </div>
+
       {hasActiveFilters && (
         <BrowseFilterSummary onClear={clearFilters}>
           {search.q && (
