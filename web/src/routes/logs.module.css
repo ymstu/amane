@@ -139,7 +139,7 @@
   min-width: 92px;
   font-family: var(--mantine-font-family-monospace);
   font-size: 11px;
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 .syntaxLabel {

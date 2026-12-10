@@ -286,7 +286,7 @@
 .statusChip[data-status="running"] {
   border-color: rgba(79, 141, 255, 0.34);
   background: rgba(79, 141, 255, 0.12);
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 .statusChip[data-status="done"] {

@@ -35,7 +35,7 @@
 .chip[data-active="true"] {
   background: rgba(79, 141, 255, 0.12);
   border-color: rgba(79, 141, 255, 0.35);
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 .chipCount {
@@ -46,7 +46,7 @@
 }
 
 .chip[data-active="true"] .chipCount {
-  color: #8dbaff;
+  color: var(--am-blue-ink-soft);
 }
 
 .grow {

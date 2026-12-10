@@ -68,7 +68,7 @@
 }
 
 .tag[data-tone="blue"] {
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
   border-color: rgba(79, 141, 255, 0.4);
   background: rgba(26, 52, 98, 0.55);
 }
@@ -88,7 +88,7 @@
 .count {
   font-family: var(--mantine-font-family-monospace);
   font-size: 10.5px;
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 .updated {

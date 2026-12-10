@@ -52,6 +52,9 @@
   --am-hero-scrim-3: rgba(10, 10, 11, 0.78);
   --am-topbar-fade-1: rgba(10, 10, 11, 0.74);
   --am-topbar-fade-2: rgba(10, 10, 11, 0.34);
+  /* 蓝底上的浅蓝强调字 (番号、计数、选中态标签). 深色下是提亮过的蓝, 浅色下必须换成实色蓝. */
+  --am-blue-ink: var(--am-blue-ink);
+  --am-blue-ink-soft: var(--am-blue-ink-soft);
 
   --mantine-h1-font-size: 1.75rem;
   --mantine-h1-line-height: 1.15;
@@ -106,6 +109,8 @@
   --am-hero-scrim-3: rgba(245, 245, 247, 0.88);
   --am-topbar-fade-1: rgba(245, 245, 247, 0.85);
   --am-topbar-fade-2: rgba(245, 245, 247, 0.45);
+  --am-blue-ink: #2f6bdd;
+  --am-blue-ink-soft: #3a78e8;
 }
 
 @media (max-width: 1200px) {

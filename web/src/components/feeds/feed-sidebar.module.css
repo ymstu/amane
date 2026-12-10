@@ -61,7 +61,7 @@
   font-family: var(--mantine-font-family-monospace);
   font-size: 9.5px;
   background: rgba(79, 141, 255, 0.14);
-  color: #8dbaff;
+  color: var(--am-blue-ink-soft);
   border: 1px solid rgba(79, 141, 255, 0.2);
 }
 

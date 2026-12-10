@@ -53,7 +53,7 @@
 }
 
 .statValue[data-tone="blue"] {
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 .statValue[data-tone="green"] {

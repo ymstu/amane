@@ -44,7 +44,7 @@
 .unread {
   font-family: var(--mantine-font-family-monospace);
   font-size: 10.5px;
-  color: #a9c8ff;
+  color: var(--am-blue-ink);
 }
 
 /* lg 以下次要列已隐藏, 最小宽度同步下调: 沿用宽屏取值会使容器出现横向滚动. */
