@@ -61,6 +61,8 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 图标按钮的悬浮说明必须经 `HintedActionIcon` (Mantine Tooltip), 不允许 HTML `title`; disabled 控件须再包一层可接收指针事件的元素.
 
+图标一律实心 (`fill: currentColor`, 24 网格), 不混用线性图标. Tabler 没有实心变体的图标写在 `components/icons/solid.tsx`, 导出名沿用 Tabler 的线性名 (如 `IconRefresh`), 调用方只需改导入来源; 需要靠底色挖缺口的地方用 `mask` 而不是填一个写死的颜色.
+
 ## 海报栅格
 
 片库 grid 短边锚定 (`layout="adaptive"`, 行切分见 `lib/media/adaptive.ts`), 演员墙与分类详情列宽相等. 两者都按图片加载后的自然尺寸取比例, 缓存在 `lib/media/poster-image.ts`, 键是卡片实际请求的地址, 跨路由复用, 首屏混合比例的页面因此只重排一次. 自适应栅格另需复用上次测得的容器宽度: 行切分依赖它, 首帧没有行就没有高度, 路由回退的滚动恢复会被限制为列表顶部; 片库、演员墙、演员作品与分类详情的 infinite query 另以 `lib/infinite-list.ts` 的 `BROWSE_GC_TIME` 保留已加载页, 库默认的 5 分钟过期后同样只剩第一页. `ProxyImage` 的每个渲染分支都必须转发 `onLoad` / `onError`, 否则拿不到比例, 失败也不退化为番号占位. 四个浏览栅格的哨兵按一屏预取 (`GRID_PREFETCH_MARGIN`), 并在每页到达后重建观察器: 交叉状态不变时观察器不再回调, 追加一页后哨兵仍在预取区内就会停在底部不再取页.
