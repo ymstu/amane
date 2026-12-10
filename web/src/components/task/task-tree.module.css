@@ -8,18 +8,9 @@
 }
 
 .forest {
-  --tree-line: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
-  --row-rule: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  --tree-line: var(--am-border);
   --tree-indent: 28px;
-  --row-cols: minmax(12rem, 1fr) minmax(6rem, 12rem) 6rem 4.5rem 4.5rem 5rem;
-  --task-accent: var(--mantine-color-gray-5);
-}
-
-/* 窄屏隐藏 error / 时长 / #id 三列, 网格随之只保留 identity / 状态 / 行内操作. */
-@media (max-width: 47.99em) {
-  .forest {
-    --row-cols: minmax(0, 1fr) auto auto;
-  }
+  --task-accent: var(--am-text-3);
 }
 
 .node {
@@ -29,48 +20,54 @@
 
 .row {
   display: grid;
-  grid-template-columns: var(--row-cols);
-  column-gap: 10px;
+  grid-template-columns: var(--task-cols, minmax(0, 1fr) 118px 76px 74px 62px auto);
+  column-gap: 12px;
   align-items: center;
-  height: 3rem;
-  padding: 0 8px 0 6px;
-  border-bottom: 1px solid var(--row-rule);
+  min-height: 56px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--am-border-soft);
   cursor: pointer;
   user-select: none;
   position: relative;
+  transition: background 0.14s ease;
 }
 
-/* 六列出行的宽度下界只在 sm 及以上成立: 窄屏无此下界, 行宽随容器收敛. */
-@media (min-width: 48em) {
-  .row {
-    min-width: 42rem;
-  }
+.forest > .node:last-child > .row {
+  border-bottom: none;
+}
+
+.kids > .node:last-child > .row {
+  border-bottom: none;
 }
 
 .row[data-status="queued"] {
-  --task-accent: light-dark(var(--mantine-color-gray-5), var(--mantine-color-gray-6));
+  --task-accent: var(--am-text-3);
 }
 
 .row[data-status="running"] {
-  --task-accent: var(--mantine-color-blue-6);
+  --task-accent: var(--am-blue);
 }
 
 .row[data-status="done"] {
-  --task-accent: var(--mantine-color-teal-6);
+  --task-accent: var(--am-green);
 }
 
 .row[data-status="failed"] {
-  --task-accent: var(--mantine-color-red-6);
+  --task-accent: var(--am-red);
 }
 
 .row:hover,
 .row[data-open="true"] {
-  background: var(--mantine-color-default-hover);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.row[data-open="true"] {
+  background: rgba(79, 141, 255, 0.06);
 }
 
 .row:focus-visible {
-  outline: 2px solid var(--mantine-color-brand-6);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--am-blue);
 }
 
 .identity {
@@ -114,19 +111,19 @@
 }
 
 .connector[data-status="queued"] {
-  --task-accent: light-dark(var(--mantine-color-gray-5), var(--mantine-color-gray-6));
+  --task-accent: var(--am-text-3);
 }
 
 .connector[data-status="running"] {
-  --task-accent: var(--mantine-color-blue-6);
+  --task-accent: var(--am-blue);
 }
 
 .connector[data-status="done"] {
-  --task-accent: var(--mantine-color-teal-6);
+  --task-accent: var(--am-green);
 }
 
 .connector[data-status="failed"] {
-  --task-accent: var(--mantine-color-red-6);
+  --task-accent: var(--am-red);
 }
 
 .connector::before {
@@ -157,7 +154,7 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  color: var(--mantine-color-dimmed);
+  color: var(--am-text-3);
   transition: transform 120ms ease;
 }
 
@@ -165,62 +162,171 @@
   transform: rotate(90deg);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  margin: auto 0;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--task-accent);
-}
-
-.dot[data-status="running"] {
-  box-shadow: 0 0 0 0 var(--task-accent);
-  animation: pulse 1.6s ease-out infinite;
-}
-
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 6px transparent;
-  }
+.typeIcon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--am-text-2);
 }
 
 .title {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.cell {
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+}
+
+.titleText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--am-text);
+}
+
+.linkKey {
+  flex: none;
+  font-size: 9.5px;
+}
+
+.subtitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--am-text-3);
+}
+
+.subtitle[data-tone="warn"] {
+  color: var(--am-gold);
+}
+
+.subtitle[data-tone="error"] {
+  color: #d98b8b;
+}
+
+.progressCell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
   overflow: hidden;
 }
 
-.cellNum {
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f8dff, #8fb8ff);
+}
+
+.progressFill[data-status="queued"] {
+  background: #4a4a52;
+}
+
+.progressFill[data-status="done"] {
+  background: linear-gradient(90deg, #2f9e77, var(--am-green));
+}
+
+.progressFill[data-status="failed"] {
+  background: linear-gradient(90deg, #d84f4f, var(--am-red));
+}
+
+.progressText {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--am-text-3);
   font-variant-numeric: tabular-nums;
+}
+
+.statusCell {
+  min-width: 0;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--am-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.statusChip[data-status="running"] {
+  border-color: rgba(79, 141, 255, 0.34);
+  background: rgba(79, 141, 255, 0.12);
+  color: #a9c8ff;
+}
+
+.statusChip[data-status="done"] {
+  border-color: rgba(78, 203, 155, 0.34);
+  background: rgba(14, 48, 38, 0.5);
+  color: var(--am-green);
+}
+
+.statusChip[data-status="failed"] {
+  border-color: rgba(255, 111, 111, 0.34);
+  background: rgba(60, 20, 20, 0.5);
+  color: var(--am-red);
+}
+
+.startedCell,
+.durationCell {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10.5px;
+  color: var(--am-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.durationCell {
   text-align: right;
+  color: var(--am-text-3);
 }
 
-.cellEnd {
+.rowActions {
   justify-self: end;
-}
-
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  grid-column: 1 / -1;
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .pane {
   overflow: auto;
   min-height: 0;
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+  background: #0e0e10;
+  border-bottom: 1px solid var(--am-border-soft);
 }
 
 .detail {
@@ -246,19 +352,19 @@
 }
 
 .spine[data-status="queued"] {
-  background: light-dark(var(--mantine-color-gray-5), var(--mantine-color-gray-6));
+  background: var(--am-text-3);
 }
 
 .spine[data-status="running"] {
-  background: var(--mantine-color-blue-6);
+  background: var(--am-blue);
 }
 
 .spine[data-status="done"] {
-  background: var(--mantine-color-teal-6);
+  background: var(--am-green);
 }
 
 .spine[data-status="failed"] {
-  background: var(--mantine-color-red-6);
+  background: var(--am-red);
 }
 
 .ghost {
@@ -267,5 +373,37 @@
   gap: 8px;
   min-height: 2rem;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--row-rule);
+  border-bottom: 1px solid var(--am-border-soft);
+}
+
+/* 窄屏: 行内只留 identity / 状态 / 操作; 进度条落到底边, 开始与耗时列隐藏. */
+@media (max-width: 47.99em) {
+  .row {
+    grid-template-columns: var(--task-cols, minmax(0, 1fr) auto auto);
+    column-gap: 8px;
+    min-height: 52px;
+    padding: 8px 12px;
+  }
+
+  .progressCell {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0;
+  }
+
+  .progressTrack {
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .progressText {
+    display: none;
+  }
+
+  .startedCell,
+  .durationCell {
+    display: none;
+  }
 }

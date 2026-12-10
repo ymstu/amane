@@ -1,4 +1,4 @@
-import { Badge, Button, Code, Group, Loader, Progress, Text, Tooltip } from "@mantine/core";
+import { Button, Code, Loader, Text } from "@mantine/core";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, useLayoutEffect, useMemo, useRef } from "react";
@@ -13,7 +13,7 @@ import {
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { formatDuration } from "@/lib/format-duration";
 import { nextOffsetPageParam } from "@/lib/infinite-list";
-import { childCountOf, childStatusOf, statusColor, TASK_ICONS } from "@/lib/task/display";
+import { childCountOf, childStatusOf, TASK_ICONS } from "@/lib/task/display";
 import { bindExpandedPane } from "@/lib/task/focus-pane";
 import type { TaskProgress } from "@/stores/progress";
 import classes from "./task-tree.module.css";
@@ -35,6 +35,42 @@ function spineLeft(depth: number): number {
 function spineLeftAt(depth: number, narrow: boolean): number {
   const left = spineLeft(depth);
   return narrow ? Math.min(left, NARROW_SPINE_MAX) : left;
+}
+
+function clampPercent(value: number): number {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+/** 进度取实时事件优先, 其次子任务完成数 / 总数; 无子任务且无实时进度时返回 null. */
+function progressPercent(
+  task: TaskListItem,
+  live: TaskProgress | undefined,
+  doneChildren: number,
+): number | null {
+  if (live != null && live.total > 0) {
+    return clampPercent((live.current / live.total) * 100);
+  }
+  const total = childCountOf(task);
+  if (total > 0) {
+    return clampPercent((doneChildren / total) * 100);
+  }
+  return null;
+}
+
+function formatClock(value: string | null | undefined): string | null {
+  if (value == null) {
+    return null;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
 }
 
 function TreePaneRails({
@@ -151,11 +187,28 @@ function TaskTreeNode({
   const childCount = childCountOf(task);
   const childStatus = childStatusOf(task);
   const progress = progressByTask[task.id];
-  const duration = formatDuration(task.started_at, task.finished_at);
+  const percent = progressPercent(task, progress, childStatus.done);
+  const duration =
+    task.finished_at != null ? formatDuration(task.started_at, task.finished_at) : null;
+  const started = formatClock(task.started_at);
   const TypeIcon = TASK_ICONS[task.type];
   const rowRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   const focusIdRef = useRef(focusId);
+
+  const subtitle =
+    task.error != null && task.error.length > 0
+      ? { text: task.error, tone: "error" as const }
+      : childCount > 0
+        ? {
+            text:
+              t("childrenProgress", { done: childStatus.done, total: childCount }) +
+              (childStatus.failed > 0
+                ? ` · ${t("childrenFailed", { value: childStatus.failed })}`
+                : ""),
+            tone: childStatus.failed > 0 ? ("warn" as const) : ("muted" as const),
+          }
+        : null;
 
   const childrenQuery = useInfiniteQuery({
     ...getTaskChildrenInfiniteOptions({
@@ -228,72 +281,53 @@ function TaskTreeNode({
           <span className={classes.chevron} data-open={open || undefined} aria-hidden>
             <IconChevronRight size={16} />
           </span>
-          <span className={classes.dot} data-status={task.status} />
-          <TypeIcon size={15} style={{ flexShrink: 0 }} />
+          <span className={classes.typeIcon} aria-hidden>
+            <TypeIcon size={14} />
+          </span>
           <div className={classes.title}>
-            <Text size="sm" fw={500} truncate>
-              {t(`filters.${task.type}`)}
-              {task.title ? `  ${task.title}` : ""}
-            </Text>
-            {childCount > 0 ? (
-              <Tooltip label={t("childrenCount", { count: childCount })}>
-                <Badge size="xs" variant="light" color="gray">
-                  {childCount}
-                </Badge>
-              </Tooltip>
-            ) : null}
-            <ChildStatusPills status={childStatus} />
-            {linkKey != null ? (
-              <Tooltip label={t("tree.linkKey")}>
-                <Code fz={11}>{linkKey}</Code>
-              </Tooltip>
+            <div className={classes.titleLine}>
+              <span className={classes.titleText}>
+                {t(`filters.${task.type}`)}
+                {task.title ? ` · ${task.title}` : ""}
+              </span>
+              {linkKey != null ? <Code className={classes.linkKey}>{linkKey}</Code> : null}
+            </div>
+            {subtitle != null ? (
+              <div className={classes.subtitle} data-tone={subtitle.tone} title={subtitle.text}>
+                {subtitle.text}
+              </div>
             ) : null}
           </div>
         </div>
-        <Text
-          className={classes.cell}
-          size="xs"
-          c="red"
-          lineClamp={1}
-          title={task.error ?? undefined}
-          visibleFrom="sm"
-        >
-          {task.error ?? ""}
-        </Text>
-        <div className={classes.cell}>
-          <Badge size="sm" variant="light" color={statusColor(task.status)}>
-            {t(`status.${task.status}`)}
-          </Badge>
+
+        <div className={classes.progressCell}>
+          <div className={classes.progressTrack}>
+            <span
+              className={classes.progressFill}
+              data-status={task.status}
+              style={{ width: `${percent ?? 0}%` }}
+            />
+          </div>
+          <span className={classes.progressText}>{percent != null ? `${percent}%` : "—"}</span>
         </div>
-        <Text
-          className={`${classes.cell} ${classes.cellNum}`}
-          size="xs"
-          c="dimmed"
-          ff="monospace"
-          visibleFrom="sm"
-        >
-          {duration ?? ""}
-        </Text>
-        <Text
-          className={`${classes.cell} ${classes.cellNum}`}
-          size="xs"
-          c="dimmed"
-          ff="monospace"
-          visibleFrom="sm"
-        >
-          #{task.id}
-        </Text>
-        <div className={classes.cellEnd}>
-          <TaskRowActions task={task} actions={actions} />
+
+        <div className={classes.statusCell}>
+          <span className={classes.statusChip} data-status={task.status}>
+            {t(`chips.${task.status}`)}
+          </span>
         </div>
-        {task.status === "running" ? (
-          <Progress
-            className={classes.progress}
-            size={2}
-            value={progress && progress.total > 0 ? (progress.current / progress.total) * 100 : 100}
-            animated={!progress || progress.total === 0}
+
+        <div className={classes.startedCell}>{started ?? "—"}</div>
+        <div className={classes.durationCell}>{duration ?? "—"}</div>
+
+        <div className={classes.rowActions}>
+          <TaskRowActions
+            task={task}
+            actions={actions}
+            expanded={open}
+            onToggle={() => onToggle(task.id)}
           />
-        ) : null}
+        </div>
       </div>
 
       {open ? (
@@ -384,24 +418,5 @@ function TaskTreeNode({
         </div>
       ) : null}
     </li>
-  );
-}
-
-function ChildStatusPills({ status }: { status: { running: number; failed: number } }) {
-  const { t } = useTranslation("tasks");
-  if (status.failed === 0 && status.running === 0) return null;
-  return (
-    <Group gap={4} wrap="nowrap">
-      {status.failed > 0 ? (
-        <Badge size="xs" variant="light" color="red">
-          {status.failed} {t("status.failed")}
-        </Badge>
-      ) : null}
-      {status.running > 0 ? (
-        <Badge size="xs" variant="light" color="blue">
-          {status.running} {t("status.running")}
-        </Badge>
-      ) : null}
-    </Group>
   );
 }

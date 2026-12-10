@@ -2,7 +2,10 @@
   "actions": {
     "cancelTask": "Cancel Task",
     "record": "Task record",
-    "submit": "Submit Task"
+    "submit": "Submit Task",
+    "more": "More",
+    "expand": "Expand details",
+    "collapse": "Collapse details"
   },
   "batch": {
     "cancel": "Cancelled {{count}}",
@@ -28,6 +31,15 @@
   "childrenCount": "{{count}} subtasks",
   "childrenCount_one": "{{count}} subtask",
   "childrenCount_other": "{{count}} subtasks",
+  "childrenFailed": "{{value}} failed",
+  "childrenProgress": "Subtasks {{done}} / {{total}}",
+  "chips": {
+    "all": "All",
+    "queued": "Queued",
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
+  },
   "confirm": {
     "deleteTitle": "Delete task",
     "deleteMessage": "Delete this task record?",
@@ -57,6 +69,8 @@
     "logs": "Task Logs"
   },
   "empty": "No tasks",
+  "emptyDescription": "No tasks yet. Submit a task to start the queue.",
+  "emptyFiltered": "No tasks match the current filter. Try clearing it.",
   "listLoadFailed": "Failed to load tasks",
   "benchmark": {
     "imagesPerSecond": "Image embedding {{value}} images/s",
@@ -67,6 +81,11 @@
   },
   "filters": {
     "all": "All",
+    "allTypes": "All types",
+    "typeCount": "{{value}} types",
+    "typeLabel": "Filter by type",
+    "clearTypes": "Clear types",
+    "clear": "Clear filters",
     "queued": "Queued",
     "running": "Running",
     "done": "Done",
@@ -175,6 +194,28 @@
     "actorPushNoImage": "No image {{value}}",
     "actorPushMissing": "Missing actors {{value}}",
     "actorPushFailed": "Failed {{value}}"
+  },
+  "pageDescription": "Scraping, importing, and subtitle matching share one queue; concurrency can be adjusted anytime.",
+  "panel": {
+    "title": "Task queue"
+  },
+  "stats": {
+    "running": "Running",
+    "queued": "Queued",
+    "done": "Done",
+    "failed": "Failed",
+    "workerRunning": "Worker active",
+    "workerPaused": "Worker paused",
+    "queuedNote": "Awaiting dispatch",
+    "doneNote": "Includes subtasks",
+    "failedNote": "Includes subtasks"
+  },
+  "table": {
+    "task": "Task",
+    "progress": "Progress",
+    "status": "Status",
+    "started": "Started",
+    "duration": "Duration"
   },
   "status": {
     "queued": "Queued",

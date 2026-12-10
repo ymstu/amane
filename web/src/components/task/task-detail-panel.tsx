@@ -1,9 +1,11 @@
 import {
+  ActionIcon,
   Badge,
   Button,
   Code,
   Collapse,
   Group,
+  Menu,
   Progress,
   ScrollArea,
   Stack,
@@ -13,9 +15,10 @@ import {
 import {
   IconChevronDown,
   IconChevronRight,
+  IconChevronUp,
+  IconDots,
   IconDownload,
-  IconPlayerStop,
-  IconRefresh,
+  IconFileText,
   IconTrash,
 } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
@@ -24,7 +27,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getTaskOptions } from "@/client/@tanstack/react-query.gen";
 import { client } from "@/client/client.gen";
 import type { TaskListItem } from "@/client/types.gen";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { TaskLogView } from "@/components/log/task-log-view";
 import { TaskResultPanel } from "@/components/task/task-result-panel";
 import { formatDuration } from "@/lib/format-duration";
@@ -224,16 +226,25 @@ export function TaskDetailPanel({ task, linkKey, actions }: TaskDetailPanelProps
   );
 }
 
-/** 行上的取消 / 重试 / 删除; 点击不触发行展开. */
+/** 行上的单一动作 + 更多菜单; 点击不触发行展开. */
 export function TaskRowActions({
   task,
   actions,
+  expanded,
+  onToggle,
 }: {
   task: TaskListItem;
   actions: TaskNodeActions;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
   const { t } = useTranslation(["tasks", "common"]);
   const isTerminal = task.status === "done" || task.status === "failed";
+  const isActive = task.status === "queued" || task.status === "running";
+
+  function openRecord() {
+    window.open(`${client.getConfig().baseUrl}/api/tasks/${task.id}/record`, "_blank");
+  }
 
   return (
     <Group
@@ -242,38 +253,57 @@ export function TaskRowActions({
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      {(task.status === "queued" || task.status === "running") && (
-        <HintedActionIcon
-          variant="subtle"
-          color="orange"
+      {isActive && (
+        <Button
+          size="compact-sm"
+          variant="default"
           loading={actions.pending}
-          label={t("actions.cancelTask")}
           onClick={() => actions.onCancel(task.id)}
         >
-          <IconPlayerStop size={16} />
-        </HintedActionIcon>
+          {t("actions.cancelTask")}
+        </Button>
       )}
       {task.status === "failed" && (
-        <HintedActionIcon
-          variant="subtle"
+        <Button
+          size="compact-sm"
+          variant="default"
           loading={actions.pending}
-          label={t("common:actions.retry")}
           onClick={() => actions.onRetry(task.id)}
         >
-          <IconRefresh size={16} />
-        </HintedActionIcon>
+          {t("common:actions.retry")}
+        </Button>
       )}
-      {isTerminal && (
-        <HintedActionIcon
-          variant="subtle"
-          color="red"
-          loading={actions.pending}
-          label={t("common:actions.delete")}
-          onClick={() => void actions.onDelete(task.id)}
-        >
-          <IconTrash size={16} />
-        </HintedActionIcon>
-      )}
+      <Menu position="bottom-end" width={170} shadow="md">
+        <Menu.Target>
+          <ActionIcon variant="subtle" size={32} aria-label={t("actions.more")}>
+            <IconDots size={15} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={expanded ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+            onClick={onToggle}
+          >
+            {expanded ? t("actions.collapse") : t("actions.expand")}
+          </Menu.Item>
+          {isTerminal && <Menu.Divider />}
+          {isTerminal && (
+            <Menu.Item leftSection={<IconFileText size={14} />} onClick={openRecord}>
+              {t("actions.record")}
+            </Menu.Item>
+          )}
+          {isTerminal && (
+            <Menu.Item
+              color="red"
+              leftSection={<IconTrash size={14} />}
+              disabled={actions.pending}
+              onClick={() => void actions.onDelete(task.id)}
+            >
+              {t("common:actions.delete")}
+            </Menu.Item>
+          )}
+        </Menu.Dropdown>
+      </Menu>
     </Group>
   );
 }

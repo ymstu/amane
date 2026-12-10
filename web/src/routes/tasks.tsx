@@ -2,7 +2,6 @@ import { PageHead } from "@/components/layout/page-head";
 import {
   ActionIcon,
   Badge,
-  Box,
   Button,
   Code,
   Collapse,
@@ -15,9 +14,11 @@ import {
   Stack,
   Text,
   Textarea,
+  UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
+  IconCheck,
   IconChevronDown,
   IconChevronUp,
   IconDots,
@@ -47,7 +48,7 @@ import {
 import { batchSubmitTasks } from "@/client/sdk.gen";
 import type { TaskBatchAction, TaskStatus, TaskType } from "@/client/types.gen";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
-import { ListToolbar } from "@/components/common/list-toolbar";
+import { ListPagination } from "@/components/common/list-pagination";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
 import { TaskSubmitModal } from "@/components/task/task-submit-modal";
@@ -61,6 +62,7 @@ import { TASK_STATUSES, TASK_TYPES } from "@/lib/exhaustive-maps";
 import { childCountOf } from "@/lib/task/display";
 import { useProgressStore } from "@/stores/progress";
 import { useUIStore } from "@/stores/ui";
+import classes from "./tasks.module.css";
 
 /**
  * LiquidJS 批量刮削模板引擎, 用于将模板渲染为一组番号预览. 语法: https://liquidjs.com/
@@ -70,6 +72,9 @@ const engine = new Liquid();
 
 /** 与 `POST /tasks/batch/submit` 的 `submissions` 上限一致; 超出后端直接 422. */
 const MAX_BATCH_SUBMIT = 1000;
+
+/** 筛选芯片的展示顺序: 活动态在前, 与统计条一致. */
+const STATUS_CHIP_ORDER: readonly TaskStatus[] = ["running", "queued", "done", "failed"];
 
 const tasksSearchSchema = z.object({
   status: z.array(z.enum(TASK_STATUSES)).optional(),
@@ -86,6 +91,8 @@ export const Route = createFileRoute("/tasks")({
 const CANCELABLE_STATUSES: TaskStatus[] = ["queued", "running"];
 const FAILED_STATUS: TaskStatus[] = ["failed"];
 const DONE_STATUS: TaskStatus[] = ["done"];
+
+type StatusCounts = Record<"all" | TaskStatus, number | undefined>;
 
 function intersectStatuses(
   current: TaskStatus[] | undefined,
@@ -109,32 +116,103 @@ function filterBatchBody(
   return search.type != null && search.type.length > 0 ? { status, type: search.type } : { status };
 }
 
-/** 状态筛选按钮: 宽屏在页内成行, 窄屏移入筛选抽屉. */
-function StatusFilterChips({
-  selected,
-  onToggle,
-}: {
-  selected: readonly TaskStatus[];
-  onToggle: (status: TaskStatus) => void;
-}) {
+interface StatItem {
+  key: string;
+  label: string;
+  value: number | undefined;
+  note: string;
+  tone?: "blue" | "green" | "red";
+}
+
+/** 统计条: 4 等分卡片, mono 标签 + display 数字 + 说明. 数字全部来自分状态计数. */
+function TaskStatStrip({ counts, paused }: { counts: StatusCounts; paused: boolean }) {
   const { t } = useTranslation("tasks");
+  const items: StatItem[] = [
+    {
+      key: "running",
+      label: t("stats.running"),
+      value: counts.running,
+      note: paused ? t("stats.workerPaused") : t("stats.workerRunning"),
+      tone: "blue",
+    },
+    {
+      key: "queued",
+      label: t("stats.queued"),
+      value: counts.queued,
+      note: t("stats.queuedNote"),
+    },
+    {
+      key: "done",
+      label: t("stats.done"),
+      value: counts.done,
+      note: t("stats.doneNote"),
+      tone: "green",
+    },
+    {
+      key: "failed",
+      label: t("stats.failed"),
+      value: counts.failed,
+      note: t("stats.failedNote"),
+      tone: "red",
+    },
+  ];
+
   return (
-    <>
-      {TASK_STATUSES.map((status) => (
-        <Button
-          key={status}
-          size="xs"
-          variant={selected.includes(status) ? "filled" : "light"}
-          onClick={() => onToggle(status)}
-        >
-          {t(`status.${status}`)}
-        </Button>
+    <div className={classes.statGrid}>
+      {items.map((item) => (
+        <div key={item.key} className={classes.stat}>
+          <div className={classes.statLabel}>{item.label}</div>
+          <div className={classes.statValue} data-tone={item.tone}>
+            {item.value ?? "—"}
+          </div>
+          <div className={classes.statNote}>{item.note}</div>
+        </div>
       ))}
-    </>
+    </div>
   );
 }
 
-/** 类型筛选按钮: 宽屏在页内成行, 窄屏移入筛选抽屉. */
+/** 状态筛选芯片: 带各状态真实计数; 全部按钮清空状态筛选. */
+function StatusFilterChips({
+  selected,
+  counts,
+  onToggle,
+  onClear,
+}: {
+  selected: readonly TaskStatus[];
+  counts: StatusCounts;
+  onToggle: (status: TaskStatus) => void;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation("tasks");
+  return (
+    <div className={classes.chips}>
+      <UnstyledButton
+        type="button"
+        className={classes.chip}
+        aria-pressed={selected.length === 0}
+        onClick={onClear}
+      >
+        {t("chips.all")}
+        <span className={classes.chipCount}>{counts.all ?? "—"}</span>
+      </UnstyledButton>
+      {STATUS_CHIP_ORDER.map((status) => (
+        <UnstyledButton
+          key={status}
+          type="button"
+          className={classes.chip}
+          aria-pressed={selected.includes(status)}
+          onClick={() => onToggle(status)}
+        >
+          {t(`chips.${status}`)}
+          <span className={classes.chipCount}>{counts[status] ?? "—"}</span>
+        </UnstyledButton>
+      ))}
+    </div>
+  );
+}
+
+/** 类型筛选按钮: 宽屏为下拉多选, 窄屏在筛选抽屉里仍用芯片. */
 function TypeFilterChips({
   selected,
   onToggle,
@@ -148,15 +226,71 @@ function TypeFilterChips({
       {TASK_TYPES.map((type) => (
         <Button
           key={type}
-          size="xs"
-          variant={selected.includes(type) ? "filled" : "light"}
-          color="grape"
+          size="compact-sm"
+          variant={selected.includes(type) ? "light" : "default"}
           onClick={() => onToggle(type)}
         >
           {t(`filters.${type}`)}
         </Button>
       ))}
     </>
+  );
+}
+
+function TypeFilterMenu({
+  selected,
+  onToggle,
+  onClear,
+}: {
+  selected: readonly TaskType[];
+  onToggle: (type: TaskType) => void;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation("tasks");
+  const only = selected.length === 1 ? selected[0] : undefined;
+  const label =
+    only != null
+      ? t(`filters.${only}`)
+      : selected.length === 0
+        ? t("filters.allTypes")
+        : t("filters.typeCount", { value: selected.length });
+
+  return (
+    <Menu shadow="md" width={220} position="bottom-end" closeOnItemClick={false}>
+      <Menu.Target>
+        <Button
+          size="compact-sm"
+          variant="default"
+          rightSection={<IconChevronDown size={14} />}
+          aria-label={t("filters.typeLabel")}
+        >
+          {label}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {selected.length > 0 && (
+          <>
+            <Menu.Item onClick={onClear}>{t("filters.clearTypes")}</Menu.Item>
+            <Menu.Divider />
+          </>
+        )}
+        {TASK_TYPES.map((type) => (
+          <Menu.Item
+            key={type}
+            leftSection={
+              selected.includes(type) ? (
+                <IconCheck size={14} />
+              ) : (
+                <span style={{ width: 14 }} aria-hidden />
+              )
+            }
+            onClick={() => onToggle(type)}
+          >
+            {t(`filters.${type}`)}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   );
 }
 
@@ -252,8 +386,22 @@ function BatchScrapePanel({
   );
 }
 
+/** 分状态取 total; limit=1 只为拿计数, 不拉列表. */
+function useTaskStatusTotal(status: TaskStatus | undefined, type: TaskType[] | undefined) {
+  const { data } = useQuery({
+    ...listTasksOptions({
+      query: {
+        status: status != null ? [status] : undefined,
+        type,
+        limit: 1,
+      },
+    }),
+    select: (response) => response.total,
+  });
+  return data;
+}
+
 function TasksPage() {
-  // 本次改动禁止新增 i18n key: 窄屏图标按钮的说明复用 feeds 命名空间的通用标签.
   const { t } = useTranslation(["tasks", "common", "feeds"]);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -274,6 +422,7 @@ function TasksPage() {
   const [batchSubmitting, setBatchSubmitting] = useState(false);
   const narrow = useNarrowViewport();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const offset = (search.page - 1) * limit;
   const { data, isLoading, isError, error, refetch } = useQuery(
@@ -291,6 +440,15 @@ function TasksPage() {
 
   const { data: worker } = useQuery(getTaskWorkerOptions());
   const paused = worker?.paused === true;
+
+  const allTotal = useTaskStatusTotal(undefined, search.type);
+  const counts: StatusCounts = {
+    all: allTotal,
+    running: useTaskStatusTotal("running", search.type),
+    queued: useTaskStatusTotal("queued", search.type),
+    done: useTaskStatusTotal("done", search.type),
+    failed: useTaskStatusTotal("failed", search.type),
+  };
 
   const invalidate = () => {
     invalidateTaskQueries(queryClient);
@@ -362,11 +520,25 @@ function TasksPage() {
     });
   }
 
+  function clearStatuses() {
+    void navigate({ search: (prev) => ({ ...prev, status: undefined, page: 1 }) });
+  }
+
   function toggleType(type: TaskType) {
     const current = search.type ?? [];
     const next = current.includes(type) ? current.filter((tt) => tt !== type) : [...current, type];
     void navigate({
       search: (prev) => ({ ...prev, type: next.length ? next : undefined, page: 1 }),
+    });
+  }
+
+  function clearTypes() {
+    void navigate({ search: (prev) => ({ ...prev, type: undefined, page: 1 }) });
+  }
+
+  function clearFilters() {
+    void navigate({
+      search: (prev) => ({ ...prev, status: undefined, type: undefined, page: 1 }),
     });
   }
 
@@ -448,6 +620,11 @@ function TasksPage() {
     };
   }, [template]);
 
+  useEffect(() => {
+    if (search.page < 1) return;
+    bodyRef.current?.scrollTo(0, 0);
+  }, [search.page]);
+
   async function handleBatchSubmit() {
     setBatchSubmitting(true);
     try {
@@ -486,22 +663,19 @@ function TasksPage() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const expandableIds = items.filter((task) => childCountOf(task) > 0).map((task) => task.id);
   const canExpand = expandableIds.some((id) => !opened.has(id));
-  const hasBatchActions =
-    cancelFilter != null ||
-    retryFilter != null ||
-    deleteDoneFilter != null ||
-    deleteFailedFilter != null;
+  const showCancel = cancelFilter != null && (counts.running ?? 0) + (counts.queued ?? 0) > 0;
+  const showRetry = retryFilter != null && (counts.failed ?? 0) > 0;
+  const showClearDone = deleteDoneFilter != null && (counts.done ?? 0) > 0;
+  const showClearFailed = deleteFailedFilter != null && (counts.failed ?? 0) > 0;
+  const hasBatchActions = showCancel || showRetry || showClearDone || showClearFailed;
   const hasActiveFilter = (search.status?.length ?? 0) > 0 || (search.type?.length ?? 0) > 0;
 
-  const statusChips = <StatusFilterChips selected={search.status ?? []} onToggle={toggleStatus} />;
-  const typeChips = <TypeFilterChips selected={search.type ?? []} onToggle={toggleType} />;
-
   const batchActionButtons = (
-    <Group gap="xs">
-      {cancelFilter != null && (
+    <>
+      {showCancel && (
         <Button
-          size="xs"
-          variant="light"
+          size="compact-sm"
+          variant="subtle"
           color="orange"
           leftSection={<IconPlayerStop size={14} />}
           loading={batchMutation.isPending}
@@ -510,10 +684,10 @@ function TasksPage() {
           {t("toolbar.cancel")}
         </Button>
       )}
-      {retryFilter != null && (
+      {showRetry && (
         <Button
-          size="xs"
-          variant="light"
+          size="compact-sm"
+          variant="subtle"
           leftSection={<IconRefresh size={14} />}
           loading={batchMutation.isPending}
           onClick={runRetryFilter}
@@ -521,10 +695,10 @@ function TasksPage() {
           {t("toolbar.retryFailed")}
         </Button>
       )}
-      {deleteDoneFilter != null && (
+      {showClearDone && (
         <Button
-          size="xs"
-          variant="light"
+          size="compact-sm"
+          variant="subtle"
           color="red"
           leftSection={<IconTrash size={14} />}
           loading={batchMutation.isPending}
@@ -533,10 +707,10 @@ function TasksPage() {
           {t("toolbar.clearDone")}
         </Button>
       )}
-      {deleteFailedFilter != null && (
+      {showClearFailed && (
         <Button
-          size="xs"
-          variant="light"
+          size="compact-sm"
+          variant="subtle"
           color="red"
           leftSection={<IconTrash size={14} />}
           loading={batchMutation.isPending}
@@ -545,14 +719,14 @@ function TasksPage() {
           {t("toolbar.clearFailed")}
         </Button>
       )}
-    </Group>
+    </>
   );
 
   const treeActionButtons = (
-    <Group gap="xs">
+    <>
       <Button
-        size="xs"
-        variant="light"
+        size="compact-sm"
+        variant="subtle"
         leftSection={<IconChevronDown size={14} />}
         disabled={!canExpand}
         onClick={() => handleExpandAll(expandableIds)}
@@ -560,15 +734,15 @@ function TasksPage() {
         {t("toolbar.expandAll")}
       </Button>
       <Button
-        size="xs"
-        variant="light"
+        size="compact-sm"
+        variant="subtle"
         leftSection={<IconChevronUp size={14} />}
         disabled={opened.size === 0}
         onClick={handleCollapseAll}
       >
         {t("toolbar.collapseAll")}
       </Button>
-    </Group>
+    </>
   );
 
   const renderBatchPanel = (framed: boolean) => (
@@ -582,23 +756,123 @@ function TasksPage() {
     />
   );
 
+  const statusChips = (
+    <StatusFilterChips
+      selected={search.status ?? []}
+      counts={counts}
+      onToggle={toggleStatus}
+      onClear={clearStatuses}
+    />
+  );
+
+  const headerActions = (
+    <>
+      <Button
+        variant="default"
+        leftSection={paused ? <IconPlayerPlay size={15} /> : <IconPlayerPause size={15} />}
+        loading={pauseMutation.isPending || resumeMutation.isPending}
+        onClick={() => (paused ? resumeMutation.mutate({}) : pauseMutation.mutate({}))}
+      >
+        {paused ? t("worker.resume") : t("worker.pause")}
+      </Button>
+      <Button
+        variant={batchOpen ? "light" : "default"}
+        leftSection={<IconListDetails size={15} />}
+        aria-expanded={batchOpen}
+        onClick={() => setBatchOpen((v) => !v)}
+      >
+        {t("batchScrape.toggle")}
+      </Button>
+      <Button leftSection={<IconPlus size={15} />} onClick={() => setSubmitOpen(true)}>
+        {t("actions.submit")}
+      </Button>
+    </>
+  );
+
+  const narrowMenu = (
+    <Menu position="bottom-end" width={230} shadow="md">
+      <Menu.Target>
+        <ActionIcon variant="default" size={36} aria-label={t("feeds:columns.actions")}>
+          <IconDots size={16} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item
+          leftSection={<IconChevronDown size={14} />}
+          disabled={!canExpand}
+          onClick={() => handleExpandAll(expandableIds)}
+        >
+          {t("toolbar.expandAll")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<IconChevronUp size={14} />}
+          disabled={opened.size === 0}
+          onClick={handleCollapseAll}
+        >
+          {t("toolbar.collapseAll")}
+        </Menu.Item>
+        <Menu.Divider />
+        <Menu.Item leftSection={<IconListDetails size={14} />} onClick={() => setBatchOpen(true)}>
+          {t("batchScrape.toggle")}
+        </Menu.Item>
+        {hasBatchActions && <Menu.Divider />}
+        {showCancel && (
+          <Menu.Item
+            color="orange"
+            leftSection={<IconPlayerStop size={14} />}
+            disabled={batchMutation.isPending}
+            onClick={runCancelFilter}
+          >
+            {t("toolbar.cancel")}
+          </Menu.Item>
+        )}
+        {showRetry && (
+          <Menu.Item
+            leftSection={<IconRefresh size={14} />}
+            disabled={batchMutation.isPending}
+            onClick={runRetryFilter}
+          >
+            {t("toolbar.retryFailed")}
+          </Menu.Item>
+        )}
+        {showClearDone && (
+          <Menu.Item
+            color="red"
+            leftSection={<IconTrash size={14} />}
+            disabled={batchMutation.isPending}
+            onClick={runClearDoneFilter}
+          >
+            {t("toolbar.clearDone")}
+          </Menu.Item>
+        )}
+        {showClearFailed && (
+          <Menu.Item
+            color="red"
+            leftSection={<IconTrash size={14} />}
+            disabled={batchMutation.isPending}
+            onClick={runClearFailedFilter}
+          >
+            {t("toolbar.clearFailed")}
+          </Menu.Item>
+        )}
+      </Menu.Dropdown>
+    </Menu>
+  );
+
   return (
-    <Stack gap="md" style={{ height: APP_SHELL_MAIN_HEIGHT, overflow: "hidden" }}>
+    <div className={classes.page} style={{ height: APP_SHELL_MAIN_HEIGHT }}>
       {narrow ? (
-        // 窄屏: 标题行只留必需的图标按钮, 筛选与批量操作分别移入 Drawer 与 Menu.
-        // 钉高容器内不再展开图表面板, 表体因此保持可视高度.
-        <Group justify="space-between" wrap="wrap" gap="xs" style={{ flexShrink: 0 }}>
-          <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <PageHead group="ops" title={t("title")} />
-            <Text size="sm" c="dimmed" truncate style={{ minWidth: 0 }}>
-              {t("total", { count: total })}
-            </Text>
-          </Group>
+        <div className={classes.narrowHead}>
+          <PageHead
+            group="ops"
+            title={t("title")}
+            count={allTotal != null ? t("total", { count: allTotal }) : undefined}
+          />
           <Group gap={4} wrap="nowrap" ml="auto" style={{ flexShrink: 0 }}>
             <HintedActionIcon
               label={paused ? t("worker.resume") : t("worker.pause")}
-              variant={paused ? "filled" : "light"}
-              size="lg"
+              variant={paused ? "filled" : "default"}
+              size={36}
               loading={pauseMutation.isPending || resumeMutation.isPending}
               onClick={() => (paused ? resumeMutation.mutate({}) : pauseMutation.mutate({}))}
             >
@@ -606,202 +880,162 @@ function TasksPage() {
             </HintedActionIcon>
             <HintedActionIcon
               label={t("feeds:filter.title")}
-              variant={hasActiveFilter ? "filled" : "light"}
-              size="lg"
+              variant={hasActiveFilter ? "filled" : "default"}
+              size={36}
               onClick={() => setFilterOpen(true)}
             >
               <IconFilter size={16} />
             </HintedActionIcon>
-            <Menu position="bottom-end" width={220} shadow="md">
-              <Menu.Target>
-                <ActionIcon variant="light" size="lg" aria-label={t("feeds:columns.actions")}>
-                  <IconDots size={16} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconChevronDown size={14} />}
-                  disabled={!canExpand}
-                  onClick={() => handleExpandAll(expandableIds)}
-                >
-                  {t("toolbar.expandAll")}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconChevronUp size={14} />}
-                  disabled={opened.size === 0}
-                  onClick={handleCollapseAll}
-                >
-                  {t("toolbar.collapseAll")}
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  leftSection={<IconListDetails size={14} />}
-                  onClick={() => setBatchOpen(true)}
-                >
-                  {t("batchScrape.toggle")}
-                </Menu.Item>
-                {hasBatchActions && <Menu.Divider />}
-                {cancelFilter != null && (
-                  <Menu.Item
-                    color="orange"
-                    leftSection={<IconPlayerStop size={14} />}
-                    disabled={batchMutation.isPending}
-                    onClick={runCancelFilter}
-                  >
-                    {t("toolbar.cancel")}
-                  </Menu.Item>
-                )}
-                {retryFilter != null && (
-                  <Menu.Item
-                    leftSection={<IconRefresh size={14} />}
-                    disabled={batchMutation.isPending}
-                    onClick={runRetryFilter}
-                  >
-                    {t("toolbar.retryFailed")}
-                  </Menu.Item>
-                )}
-                {deleteDoneFilter != null && (
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrash size={14} />}
-                    disabled={batchMutation.isPending}
-                    onClick={runClearDoneFilter}
-                  >
-                    {t("toolbar.clearDone")}
-                  </Menu.Item>
-                )}
-                {deleteFailedFilter != null && (
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrash size={14} />}
-                    disabled={batchMutation.isPending}
-                    onClick={runClearFailedFilter}
-                  >
-                    {t("toolbar.clearFailed")}
-                  </Menu.Item>
-                )}
-              </Menu.Dropdown>
-            </Menu>
+            {narrowMenu}
             <Button
               size="sm"
               leftSection={<IconPlus size={14} />}
               onClick={() => setSubmitOpen(true)}
             >
-              {t("common:actions.submit")}
+              {t("actions.submit")}
             </Button>
           </Group>
-        </Group>
+        </div>
       ) : (
-        <>
-          <Group justify="space-between" wrap="wrap" style={{ flexShrink: 0 }}>
-            <PageHead group="ops" title={t("title")} />
-            <Group gap="sm">
-              <Text size="sm" c="dimmed">
-                {t("total", { count: total })}
-              </Text>
-              <Button
-                size="sm"
-                variant={paused ? "filled" : "light"}
-                leftSection={paused ? <IconPlayerPlay size={14} /> : <IconPlayerPause size={14} />}
-                loading={pauseMutation.isPending || resumeMutation.isPending}
-                onClick={() => (paused ? resumeMutation.mutate({}) : pauseMutation.mutate({}))}
-              >
-                {paused ? t("worker.resume") : t("worker.pause")}
-              </Button>
-              <Button
-                size="sm"
-                variant={batchOpen ? "filled" : "light"}
-                leftSection={<IconListDetails size={14} />}
-                onClick={() => setBatchOpen((v) => !v)}
-              >
-                {t("batchScrape.toggle")}
-              </Button>
-              <Button
-                size="sm"
-                leftSection={<IconPlus size={14} />}
-                onClick={() => setSubmitOpen(true)}
-              >
-                {t("actions.submit")}
-              </Button>
-            </Group>
-          </Group>
-
-          <Group gap="xs" wrap="wrap" style={{ flexShrink: 0 }}>
-            {statusChips}
-          </Group>
-          <Group align="flex-end" justify="space-between" wrap="wrap" style={{ flexShrink: 0 }}>
-            <Group gap="xs" wrap="wrap">
-              {typeChips}
-            </Group>
-            <PageSizeSelect
-              sizeKey="tasks"
-              onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
-            />
-          </Group>
-
-          <Box style={{ flexShrink: 0 }}>
-            <Collapse expanded={batchOpen}>{renderBatchPanel(true)}</Collapse>
-          </Box>
-        </>
+        <PageHead
+          group="ops"
+          title={t("title")}
+          count={allTotal != null ? t("total", { count: allTotal }) : undefined}
+          description={t("pageDescription")}
+          actions={headerActions}
+        />
       )}
 
-      <ListToolbar
-        totalPages={totalPages}
-        page={search.page}
-        onChange={(page) => void navigate({ search: (prev) => ({ ...prev, page }) })}
-        trailing={narrow ? undefined : treeActionButtons}
-        header={narrow || !hasBatchActions ? undefined : batchActionButtons}
-      >
-        <TaskTree
-          tasks={items}
-          progressByTask={progressByTask}
-          opened={opened}
-          focusId={focusId}
-          onToggle={(id) => {
-            const closing = opened.has(id);
-            setOpened((prev) => {
-              const next = new Set(prev);
-              if (closing) next.delete(id);
-              else next.add(id);
-              return next;
-            });
-            setFocusId(closing ? null : id);
-          }}
-          actions={{
-            onCancel: (taskId) =>
-              batchMutation.mutate({ body: { action: "cancel", task_ids: [taskId] } }),
-            onRetry: (taskId) =>
-              batchMutation.mutate({ body: { action: "retry", task_ids: [taskId] } }),
-            onDelete: (taskId) => void handleDeleteTask(taskId),
-            pending: batchMutation.isPending,
-          }}
-        />
+      <TaskStatStrip counts={counts} paused={paused} />
 
-        {isError && (
-          <Stack align="center" gap="xs" py="xl">
-            <Text c="red" size="sm">
-              {t("listLoadFailed")}
-            </Text>
-            <Text
-              c="dimmed"
-              size="xs"
-              ta="center"
-              style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}
-            >
-              {extractErrorMessage(error, t("common:toast.operationFailed"))}
-            </Text>
-            <Button size="xs" variant="light" onClick={() => void refetch()}>
-              {t("common:actions.retry")}
-            </Button>
-          </Stack>
+      <div className={classes.filterRow}>
+        {statusChips}
+        {!narrow && (
+          <div className={classes.filterRight}>
+            <TypeFilterMenu
+              selected={search.type ?? []}
+              onToggle={toggleType}
+              onClear={clearTypes}
+            />
+          </div>
+        )}
+      </div>
+
+      {!narrow && (
+        <div className={classes.collapseWrap}>
+          <Collapse expanded={batchOpen}>{renderBatchPanel(true)}</Collapse>
+        </div>
+      )}
+
+      <div className={classes.panel}>
+        <div className={classes.panelHead}>
+          <div className={classes.panelTitle}>
+            {t("panel.title")}
+            <span className={classes.panelCount}>{total}</span>
+          </div>
+          {!narrow && (
+            <div className={classes.panelTools}>
+              {batchActionButtons}
+              {hasBatchActions && <span className={classes.toolDivider} aria-hidden />}
+              {treeActionButtons}
+              <PageSizeSelect
+                sizeKey="tasks"
+                onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
+              />
+            </div>
+          )}
+        </div>
+
+        {!narrow && (
+          <div className={classes.columnHead} aria-hidden>
+            <span>{t("table.task")}</span>
+            <span>{t("table.progress")}</span>
+            <span>{t("table.status")}</span>
+            <span>{t("table.started")}</span>
+            <span className={classes.columnRight}>{t("table.duration")}</span>
+            <span />
+          </div>
         )}
 
-        {!isLoading && !isError && items.length === 0 && (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {t("empty")}
-          </Text>
+        <div ref={bodyRef} className={classes.panelBody}>
+          {isError ? (
+            <div className={classes.state}>
+              <Text c="red" size="sm">
+                {t("listLoadFailed")}
+              </Text>
+              <Text c="dimmed" size="xs" ta="center" className={classes.errorDetail}>
+                {extractErrorMessage(error, t("common:toast.operationFailed"))}
+              </Text>
+              <Button size="xs" variant="default" onClick={() => void refetch()}>
+                {t("common:actions.retry")}
+              </Button>
+            </div>
+          ) : isLoading && items.length === 0 ? (
+            <div className={classes.state}>
+              <Text c="dimmed" size="sm">
+                {t("common:status.loading")}
+              </Text>
+            </div>
+          ) : items.length === 0 ? (
+            <div className={classes.state}>
+              <span className={classes.stateIcon}>
+                <IconListDetails size={18} />
+              </span>
+              <span className={classes.stateText}>
+                {hasActiveFilter ? t("emptyFiltered") : t("emptyDescription")}
+              </span>
+              {hasActiveFilter ? (
+                <Button size="sm" variant="default" onClick={clearFilters}>
+                  {t("filters.clear")}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  leftSection={<IconPlus size={14} />}
+                  onClick={() => setSubmitOpen(true)}
+                >
+                  {t("actions.submit")}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <TaskTree
+              tasks={items}
+              progressByTask={progressByTask}
+              opened={opened}
+              focusId={focusId}
+              onToggle={(id) => {
+                const closing = opened.has(id);
+                setOpened((prev) => {
+                  const next = new Set(prev);
+                  if (closing) next.delete(id);
+                  else next.add(id);
+                  return next;
+                });
+                setFocusId(closing ? null : id);
+              }}
+              actions={{
+                onCancel: (taskId) =>
+                  batchMutation.mutate({ body: { action: "cancel", task_ids: [taskId] } }),
+                onRetry: (taskId) =>
+                  batchMutation.mutate({ body: { action: "retry", task_ids: [taskId] } }),
+                onDelete: (taskId) => void handleDeleteTask(taskId),
+                pending: batchMutation.isPending,
+              }}
+            />
+          )}
+        </div>
+
+        {totalPages > 1 && (
+          <div className={classes.panelFoot}>
+            <ListPagination
+              totalPages={totalPages}
+              page={search.page}
+              onChange={(page) => void navigate({ search: (prev) => ({ ...prev, page }) })}
+            />
+          </div>
         )}
-      </ListToolbar>
+      </div>
 
       {narrow ? (
         <>
@@ -817,16 +1051,14 @@ function TasksPage() {
                 <Text size="sm" fw={600}>
                   {t("detail.status")}
                 </Text>
-                <Group gap="xs" wrap="wrap">
-                  {statusChips}
-                </Group>
+                <div className={classes.drawerChips}>{statusChips}</div>
               </Stack>
               <Stack gap="xs">
                 <Text size="sm" fw={600}>
                   {t("submit.typeLabel")}
                 </Text>
                 <Group gap="xs" wrap="wrap">
-                  {typeChips}
+                  <TypeFilterChips selected={search.type ?? []} onToggle={toggleType} />
                 </Group>
               </Stack>
               <PageSizeSelect
@@ -849,6 +1081,6 @@ function TasksPage() {
       ) : null}
 
       <TaskSubmitModal opened={submitOpen} onClose={() => setSubmitOpen(false)} />
-    </Stack>
+    </div>
   );
 }
