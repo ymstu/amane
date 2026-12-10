@@ -272,7 +272,10 @@ function LibraryDetailPage() {
     {
       label: t("stats.scraped"),
       value: libraryCounts == null ? "—" : formatOrDash(libraryCounts.scraped),
-      note: recognized == null ? t("stats.scrapedNote") : `${recognized}%`,
+      note:
+        recognized == null
+          ? t("stats.scrapedNote")
+          : t("stats.scrapedRatio", { percent: recognized }),
       tone: "ok",
     },
     {

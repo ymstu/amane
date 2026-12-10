@@ -188,7 +188,7 @@ function ActorSpotlight({ actor }: { actor: ActorResponse }) {
         )}
         {age != null && (
           <div className={classes.kpi}>
-            <span className={`${classes.kpiValue} ${classes.kpiValueGold}`}>{age}</span>
+            <span className={classes.kpiValue}>{age}</span>
             <span className={classes.kpiLabel}>{t("actors.age")}</span>
           </div>
         )}
