@@ -6,7 +6,6 @@ import {
   Checkbox,
   Group,
   Menu,
-  Stack,
   Table,
   Text,
   type MantineBreakpoint,
@@ -476,12 +475,12 @@ export function LibraryMediaTable({
                   )}
                 </Table.Td>
                 <Table.Td style={CELL_OVERFLOW}>
-                  <Stack gap={4}>
-                    <Text size="sm" ff="monospace" truncate title={rel}>
+                  <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+                    <Text size="sm" ff="monospace" truncate title={rel} style={{ minWidth: 0 }}>
                       {rel}
                     </Text>
                     <FilePhaseBadges phase={item} />
-                  </Stack>
+                  </Group>
                 </Table.Td>
                 <Table.Td style={CELL_OVERFLOW}>
                   <Badge size="sm" variant="light" color={statusColor(item.status)}>

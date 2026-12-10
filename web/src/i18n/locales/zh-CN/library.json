@@ -1,5 +1,34 @@
 {
   "title": "媒体库",
+  "headCount": "{{count}} 个",
+  "indexDescription": "目录可挂载在任意位置；扫描只读取索引，不改动文件。",
+  "scanAll": "扫描全部",
+  "rescan": "重新扫描",
+  "editSettings": "编辑设置",
+  "stats": {
+    "libraries": "媒体库数",
+    "librariesNote": "已配置的目录",
+    "files": "文件总数",
+    "filesNote": "已建立索引",
+    "scraped": "已识别",
+    "scrapedNote": "已关联元数据",
+    "scrapedRatio": "占全部文件的 {{percent}}%",
+    "pending": "待识别",
+    "pendingNote": "等待刮削"
+  },
+  "card": {
+    "entries": "条目",
+    "recognized": "已识别",
+    "pendingLabel": "待处理",
+    "ratio": "识别率 {{percent}}%",
+    "countUnavailable": "计数加载中",
+    "empty": "暂无文件",
+    "status": {
+      "ok": "正常",
+      "pending": "待整理",
+      "off": "已停用"
+    }
+  },
   "searchPlaceholder": "搜索路径或番号...",
   "deleteLibrary": {
     "confirmTitle": "删除媒体库",

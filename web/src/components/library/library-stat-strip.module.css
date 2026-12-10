@@ -1,0 +1,53 @@
+/* 统计条: 4 等分卡片; 窄屏两列. */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 899px) {
+  .statGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 12px;
+  background: var(--am-surface);
+}
+
+.statLabel {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
+}
+
+.statValue {
+  margin-top: 6px;
+  font-family: var(--mantine-font-family-headings);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--am-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.statValueOk {
+  color: var(--am-green);
+}
+
+.statValueWarn {
+  color: var(--am-gold);
+}
+
+.statNote {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--am-text-3);
+}

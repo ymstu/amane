@@ -3,6 +3,11 @@
   min-width: 720px;
 }
 
+/* 行高按设计系统的 36–44px: 单元内边距收紧, 两行路径单元格不额外撑高. */
+.table tbody td {
+  height: 40px;
+}
+
 /* 行内动作列宽度: 窄屏动作移入菜单后, 该列只须容纳一个触发按钮. */
 .actionsColumn {
   width: 120px;

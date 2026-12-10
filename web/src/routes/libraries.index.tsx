@@ -1,7 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Text } from "@mantine/core";
+import { Badge, Button, Group, Modal, Skeleton, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFolders, IconPlus } from "@tabler/icons-react";
+import { IconFolders, IconFoldersFilled, IconPlus, IconRefresh } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -12,10 +12,10 @@ import {
   listLibrariesQueryKey,
   updateLibraryMutation,
 } from "@/client/@tanstack/react-query.gen";
-import type { LibraryResponse } from "@/client/types.gen";
+import { batchSubmitTasks } from "@/client/sdk.gen";
+import type { LibraryResponse, RefreshSubmission } from "@/client/types.gen";
 import { LibraryActionButtons } from "@/components/library/library-actions";
 import {
-  LIBRARY_AUTOMATION_BADGE_COLOR,
   LIBRARY_FORM_MODAL_SIZE,
   emptyLibraryForm,
   libraryFormFromResponse,
@@ -24,64 +24,131 @@ import {
   libraryFormToUpdateBody,
   type LibraryFormState,
 } from "@/components/library/library-form";
+import {
+  formatMediaCount,
+  recognizedPercent,
+  useLibraryMediaCounts,
+} from "@/components/library/library-stats";
+import { LibraryStatStrip, type LibraryStatItem } from "@/components/library/library-stat-strip";
 import { extractErrorMessage } from "@/lib/api-error";
+import classes from "./libraries.module.css";
 
 export const Route = createFileRoute("/libraries/")({ component: LibrariesPage });
 
+type LibraryTone = "ok" | "pending" | "off";
+
+function libraryTone(library: LibraryResponse, pending: number | undefined): LibraryTone {
+  if (library.automation === "none") return "off";
+  return (pending ?? 0) > 0 ? "pending" : "ok";
+}
+
+const TONE_COLOR = {
+  ok: "teal",
+  pending: "yellow",
+  off: "gray",
+} as const satisfies Record<LibraryTone, string>;
+
+const TONE_I18N_KEY = {
+  ok: "card.status.ok",
+  pending: "card.status.pending",
+  off: "card.status.off",
+} as const satisfies Record<LibraryTone, string>;
+
+type StatItem = LibraryStatItem;
+
 function LibraryCard({
   library,
+  counts,
+  language,
   onEdit,
   onCopyConfig,
 }: {
   library: LibraryResponse;
+  counts: { total: number; scraped: number; pending: number } | undefined;
+  language: string;
   onEdit: () => void;
   onCopyConfig: () => void;
 }) {
   const { t } = useTranslation(["library", "common"]);
+  const tone = libraryTone(library, counts?.pending);
+  const percent = recognizedPercent(counts);
+  const footNote =
+    counts == null
+      ? t("card.countUnavailable")
+      : percent == null
+        ? t("card.empty")
+        : t("card.ratio", { percent });
 
   return (
-    <Paper withBorder radius="md" p="md">
-      <Group justify="space-between" wrap="wrap" align="flex-start">
-        <Group gap="sm" align="flex-start" style={{ minWidth: 0 }}>
-          <IconFolders size={22} style={{ marginTop: 2, flexShrink: 0 }} />
-          <div style={{ minWidth: 0 }}>
-            <Group gap="xs">
-              <Link
-                to="/libraries/$libraryId"
-                params={{ libraryId: String(library.id) }}
-                style={{ textDecoration: "none" }}
-              >
-                <Anchor component="span" underline="hover" fw={600} c="inherit">
-                  {library.name}
-                </Anchor>
-              </Link>
-              <Badge
-                size="xs"
-                color={LIBRARY_AUTOMATION_BADGE_COLOR[library.automation]}
-                variant="light"
-              >
-                {t(`automation.${library.automation}`)}
-              </Badge>
-              <Badge size="xs" variant="light">
-                {library.recursive ? t("recursive") : t("nonRecursive")}
-              </Badge>
-            </Group>
-            <Text size="xs" c="dimmed" ff="monospace" truncate="end">
+    <article className={classes.card}>
+      <Link
+        to="/libraries/$libraryId"
+        params={{ libraryId: String(library.id) }}
+        className={classes.cardLink}
+        aria-label={library.name}
+      />
+      <div className={classes.cardBody}>
+        <div className={classes.cardHead}>
+          <span className={classes.cardIcon}>
+            <IconFoldersFilled size={17} />
+          </span>
+          <div className={classes.cardTitle}>
+            <span className={classes.cardName}>{library.name}</span>
+            <span className={classes.cardPath} title={library.path}>
               {library.path}
-            </Text>
+            </span>
           </div>
-        </Group>
+          <Badge size="xs" variant="light" color={TONE_COLOR[tone]} ml="auto" flex="none">
+            {t(TONE_I18N_KEY[tone])}
+          </Badge>
+        </div>
 
-        <LibraryActionButtons library={library} onConfigure={onEdit} onCopyConfig={onCopyConfig} />
-      </Group>
-    </Paper>
+        <div className={classes.cardStats}>
+          <div>
+            <div className={classes.cardStatValue}>
+              {counts == null ? "—" : formatMediaCount(counts.total, language)}
+            </div>
+            <div className={classes.cardStatLabel}>{t("card.entries")}</div>
+          </div>
+          <div>
+            <div className={classes.cardStatValue}>
+              {counts == null ? "—" : formatMediaCount(counts.scraped, language)}
+            </div>
+            <div className={classes.cardStatLabel}>{t("card.recognized")}</div>
+          </div>
+          <div>
+            <div className={classes.cardStatValue}>
+              {counts == null ? "—" : formatMediaCount(counts.pending, language)}
+            </div>
+            <div className={classes.cardStatLabel}>{t("card.pendingLabel")}</div>
+          </div>
+        </div>
+
+        <div className={classes.bar} role="presentation">
+          <div className={classes.barFill} style={{ width: `${percent ?? 0}%` }} />
+        </div>
+
+        <div className={classes.cardFoot}>
+          <span>{footNote}</span>
+          <span className={classes.cardActions}>
+            <LibraryActionButtons
+              library={library}
+              onConfigure={onEdit}
+              onCopyConfig={onCopyConfig}
+            />
+          </span>
+        </div>
+      </div>
+    </article>
   );
 }
 
 function LibrariesPage() {
-  const { t } = useTranslation(["library", "common"]);
+  const { t, i18n } = useTranslation(["library", "common"]);
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery(listLibrariesOptions());
+  const libraries = data?.items ?? [];
+  const { counts } = useLibraryMediaCounts(libraries.map((library) => library.id));
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState<LibraryFormState>(emptyLibraryForm());
@@ -118,6 +185,30 @@ function LibrariesPage() {
         color: "red",
       }),
   });
+  const scanAllMutation = useMutation({
+    mutationFn: async (targets: LibraryResponse[]) => {
+      const submissions: RefreshSubmission[] = targets.map((library) => ({
+        type: "refresh",
+        library_id: library.id,
+        scan: ["add"],
+      }));
+      const { data: result } = await batchSubmitTasks({
+        body: { submissions },
+        throwOnError: true,
+      });
+      return result;
+    },
+    onSuccess: (result) => {
+      if (result.submitted > 0) {
+        notifications.show({ message: t("common:toast.scanStarted"), color: "blue" });
+      }
+    },
+    onError: (err) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      }),
+  });
 
   function openCreate(source?: LibraryResponse) {
     setCreateForm(
@@ -145,34 +236,115 @@ function LibrariesPage() {
     });
   }
 
+  let fileTotal = 0;
+  let scrapedTotal = 0;
+  let pendingTotal = 0;
+  let countsComplete = libraries.length > 0;
+  for (const library of libraries) {
+    const entry = counts.get(library.id);
+    if (entry == null) {
+      countsComplete = false;
+      continue;
+    }
+    fileTotal += entry.total;
+    scrapedTotal += entry.scraped;
+    pendingTotal += entry.pending;
+  }
+  const overallPercent = fileTotal === 0 ? null : Math.round((scrapedTotal / fileTotal) * 100);
+  const numberOrDash = (value: number) =>
+    countsComplete ? formatMediaCount(value, i18n.language) : "—";
+
+  const stats: StatItem[] = [
+    {
+      label: t("stats.libraries"),
+      value: formatMediaCount(libraries.length, i18n.language),
+      note: t("stats.librariesNote"),
+    },
+    {
+      label: t("stats.files"),
+      value: numberOrDash(fileTotal),
+      note: t("stats.filesNote"),
+    },
+    {
+      label: t("stats.scraped"),
+      value: countsComplete ? numberOrDash(scrapedTotal) : "—",
+      note:
+        overallPercent == null
+          ? t("stats.scrapedNote")
+          : t("stats.scrapedRatio", { percent: overallPercent }),
+      tone: "ok",
+    },
+    {
+      label: t("stats.pending"),
+      value: countsComplete ? numberOrDash(pendingTotal) : "—",
+      note: t("stats.pendingNote"),
+      tone: pendingTotal > 0 ? "warn" : undefined,
+    },
+  ];
+
   return (
-    <Stack gap="md">
-      <Group justify="space-between">
-        <PageHead group="manage" title={t("title")} />
-        <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
-          {t("common:actions.add")}
-        </Button>
-      </Group>
+    <Stack gap="lg">
+      <PageHead
+        group="manage"
+        title={t("title")}
+        count={t("headCount", { count: libraries.length })}
+        description={t("indexDescription")}
+        actions={
+          <Group gap="sm">
+            {libraries.length > 0 ? (
+              <Button
+                variant="default"
+                leftSection={<IconRefresh size={16} />}
+                loading={scanAllMutation.isPending}
+                onClick={() => scanAllMutation.mutate(libraries)}
+              >
+                {t("scanAll")}
+              </Button>
+            ) : null}
+            <Button
+              variant={libraries.length === 0 ? "default" : "filled"}
+              leftSection={<IconPlus size={16} />}
+              onClick={() => openCreate()}
+            >
+              {t("common:actions.add")}
+            </Button>
+          </Group>
+        }
+      />
 
-      {!isLoading && (data?.items.length ?? 0) === 0 && (
-        <Text c="dimmed" size="sm" ta="center" py="xl">
-          {t("emptyList")}
-        </Text>
-      )}
+      {isLoading ? <Skeleton height={220} radius="lg" /> : null}
 
-      <Stack gap="sm">
-        {(data?.items ?? []).map((lib) => (
-          <LibraryCard
-            key={lib.id}
-            library={lib}
-            onEdit={() => {
-              setEditing(lib);
-              setEditForm(libraryFormFromResponse(lib));
-            }}
-            onCopyConfig={() => openCreate(lib)}
-          />
-        ))}
-      </Stack>
+      {!isLoading && libraries.length === 0 ? (
+        <div className={classes.empty}>
+          <IconFolders size={30} stroke={1} className={classes.emptyIcon} />
+          <p className={classes.emptyText}>{t("emptyList")}</p>
+          <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
+            {t("common:actions.add")}
+          </Button>
+        </div>
+      ) : null}
+
+      {libraries.length > 0 ? (
+        <>
+          <LibraryStatStrip items={stats} />
+
+          <div className={classes.cardGrid}>
+            {libraries.map((library) => (
+              <LibraryCard
+                key={library.id}
+                library={library}
+                counts={counts.get(library.id)}
+                language={i18n.language}
+                onEdit={() => {
+                  setEditing(library);
+                  setEditForm(libraryFormFromResponse(library));
+                }}
+                onCopyConfig={() => openCreate(library)}
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
 
       <Modal
         opened={createOpen}

@@ -1,5 +1,34 @@
 {
   "title": "Library",
+  "headCount": "{{count}}",
+  "indexDescription": "Directories can be mounted anywhere. Scanning only reads the index and never changes files.",
+  "scanAll": "Scan all",
+  "rescan": "Rescan",
+  "editSettings": "Edit settings",
+  "stats": {
+    "libraries": "Libraries",
+    "librariesNote": "Configured directories",
+    "files": "Files",
+    "filesNote": "Indexed",
+    "scraped": "Recognized",
+    "scrapedNote": "Linked to metadata",
+    "scrapedRatio": "{{percent}}% of all files",
+    "pending": "Unrecognized",
+    "pendingNote": "Awaiting scrape"
+  },
+  "card": {
+    "entries": "Entries",
+    "recognized": "Recognized",
+    "pendingLabel": "Pending",
+    "ratio": "{{percent}}% recognized",
+    "countUnavailable": "Counting",
+    "empty": "No files",
+    "status": {
+      "ok": "Healthy",
+      "pending": "Needs review",
+      "off": "Disabled"
+    }
+  },
   "searchPlaceholder": "Search by path or number...",
   "deleteLibrary": {
     "confirmTitle": "Delete Library",
@@ -259,5 +288,7 @@
     "noiseHint": "Created by the OS or a sync tool; deleted along with the folder",
     "blocked": "{{count}} more folders were left out: unrecognized files",
     "showNoise": "Show system files"
-  }
+  },
+  "headCount_one": "{{count}}",
+  "headCount_other": "{{count}}"
 }

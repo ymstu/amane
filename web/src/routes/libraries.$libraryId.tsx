@@ -7,6 +7,7 @@ import {
   Collapse,
   Group,
   Modal,
+  Paper,
   SegmentedControl,
   Select,
   Skeleton,
@@ -15,7 +16,14 @@ import {
   TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconFilter, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconFilter,
+  IconPencil,
+  IconRefresh,
+  IconSearch,
+  IconX,
+} from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
@@ -27,6 +35,7 @@ import {
   listMediaOptions,
   updateLibraryMutation,
 } from "@/client/@tanstack/react-query.gen";
+import { submitTask } from "@/client/sdk.gen";
 import type { MediaFileStatus, MediaSortField } from "@/client/types.gen";
 import { BrowsePageShell } from "@/components/common/browse-page-shell";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
@@ -41,6 +50,12 @@ import {
   type LibraryFormState,
 } from "@/components/library/library-form";
 import { LibraryMediaTable } from "@/components/library/library-media-table";
+import {
+  formatMediaCount,
+  recognizedPercent,
+  useLibraryMediaCounts,
+} from "@/components/library/library-stats";
+import { LibraryStatStrip, type LibraryStatItem } from "@/components/library/library-stat-strip";
 import { useResettingState } from "@/hooks/use-resetting-state";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { extractErrorMessage } from "@/lib/api-error";
@@ -90,7 +105,7 @@ function LibraryDetailPage() {
   const { libraryId } = Route.useParams();
   const search = Route.useSearch();
   const routeNavigate = Route.useNavigate();
-  const { t } = useTranslation(["library", "common"]);
+  const { t, i18n } = useTranslation(["library", "common"]);
   const navigate = useNavigate();
   const narrow = useNarrowViewport("md");
   const queryClient = useQueryClient();
@@ -101,6 +116,7 @@ function LibraryDetailPage() {
 
   const { data, isLoading } = useQuery({ ...listLibrariesOptions(), enabled: validId });
   const library = data?.items.find((lib) => lib.id === id);
+  const { counts } = useLibraryMediaCounts(validId ? [id] : []);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<LibraryFormState>(emptyLibraryForm());
@@ -131,6 +147,21 @@ function LibraryDetailPage() {
       setEditOpen(false);
       void queryClient.invalidateQueries({ queryKey: listLibrariesQueryKey() });
     },
+    onError: (err) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      }),
+  });
+
+  const scanMutation = useMutation({
+    mutationFn: async () => {
+      await submitTask({
+        body: { type: "refresh", library_id: id, scan: ["add"] },
+        throwOnError: true,
+      });
+    },
+    onSuccess: () => notifications.show({ message: t("common:toast.scanStarted"), color: "blue" }),
     onError: (err) =>
       notifications.show({
         message: extractErrorMessage(err, t("common:toast.operationFailed")),
@@ -229,23 +260,74 @@ function LibraryDetailPage() {
     });
   }
 
+  const libraryCounts = counts.get(library.id);
+  const recognized = recognizedPercent(libraryCounts);
+  const formatOrDash = (value: number) => formatMediaCount(value, i18n.language);
+  const stats: LibraryStatItem[] = [
+    {
+      label: t("stats.files"),
+      value: libraryCounts == null ? "—" : formatOrDash(libraryCounts.total),
+      note: t("stats.filesNote"),
+    },
+    {
+      label: t("stats.scraped"),
+      value: libraryCounts == null ? "—" : formatOrDash(libraryCounts.scraped),
+      note: recognized == null ? t("stats.scrapedNote") : `${recognized}%`,
+      tone: "ok",
+    },
+    {
+      label: t("stats.pending"),
+      value: libraryCounts == null ? "—" : formatOrDash(libraryCounts.pending),
+      note: t("stats.pendingNote"),
+      tone: libraryCounts != null && libraryCounts.pending > 0 ? "warn" : undefined,
+    },
+    {
+      label: t("automation.label"),
+      value: t(`automation.${library.automation}`),
+      note: library.recursive ? t("recursive") : t("nonRecursive"),
+    },
+  ];
+
   return (
     <>
       <BrowsePageShell
         fill
         title={
-          <Stack gap={4}>
-            <BackLink />
-            <PageHead group="manage" title={library.name} />
-            <Text size="xs" c="dimmed" ff="monospace" truncate="end">
-              {library.path}
-            </Text>
-          </Stack>
+          <PageHead
+            group="manage"
+            title={library.name}
+            count={t("common:pagination.totalItems", {
+              count: formatOrDash(libraryCounts?.total ?? total),
+            })}
+            description={
+              <span className="am-mono" style={{ fontSize: 11 }}>
+                {library.path}
+              </span>
+            }
+          />
         }
-        summary={
-          <Text size="sm" c="dimmed">
-            {t("common:pagination.totalItems", { count: total })}
-          </Text>
+        actions={
+          <Group gap="sm" wrap="wrap">
+            <HintedActionIcon
+              variant="subtle"
+              size={36}
+              label={t("backToList")}
+              onClick={() => void navigate({ to: "/libraries" })}
+            >
+              <IconArrowLeft size={17} />
+            </HintedActionIcon>
+            <Button
+              variant="default"
+              leftSection={<IconRefresh size={16} />}
+              loading={scanMutation.isPending}
+              onClick={() => scanMutation.mutate()}
+            >
+              {t("rescan")}
+            </Button>
+            <Button leftSection={<IconPencil size={15} />} onClick={openEdit}>
+              {t("editSettings")}
+            </Button>
+          </Group>
         }
         search={
           <TextInput
@@ -299,6 +381,8 @@ function LibraryDetailPage() {
           </Collapse>
         }
       >
+        <LibraryStatStrip items={stats} />
+
         {search.status != null && (
           <Group gap="xs">
             <Group gap={4} wrap="nowrap">
@@ -316,26 +400,33 @@ function LibraryDetailPage() {
           </Group>
         )}
 
-        <LibraryMediaTable
-          selectionScope={selectionScope}
-          libraryId={library.id}
-          libraryPath={library.path}
-          items={mediaQuery.data?.items ?? []}
-          isLoading={mediaQuery.isLoading}
-          total={total}
-          page={search.page}
-          sortBy={search.sort_by}
-          order={search.order}
-          onPageChange={(page) => void routeNavigate({ search: (prev) => ({ ...prev, page }) })}
-          onSort={handleSort}
-          trailing={
-            <LibraryActionButtons
-              library={library}
-              onConfigure={openEdit}
-              onDeleted={() => void navigate({ to: "/libraries" })}
-            />
-          }
-        />
+        <Paper
+          withBorder
+          radius="lg"
+          p="sm"
+          style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+        >
+          <LibraryMediaTable
+            selectionScope={selectionScope}
+            libraryId={library.id}
+            libraryPath={library.path}
+            items={mediaQuery.data?.items ?? []}
+            isLoading={mediaQuery.isLoading}
+            total={total}
+            page={search.page}
+            sortBy={search.sort_by}
+            order={search.order}
+            onPageChange={(page) => void routeNavigate({ search: (prev) => ({ ...prev, page }) })}
+            onSort={handleSort}
+            trailing={
+              <LibraryActionButtons
+                library={library}
+                onConfigure={openEdit}
+                onDeleted={() => void navigate({ to: "/libraries" })}
+              />
+            }
+          />
+        </Paper>
       </BrowsePageShell>
 
       <Modal
