@@ -1,11 +1,5 @@
 import { PageHead } from "@/components/layout/page-head";
-import {
-  Group,
-  type MantineColor,
-  SegmentedControl,
-  TextInput,
-  UnstyledButton,
-} from "@mantine/core";
+import { Group, type MantineColor, SegmentedControl, TextInput } from "@mantine/core";
 import { IconArrowRight, IconFilterFilled, IconSearchFilled } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
@@ -18,6 +12,7 @@ import { BrowseFilterChip, BrowseFilterSummary } from "@/components/common/brows
 import { BrowsePageShell } from "@/components/common/browse-page-shell";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { InfiniteScrollSentinel } from "@/components/common/infinite-scroll-sentinel";
+import { FilterChip } from "@/components/common/filter-chip";
 import { ListDefaultActions } from "@/components/common/list-default-actions";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import { SortMenu } from "@/components/common/sort-menu";
@@ -393,54 +388,39 @@ function ActorsIndexPage() {
 
   const quickFilters = !isList ? (
     <div className={classes.quickFilters}>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={isGenderAll}
+      <FilterChip
+        label={t("actors.chipAll")}
+        active={isGenderAll}
         onClick={() => applyFilterPatch({ gender: [] })}
-      >
-        {t("actors.chipAll")}
-      </UnstyledButton>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={isGenderFemale}
+      />
+      <FilterChip
+        label={t("actors.chipFemale")}
+        active={isGenderFemale}
         onClick={() => applyFilterPatch({ gender: ["female"] })}
-      >
-        {t("actors.chipFemale")}
-      </UnstyledButton>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={isGenderMale}
+      />
+      <FilterChip
+        label={t("actors.chipMale")}
+        active={isGenderMale}
         onClick={() => applyFilterPatch({ gender: ["male"] })}
-      >
-        {t("actors.chipMale")}
-      </UnstyledButton>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={filters.has_image === "true"}
+      />
+      <FilterChip
+        label={t("actors.filterHasImage")}
+        active={filters.has_image === "true"}
         onClick={() =>
           applyFilterPatch({
             has_image: filters.has_image === "true" ? undefined : "true",
           })
         }
-      >
-        {t("actors.filterHasImage")}
-      </UnstyledButton>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={filters.has_person === "true"}
+      />
+      <FilterChip
+        label={t("actors.filterHasPerson")}
+        active={filters.has_person === "true"}
         onClick={() =>
           applyFilterPatch({
             has_person: filters.has_person === "true" ? undefined : "true",
           })
         }
-      >
-        {t("actors.filterHasPerson")}
-      </UnstyledButton>
+      />
     </div>
   ) : null;
 

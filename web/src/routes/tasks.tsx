@@ -1,3 +1,4 @@
+import { FilterChip } from "@/components/common/filter-chip";
 import { PageHead } from "@/components/layout/page-head";
 import {
   ActionIcon,
@@ -14,7 +15,6 @@ import {
   Stack,
   Text,
   Textarea,
-  UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
@@ -187,26 +187,20 @@ function StatusFilterChips({
   const { t } = useTranslation("tasks");
   return (
     <div className={classes.chips}>
-      <UnstyledButton
-        type="button"
-        className={classes.chip}
-        aria-pressed={selected.length === 0}
+      <FilterChip
+        label={t("chips.all")}
+        count={counts.all ?? "—"}
+        active={selected.length === 0}
         onClick={onClear}
-      >
-        {t("chips.all")}
-        <span className={classes.chipCount}>{counts.all ?? "—"}</span>
-      </UnstyledButton>
+      />
       {STATUS_CHIP_ORDER.map((status) => (
-        <UnstyledButton
+        <FilterChip
           key={status}
-          type="button"
-          className={classes.chip}
-          aria-pressed={selected.includes(status)}
+          label={t(`chips.${status}`)}
+          count={counts[status] ?? "—"}
+          active={selected.includes(status)}
           onClick={() => onToggle(status)}
-        >
-          {t(`chips.${status}`)}
-          <span className={classes.chipCount}>{counts[status] ?? "—"}</span>
-        </UnstyledButton>
+        />
       ))}
     </div>
   );

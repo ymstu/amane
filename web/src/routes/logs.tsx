@@ -11,6 +11,7 @@ import { filter, LiqeError, parse } from "liqe";
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
+import { FilterChip } from "@/components/common/filter-chip";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { LogKvPairs } from "@/components/log/log-kv";
@@ -227,32 +228,21 @@ function LogsPage() {
       />
 
       <div className={classes.toolbar}>
-        <button
-          type="button"
-          className={classes.chip}
-          data-active={levelFilter.length === 0 || undefined}
-          aria-pressed={levelFilter.length === 0}
+        <FilterChip
+          label={t("all")}
+          count={entries.length}
+          active={levelFilter.length === 0}
           onClick={() => setLevelFilter([])}
-        >
-          {t("all")}
-          <span className={classes.chipCount}>{entries.length}</span>
-        </button>
-        {LOG_LEVELS.map((level) => {
-          const active = levelFilter.includes(level);
-          return (
-            <button
-              key={level}
-              type="button"
-              className={classes.chip}
-              data-active={active || undefined}
-              aria-pressed={active}
-              onClick={() => toggleLevel(level)}
-            >
-              {level}
-              <span className={classes.chipCount}>{levelCounts.get(level) ?? 0}</span>
-            </button>
-          );
-        })}
+        />
+        {LOG_LEVELS.map((level) => (
+          <FilterChip
+            key={level}
+            label={level}
+            count={levelCounts.get(level) ?? 0}
+            active={levelFilter.includes(level)}
+            onClick={() => toggleLevel(level)}
+          />
+        ))}
         <TextInput
           className={classes.search}
           leftSection={<IconSearchFilled size={16} />}

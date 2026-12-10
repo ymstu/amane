@@ -223,3 +223,15 @@
     padding-left: 14px;
   }
 }
+
+/* 窄屏再让出状态列: 五个定宽列加起来已接近行宽, 正文会被挤成一列竖排的字. */
+@media (max-width: 47.99em) {
+  .grid {
+    grid-template-columns: 24px 40px minmax(0, 1fr) 44px;
+    gap: 10px;
+  }
+
+  .status {
+    display: none;
+  }
+}

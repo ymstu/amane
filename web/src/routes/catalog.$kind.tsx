@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { listFacetsOptions } from "@/client/@tanstack/react-query.gen";
 import type { FacetKind, FacetResponse, FacetSortField } from "@/client/types.gen";
+import { FilterChip } from "@/components/common/filter-chip";
 import { ListPagination } from "@/components/common/list-pagination";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import { SortMenu } from "@/components/common/sort-menu";
@@ -89,28 +90,6 @@ function FacetChip({
 }
 
 /** 收藏筛选芯片: 三态与地址参数同源, 点击已选中的一档回到「不限」. */
-function FavoriteChip({
-  active,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={`${classes.chip} ${classes.chipButton}`}
-      data-active={active || undefined}
-      aria-pressed={active}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  );
-}
-
 function CatalogKindPage() {
   const { kind: rawKind } = Route.useParams();
   const search = Route.useSearch();
@@ -249,17 +228,17 @@ function CatalogKindPage() {
         />
         {supportsFavorite ? (
           <>
-            <FavoriteChip
+            <FilterChip
               active={favoriteFilter == null}
               label={t("favorite.filterAny")}
               onClick={() => setFavoriteFilter(undefined)}
             />
-            <FavoriteChip
+            <FilterChip
               active={favoriteFilter === true}
               label={t("favorite.filterYes")}
               onClick={() => setFavoriteFilter(favoriteFilter === true ? undefined : "true")}
             />
-            <FavoriteChip
+            <FilterChip
               active={favoriteFilter === false}
               label={t("favorite.filterNo")}
               onClick={() => setFavoriteFilter(favoriteFilter === false ? undefined : "false")}

@@ -26,6 +26,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginResponse } from "@/client/types.gen";
+import { FilterChip } from "@/components/common/filter-chip";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { PathPicker } from "@/components/path-picker";
 import { PluginCard } from "@/components/plugins/plugin-card";
@@ -107,7 +108,6 @@ function PluginsPage() {
               {t("reload")}
             </Button>
             <Button
-              variant={plugins.length === 0 ? "default" : "filled"}
               leftSection={<IconDownloadFilled size={16} />}
               onClick={() => setInstallOpen(true)}
             >
@@ -128,18 +128,13 @@ function PluginsPage() {
             aria-label={t("searchPlaceholder")}
           />
           {filters.map((item) => (
-            <button
+            <FilterChip
               key={item.value}
-              type="button"
-              aria-pressed={filter === item.value}
-              className={
-                filter === item.value ? `${classes.chip} ${classes.chipActive}` : classes.chip
-              }
+              label={item.label}
+              count={item.count}
+              active={filter === item.value}
               onClick={() => setFilter(item.value)}
-            >
-              {item.label}
-              <span className={classes.chipCount}>{item.count}</span>
-            </button>
+            />
           ))}
         </div>
       ) : null}
@@ -166,12 +161,6 @@ function PluginsPage() {
         <div className={classes.empty}>
           <IconPuzzleFilled size={30} stroke={1} className={classes.emptyIcon} />
           <p className={classes.emptyText}>{t("empty")}</p>
-          <Button
-            leftSection={<IconDownloadFilled size={16} />}
-            onClick={() => setInstallOpen(true)}
-          >
-            {t("install")}
-          </Button>
         </div>
       ) : null}
       {!query.isLoading && !query.error && plugins.length > 0 ? (

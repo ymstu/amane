@@ -103,7 +103,10 @@ export function BrowsePageShell({
           </Group>
 
           {narrowViewport ? (
-            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+            // 窄屏: 搜索仍常驻一行 —— 它是片库的主入口, 收进底部面板后每次搜索都要多点一步.
+            // 筛选面板本身仍进底部面板, 与它的开关同处一地.
+            <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
+              <Box style={{ flex: 1, minWidth: 0 }}>{search}</Box>
               <ActionIcon
                 variant="light"
                 size="lg"
@@ -176,7 +179,6 @@ export function BrowsePageShell({
           ) : (
             summary
           )}
-          <Box style={{ minWidth: 0 }}>{search}</Box>
           {filterPanel}
           {extras}
           {pageSize}

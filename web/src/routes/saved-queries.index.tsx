@@ -19,6 +19,7 @@ import {
   updateSavedQueryMutation,
 } from "@/client/@tanstack/react-query.gen";
 import type { SavedQueryEntity, SavedQueryResponse } from "@/client/types.gen";
+import { FilterChip } from "@/components/common/filter-chip";
 import { SavedQueryCard } from "@/components/saved-query/saved-query-card";
 import {
   emptySavedQueryForm,
@@ -218,17 +219,13 @@ function SavedQueriesPage() {
           leftSection={<IconSearchFilled size={16} />}
         />
         {ENTITY_FILTERS.map((entity) => (
-          <Button
+          <FilterChip
             key={entity}
-            className={classes.chip}
-            variant="default"
-            radius="xl"
-            data-active={entityFilter === entity}
+            label={entity === "all" ? t("filterAll") : t(SAVED_QUERY_ENTITY_LABEL_KEY[entity])}
+            count={entityCount(entity)}
+            active={entityFilter === entity}
             onClick={() => setEntityFilter(entity)}
-          >
-            {entity === "all" ? t("filterAll") : t(SAVED_QUERY_ENTITY_LABEL_KEY[entity])}
-            <span className={classes.chipCount}>{entityCount(entity)}</span>
-          </Button>
+          />
         ))}
         <span className={classes.grow} />
         <Checkbox
