@@ -11,7 +11,6 @@ import {
   SimpleGrid,
   Skeleton,
   Stack,
-  Tabs,
   Text,
   ThemeIcon,
   Title,
@@ -21,8 +20,8 @@ import { IconAlertTriangle, IconCheck, IconCopy } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { notifications } from "@mantine/notifications";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { z } from "zod";
 import {
   getTaskOptions,
   listTasksOptions,
@@ -31,17 +30,21 @@ import {
   submitTaskMutation,
 } from "@/client/@tanstack/react-query.gen";
 import { extractErrorMessage } from "@/lib/api-error";
+import { isOneOf } from "@/lib/exhaustive";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { formatFileSize } from "@/lib/utils";
+import classes from "@/routes/manual.module.css";
 
-const MANUAL_TABS = ["agent", "semantic"] as const;
+const SECTIONS = ["connect", "permission", "semantic"] as const;
+type SectionId = (typeof SECTIONS)[number];
 
-const manualSearchSchema = z.object({
-  tab: z.enum(MANUAL_TABS).catch("agent").default("agent"),
-});
+const SECTION_LABEL: Record<SectionId, "toc.connect" | "toc.permission" | "toc.semantic"> = {
+  connect: "toc.connect",
+  permission: "toc.permission",
+  semantic: "toc.semantic",
+};
 
 export const Route = createFileRoute("/manual")({
-  validateSearch: manualSearchSchema,
   component: ManualPage,
 });
 
@@ -52,35 +55,69 @@ export const Route = createFileRoute("/manual")({
 const GUIDE_PATH = "/api/agent-guide";
 
 /**
- * 用户手册. 运行时诊断与配置指引按主题分标签页, 内容宽度与其他信息页一致.
+ * 用户手册. 左侧粘性目录定位章节, 右侧单列正文; 运行时诊断与配置指引按主题分节.
  */
 function ManualPage() {
   const { t } = useTranslation("manual");
-  const { tab } = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const [active, setActive] = useState<SectionId>("connect");
+
+  // 目录高亮跟随正文: 只认进入视口顶部一段的章节, 否则长章节会把后面的条目一直压住.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .toSorted((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+        if (visible != null && isOneOf(SECTIONS, visible.target.id)) {
+          setActive(visible.target.id);
+        }
+      },
+      { rootMargin: "-96px 0px -60% 0px" },
+    );
+    for (const id of SECTIONS) {
+      const element = document.getElementById(id);
+      if (element != null) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <Stack gap="lg" maw={1120} mx="auto" w="100%">
-      <PageHead group="manage" title={t("title")} />
-      <Tabs
-        value={tab}
-        onChange={(value) => {
-          const next = MANUAL_TABS.find((candidate) => candidate === value);
-          if (next != null) void navigate({ search: (prev) => ({ ...prev, tab: next }) });
-        }}
-        keepMounted={false}
-      >
-        <Tabs.List>
-          <Tabs.Tab value="agent">{t("tabs.agent")}</Tabs.Tab>
-          <Tabs.Tab value="semantic">{t("tabs.semantic")}</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="agent" pt="lg">
-          <ConnectSection />
-        </Tabs.Panel>
-        <Tabs.Panel value="semantic" pt="lg">
-          <SemanticSection />
-        </Tabs.Panel>
-      </Tabs>
+      <PageHead group="manage" title={t("title")} description={t("intro")} />
+      <div className={classes.layout}>
+        <nav className={classes.toc} aria-label={t("toc.label")}>
+          <div className={classes.tocGroup}>{t("toc.access")}</div>
+          {SECTIONS.map((id) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className={classes.tocItem}
+              data-active={active === id || undefined}
+              aria-current={active === id ? "true" : undefined}
+            >
+              {t(SECTION_LABEL[id])}
+            </a>
+          ))}
+        </nav>
+
+        <div className={classes.body}>
+          <section id="connect" className={classes.section}>
+            <h2 className={classes.sectionTitle}>{t("connect.title")}</h2>
+            <p className={classes.sectionLead}>{t("connect.lead")}</p>
+            <ConnectSection />
+          </section>
+
+          <section id="permission" className={classes.section}>
+            <h2 className={classes.sectionTitle}>{t("connect.permission.title")}</h2>
+            <p className={classes.sectionLead}>{t("connect.permission.body")}</p>
+          </section>
+
+          <section id="semantic" className={classes.section}>
+            <h2 className={classes.sectionTitle}>{t("semantic.title")}</h2>
+            <SemanticSection />
+          </section>
+        </div>
+      </div>
     </Stack>
   );
 }
@@ -128,15 +165,6 @@ function ConnectSection() {
         </Text>
         <Text size="sm" c="dimmed">
           {t("connect.token.body")}
-        </Text>
-      </Paper>
-
-      <Paper withBorder p="md">
-        <Text size="sm" fw={600} mb={4}>
-          {t("connect.permission.title")}
-        </Text>
-        <Text size="sm" c="dimmed">
-          {t("connect.permission.body")}
         </Text>
       </Paper>
     </Stack>

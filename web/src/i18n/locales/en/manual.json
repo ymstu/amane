@@ -1,6 +1,16 @@
 {
   "title": "User manual",
+  "intro": "Local deployment · agent access and semantic search",
+  "toc": {
+    "label": "On this page",
+    "access": "Access",
+    "connect": "Connect an agent",
+    "permission": "Agent permissions",
+    "semantic": "Semantic search"
+  },
   "connect": {
+    "title": "Connect an agent",
+    "lead": "Agents reach the same API over HTTP with a token; a token only sees the scopes it was granted.",
     "copyHint": "Copy this text and send it to the agent",
     "instruction": "Visit {{address}} and follow the steps there",
     "copy": "Copy",
@@ -75,9 +85,5 @@
       "language": "English descriptions may be more accurate than Chinese for the same meaning.",
       "positive": "Avoid negative phrasing such as \"not black hair\"; describe the positive, e.g. \"colored hair\"."
     }
-  },
-  "tabs": {
-    "agent": "Agent access",
-    "semantic": "Semantic search"
   }
 }

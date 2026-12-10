@@ -1,6 +1,16 @@
 {
   "title": "用户手册",
+  "intro": "本地部署 · 智能体接入与语义检索",
+  "toc": {
+    "label": "本页目录",
+    "access": "接入",
+    "connect": "连接智能体",
+    "permission": "Agent 权限",
+    "semantic": "语义检索"
+  },
   "connect": {
+    "title": "连接智能体",
+    "lead": "智能体通过 HTTP 与令牌访问同一套 API, 令牌只能看到被授予的作用域.",
     "copyHint": "复制这段文本并发送给 Agent",
     "instruction": "访问 {{address}} 并按其中步骤进行",
     "copy": "复制",
@@ -75,9 +85,5 @@
       "language": "同一个意思，英文描述可能比中文更准确。",
       "positive": "避免否定式描述（如「不是黑发」），改用正向描述（如「彩色头发」）。"
     }
-  },
-  "tabs": {
-    "agent": "Agent 接入",
-    "semantic": "语义检索"
   }
 }
