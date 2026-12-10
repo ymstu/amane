@@ -450,7 +450,6 @@
     display: flex;
   }
 
-  .actionLanguage,
   .actionGithub {
     display: none;
   }
