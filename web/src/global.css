@@ -34,6 +34,25 @@
   --am-red: #ff6f6f;
   --am-violet: #a78bfa;
 
+  /* 面板底: 纵向微渐变, 侧栏与各类内容面板共用. 浅色下由下方覆盖. */
+  --am-panel: var(--am-panel);
+  --am-panel-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  /* 悬浮层的底色: 不透明, 否则叠在内容上会透出下层的文字. */
+  --am-float: rgba(16, 16, 18, 0.94);
+  --am-float-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  /* hover 提亮: 深色底靠加白, 浅色底靠加黑, 因此按主题取不同方向. */
+  --am-hover: rgba(255, 255, 255, 0.05);
+  --am-hover-weak: rgba(255, 255, 255, 0.035);
+
+  /* 详情页 Hero: 底色与遮罩都按主题取, 遮罩要保证封面上的文字可读. */
+  --am-hero-1: #1b1b20;
+  --am-hero-2: #111114;
+  --am-hero-scrim-1: rgba(10, 10, 11, 0.72);
+  --am-hero-scrim-2: rgba(10, 10, 11, 0.52);
+  --am-hero-scrim-3: rgba(10, 10, 11, 0.78);
+  --am-topbar-fade-1: rgba(10, 10, 11, 0.74);
+  --am-topbar-fade-2: rgba(10, 10, 11, 0.34);
+
   --mantine-h1-font-size: 1.75rem;
   --mantine-h1-line-height: 1.15;
   --mantine-h2-font-size: 1.3125rem;
@@ -43,6 +62,50 @@
 
   /* 内容区高度: 视口 - 顶栏 - 上下留白. 断点见下方媒体查询, 统一由 app-shell-metrics.ts 消费. */
   --am-shell-main-height: calc(var(--amane-vh) - 64px - 62px);
+}
+
+/*
+  浅色: 午夜放映室本身是深色影院语言, 但顶栏的主题按钮必须真的换得动.
+  只覆盖取值, 不改任何组件的结构或尺寸.
+*/
+[data-mantine-color-scheme="light"] {
+  /* 让滚动条、原生控件也跟随浅色, 否则仍按系统深色画成黑条. */
+  color-scheme: light;
+
+  --am-bg: #f5f5f7;
+  --am-bg-elev: #ffffff;
+  --am-surface: #ffffff;
+  --am-surface-2: #f2f2f5;
+  --am-surface-3: #e8e8ee;
+  --am-border: #dedee6;
+  --am-border-soft: #ebebf1;
+  --am-border-strong: #c9c9d4;
+  --am-text: #17171c;
+  --am-text-2: #55555f;
+  --am-text-3: #8b8b96;
+  --am-blue: #2f6bdd;
+  --am-blue-deep: #2457b8;
+  --am-blue-glow: rgba(47, 107, 221, 0.22);
+  --am-gold: #a9761c;
+  --am-green: #168a5b;
+  --am-red: #cc3b3b;
+  --am-violet: #7a58e8;
+
+  --am-panel: linear-gradient(180deg, #ffffff 0%, #fafafc 100%);
+  --am-panel-shadow: 0 18px 40px rgba(20, 20, 30, 0.08);
+  --am-float: rgba(255, 255, 255, 0.97);
+  --am-float-shadow: 0 18px 44px rgba(20, 20, 30, 0.16);
+  --am-hover: rgba(16, 16, 24, 0.055);
+  --am-hover-weak: rgba(16, 16, 24, 0.035);
+
+  /* 浅色下遮罩改为压白: 深色遮罩会盖掉封面, 而封面上的白字在浅底上根本读不出来. */
+  --am-hero-1: #e9e9ef;
+  --am-hero-2: #f2f2f6;
+  --am-hero-scrim-1: rgba(245, 245, 247, 0.82);
+  --am-hero-scrim-2: rgba(245, 245, 247, 0.7);
+  --am-hero-scrim-3: rgba(245, 245, 247, 0.88);
+  --am-topbar-fade-1: rgba(245, 245, 247, 0.85);
+  --am-topbar-fade-2: rgba(245, 245, 247, 0.45);
 }
 
 @media (max-width: 1200px) {
@@ -202,7 +265,7 @@ a {
 }
 
 .mantine-Button-root[data-variant="subtle"]:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--am-hover);
   color: var(--am-text);
 }
 
@@ -230,10 +293,10 @@ a {
 /* ---------------- 面板与标签 ---------------- */
 
 .am-panel {
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--am-panel-shadow);
 }
 
 .am-panel-head {

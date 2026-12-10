@@ -352,7 +352,7 @@
   overflow: hidden;
   border: 1px solid var(--am-border-soft);
   border-radius: 12px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
 }
 
 .panelHead {

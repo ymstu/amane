@@ -29,7 +29,7 @@
 
 .chip:hover {
   border-color: var(--am-border-strong);
-  background: #1c1c20;
+  background: var(--am-surface-3);
 }
 
 .chip[data-active="true"] {
@@ -80,7 +80,7 @@
   text-align: center;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
   width: 100%;
 }
 

@@ -16,7 +16,7 @@
 }
 
 .row:hover {
-  background: rgba(255, 255, 255, 0.018);
+  background: var(--am-hover-weak);
 }
 
 .row[data-selected="true"] {

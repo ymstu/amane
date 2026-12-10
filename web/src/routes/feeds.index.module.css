@@ -31,7 +31,7 @@
   min-height: 0;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
   overflow: hidden;
 }
 
@@ -45,7 +45,7 @@
   text-align: center;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
 }
 
 .emptyIcon {

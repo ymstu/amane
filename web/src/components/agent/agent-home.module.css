@@ -57,8 +57,8 @@
   overflow: hidden;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  background: var(--am-panel);
+  box-shadow: var(--am-panel-shadow);
 }
 
 .sessionBar {
@@ -321,7 +321,7 @@
   overflow: hidden;
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
-  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  background: var(--am-panel);
 }
 
 .sessionsPanel {

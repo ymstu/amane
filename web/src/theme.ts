@@ -100,7 +100,7 @@ export const theme = createTheme({
     Paper: Paper.extend({
       styles: {
         root: {
-          background: "linear-gradient(180deg, #17171a 0%, #131315 100%)",
+          background: "var(--am-panel)",
           borderColor: "var(--am-border-soft)",
         },
       },
@@ -157,7 +157,7 @@ export const theme = createTheme({
         dropdown: {
           background: "var(--am-surface)",
           borderColor: "var(--am-border)",
-          boxShadow: "0 18px 44px rgba(0,0,0,.55)",
+          boxShadow: "var(--am-float-shadow)",
         },
         item: { fontSize: 12.5 },
       },
