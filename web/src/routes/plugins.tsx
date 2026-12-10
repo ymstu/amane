@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Alert,
   Anchor,
@@ -10,7 +11,6 @@ import {
   SimpleGrid,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import { IconAlertCircle, IconUpload } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -45,7 +45,7 @@ function PluginsPage() {
   return (
     <Stack gap="md" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
       <div>
-        <Title order={2}>{t("title")}</Title>
+        <PageHead group="manage" title={t("title")} />
         <Text size="sm" c="dimmed" mt={4}>
           {t("routeHint")}{" "}
           <Link to="/settings" search={{ section: "scraping" }}>

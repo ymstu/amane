@@ -493,8 +493,23 @@ function TitleDetailPage() {
   return (
     // 下沿留出的空白比其余三边大得多: 滚到底时末尾的卡片不贴视口底边, 还能再滚一截.
     <Stack gap="md" pb="calc(var(--amane-vh) * 0.1)">
-      <Group align="flex-start" wrap="wrap" gap="lg" style={{ flexDirection: "row-reverse" }}>
-        <Stack gap="xs" style={{ flex: "3 1 360px", minWidth: 280 }}>
+      {/* 详情头图: 封面底色压暗铺满, 左 16:9 剧照, 右侧信息; 背景图缺失时退回纯面板. */}
+      <Group
+        align="flex-start"
+        wrap="wrap"
+        gap="lg"
+        style={{
+          position: "relative",
+          borderRadius: 14,
+          overflow: "hidden",
+          border: "1px solid var(--am-border-soft)",
+          padding: "18px 18px 20px",
+          background: coverSrc
+            ? `linear-gradient(180deg, rgba(10,10,11,.86) 0%, rgba(10,10,11,.9) 55%, #0a0a0b 100%), url(${coverSrc}) center / cover`
+            : "linear-gradient(180deg, #17171a 0%, #101012 100%)",
+        }}
+      >
+        <Stack gap="xs" style={{ flex: "0 1 560px", minWidth: 280 }}>
           <div
             style={{
               position: "relative",
@@ -502,8 +517,8 @@ function TitleDetailPage() {
               borderRadius: "var(--mantine-radius-md)",
               overflow: "hidden",
               background: playingTrailer ? "#000" : "var(--mantine-color-default-hover)",
-              // 无可展示封面时用 16:9 占位; 有封面则由 img 撑住尺寸, 播放不跳变.
-              ...(!coverUrl ? { aspectRatio: "16 / 9" as const } : {}),
+              // 封面统一按 16:9 横版呈现; 播放时盒子尺寸不变, 切换 video 不跳变.
+              aspectRatio: "16 / 9" as const,
             }}
           >
             {coverUrl && (
@@ -516,7 +531,8 @@ function TitleDetailPage() {
                 onError={handleCoverError}
                 style={{
                   width: "100%",
-                  height: "auto",
+                  height: "100%",
+                  objectFit: "cover",
                   display: "block",
                   // 播放时保留原图占位, 避免切换到 video 后比例跳变.
                   visibility: playingTrailer ? "hidden" : "visible",
@@ -650,10 +666,11 @@ function TitleDetailPage() {
           </Group>
         </Stack>
 
-        <Stack gap="sm" style={{ flex: "2 1 280px", minWidth: 260 }}>
+        <Stack gap="sm" style={{ flex: "1 1 320px", minWidth: 260 }}>
           <div>
+            <div className="am-eyebrow">{t("common:nav.meta")}</div>
             <Group gap="xs" align="center" wrap="nowrap">
-              <Title order={2} ff="monospace">
+              <Title order={2} ff="monospace" style={{ fontSize: 28 }}>
                 {item.number}
               </Title>
               <FavoriteStarButton

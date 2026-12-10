@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Anchor,
   Badge,
@@ -11,7 +12,6 @@ import {
   rem,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -619,7 +619,7 @@ function ActorHero({
       <Stack gap="sm" style={{ flex: "1 1 20rem", minWidth: 0 }}>
         <Group gap="sm" align="center">
           <Group gap="xs" align="center" wrap="nowrap">
-            <Title order={2}>{actor.name}</Title>
+            <PageHead group="browse" title={actor.name} />
             <FavoriteStarButton
               isFavorite={actor.is_favorite}
               loading={favoritePending}

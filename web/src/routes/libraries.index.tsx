@@ -1,4 +1,5 @@
-import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Text, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconFolders, IconPlus } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -147,7 +148,7 @@ function LibrariesPage() {
   return (
     <Stack gap="md">
       <Group justify="space-between">
-        <Title order={2}>{t("title")}</Title>
+        <PageHead group="manage" title={t("title")} />
         <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
           {t("common:actions.add")}
         </Button>

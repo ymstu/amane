@@ -1,4 +1,5 @@
-import { Box, Button, Drawer, Group, Text, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { Box, Button, Drawer, Group, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconList } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -80,7 +81,7 @@ function FeedsPage() {
           >
             {t("sidebar.title")}
           </Button>
-          <Title order={2}>{t("title")}</Title>
+          <PageHead group="browse" title={t("title")} />
         </Group>
         <ListDefaultActions update={{ key: "feeds", value: feedListDefaults(search) }} />
       </Group>

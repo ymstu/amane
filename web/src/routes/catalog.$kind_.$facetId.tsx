@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Alert,
   Anchor,
@@ -103,7 +104,7 @@ function FacetDetailPage() {
 
       <Group gap="sm" align="center" justify="space-between" wrap="wrap">
         <Group gap="sm" align="center">
-          {facetLoading ? <Loader size="sm" /> : <Title order={2}>{facet?.name}</Title>}
+          {facetLoading ? <Loader size="sm" /> : <PageHead group="browse" title={facet?.name} />}
           {/* 窄屏列表视图没有动作列, 收藏一律在这里操作. */}
           {facet && isOneOf(FAVORITE_FACET_KINDS, kind) && (
             <FacetFavoriteStar kind={kind} facetId={facet.id} isFavorite={facet.is_favorite} />

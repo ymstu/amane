@@ -1,4 +1,5 @@
-import { Badge, Group, Stack, Text, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { Badge, Group, Stack, Text } from "@mantine/core";
 import { IconStar } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -191,7 +192,7 @@ function CatalogIndexPage() {
   return (
     <Stack gap="xl">
       <div>
-        <Title order={2}>{t("browse.title")}</Title>
+        <PageHead group="browse" title={t("browse.title")} />
         <Text c="dimmed" size="sm">
           {t("browse.subtitle")}
         </Text>

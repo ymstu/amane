@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   ActionIcon,
   Badge,
@@ -14,7 +15,6 @@ import {
   Stack,
   Text,
   Textarea,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
@@ -589,7 +589,7 @@ function TasksPage() {
         // 钉高容器内不再展开图表面板, 表体因此保持可视高度.
         <Group justify="space-between" wrap="wrap" gap="xs" style={{ flexShrink: 0 }}>
           <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <Title order={2}>{t("title")}</Title>
+            <PageHead group="ops" title={t("title")} />
             <Text size="sm" c="dimmed" truncate style={{ minWidth: 0 }}>
               {t("total", { count: total })}
             </Text>
@@ -694,7 +694,7 @@ function TasksPage() {
       ) : (
         <>
           <Group justify="space-between" wrap="wrap" style={{ flexShrink: 0 }}>
-            <Title order={2}>{t("title")}</Title>
+            <PageHead group="ops" title={t("title")} />
             <Group gap="sm">
               <Text size="sm" c="dimmed">
                 {t("total", { count: total })}

@@ -1,4 +1,5 @@
-import { type MantineColor, SegmentedControl, Text, TextInput, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { type MantineColor, SegmentedControl, Text, TextInput } from "@mantine/core";
 import { IconFilter, IconSearch } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
@@ -215,7 +216,7 @@ function ActorsIndexPage() {
   return (
     <BrowsePageShell
       fill={isList}
-      title={<Title order={2}>{t("actors.title")}</Title>}
+      title={<PageHead group="browse" title={t("actors.title")} />}
       actions={<ListDefaultActions update={{ key: "actors", value: actorListDefaults(search) }} />}
       viewSwitch={
         <SegmentedControl

@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Badge,
   Box,
@@ -10,7 +11,6 @@ import {
   Stack,
   Table,
   Text,
-  Title,
   UnstyledButton,
 } from "@mantine/core";
 import {
@@ -174,7 +174,7 @@ function SavedQueryDataPage() {
   if (metaQuery.isError || query == null) {
     return (
       <Stack gap="sm">
-        <Title order={2}>#{id}</Title>
+        <PageHead group="browse" title={`#${id}`} />
         <Text c="dimmed">{t("dataPageNotFound")}</Text>
       </Stack>
     );
@@ -189,7 +189,7 @@ function SavedQueryDataPage() {
     <Stack gap="md" style={{ minWidth: 0 }}>
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Stack gap={6}>
-          <Title order={2}>{query.name}</Title>
+          <PageHead group="browse" title={query.name} />
           <Group gap={8}>
             <Badge size="sm" variant="light" color={SAVED_QUERY_BADGE_COLOR[query.entity]}>
               {t(SAVED_QUERY_ENTITY_LABEL_KEY[query.entity])}

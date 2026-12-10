@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   ActionIcon,
   Anchor,
@@ -12,7 +13,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconFilter, IconSearch, IconX } from "@tabler/icons-react";
@@ -236,7 +236,7 @@ function LibraryDetailPage() {
         title={
           <Stack gap={4}>
             <BackLink />
-            <Title order={2}>{library.name}</Title>
+            <PageHead group="manage" title={library.name} />
             <Text size="xs" c="dimmed" ff="monospace" truncate="end">
               {library.path}
             </Text>

@@ -1,4 +1,5 @@
-import { ActionIcon, Badge, Button, Group, Modal, Text, TextInput, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { ActionIcon, Badge, Button, Group, Modal, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconFilter, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -234,7 +235,7 @@ function FeedSourcesPage() {
     <>
       <BrowsePageShell
         fill
-        title={<Title order={2}>{t("manageTitle")}</Title>}
+        title={<PageHead group="manage" title={t("manageTitle")} />}
         actions={
           <Group gap="sm">
             <OpmlImportButton

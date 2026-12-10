@@ -1,13 +1,5 @@
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Group,
-  SegmentedControl,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { ActionIcon, Alert, Button, Group, SegmentedControl, Text, TextInput } from "@mantine/core";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -404,7 +396,7 @@ function MetaIndexPage() {
       onClearFilters={hasActiveFilters ? clearFilters : undefined}
       // 搜索槽内另有语义切换按钮, 放宽到 560, 使输入框宽度接近其他页面的 480
       searchMaxWidth={560}
-      title={<Title order={2}>{t("common:nav.meta")}</Title>}
+      title={<PageHead group="browse" title={t("common:nav.meta")} />}
       actions={<ListDefaultActions update={{ key: "meta", value: metaListDefaults(search) }} />}
       viewSwitch={
         <SegmentedControl

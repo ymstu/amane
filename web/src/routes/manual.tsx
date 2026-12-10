@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Alert,
   Badge,
@@ -60,7 +61,7 @@ function ManualPage() {
 
   return (
     <Stack gap="lg" maw={1120} mx="auto" w="100%">
-      <Title order={2}>{t("title")}</Title>
+      <PageHead group="manage" title={t("title")} />
       <Tabs
         value={tab}
         onChange={(value) => {

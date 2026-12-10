@@ -9,7 +9,6 @@ import {
   Select,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -17,10 +16,12 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { isHidden, resolveSchema } from "@/components/schema-form/schema";
+import { PageHead } from "@/components/layout/page-head";
 import { SchemaForm } from "@/components/schema-form/schema-form";
 import { useConfig, useConfigSchema, useUpdateConfig } from "@/hooks/use-config";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { extractErrorMessage } from "@/lib/api-error";
+import classes from "./settings.module.css";
 
 const settingsSearchSchema = z.object({
   section: z.string().optional(),
@@ -57,7 +58,7 @@ function SettingsPage() {
 
   return (
     <Stack gap="md" pb={160}>
-      <Title order={2}>{t("title")}</Title>
+      <PageHead group="settings" title={t("title")} />
 
       {loading && (
         <Center py="xl">
@@ -89,24 +90,22 @@ function SettingsPage() {
               }))}
             />
           ) : (
-            <Paper withBorder p="xs" w={220} style={{ position: "sticky", top: 12, flexShrink: 0 }}>
-              <Stack gap={4}>
-                {sectionKeys.map((key) => (
-                  <NavLink
-                    key={key}
-                    // Schema 顶层分组名运行时才知, 动态表单例外.
-                    label={t(`tabs.${key}` as never, { defaultValue: key })}
-                    active={currentSection === key}
-                    onClick={() => void navigate({ search: { section: key } })}
-                    variant="filled"
-                    style={{ borderRadius: "var(--mantine-radius-md)" }}
-                  />
-                ))}
-              </Stack>
-            </Paper>
+            <nav className={classes.toc}>
+              {sectionKeys.map((key) => (
+                <NavLink
+                  key={key}
+                  className={classes.tocItem}
+                  // Schema 顶层分组名运行时才知, 动态表单例外.
+                  label={t(`tabs.${key}` as never, { defaultValue: key })}
+                  active={currentSection === key}
+                  onClick={() => void navigate({ search: { section: key } })}
+                  variant="subtle"
+                />
+              ))}
+            </nav>
           )}
 
-          <Box style={{ flex: 1, minWidth: 0 }}>
+          <Box className={classes.body}>
             {sectionKeys.map((key) => {
               if (key !== currentSection) return null;
               const sectionSchema = resolvedSchema.properties?.[key];

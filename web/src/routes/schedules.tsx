@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Badge,
   Button,
@@ -9,7 +10,6 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconClockPlay, IconCopy, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
@@ -136,7 +136,7 @@ function SchedulesPage() {
   return (
     <Stack gap="md">
       <Group justify="space-between">
-        <Title order={2}>{t("title")}</Title>
+        <PageHead group="ops" title={t("title")} />
         <Button leftSection={<IconPlus size={16} />} onClick={() => openCreate()}>
           {t("newSchedule")}
         </Button>

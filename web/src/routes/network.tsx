@@ -1,4 +1,5 @@
-import { Stack, Title } from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { Stack } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +38,7 @@ function NetworkCheckPage() {
 
   return (
     <Stack gap="lg" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
-      <Title order={2}>{t("title")}</Title>
+      <PageHead group="ops" title={t("title")} />
 
       <BrowserBackendPanel />
 

@@ -1,14 +1,5 @@
-import {
-  Badge,
-  Button,
-  Group,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-  Title,
-  Tooltip,
-} from "@mantine/core";
+import { PageHead } from "@/components/layout/page-head";
+import { Badge, Button, Group, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconAlertCircle, IconInfoCircle, IconSearch, IconTrash } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
@@ -194,7 +185,7 @@ function LogsPage() {
   return (
     <Stack gap="md" style={{ height: APP_SHELL_MAIN_HEIGHT, overflow: "hidden" }}>
       <Group justify="space-between" wrap="wrap" style={{ flexShrink: 0 }}>
-        <Title order={2}>{t("title")}</Title>
+        <PageHead group="ops" title={t("title")} />
         <Group gap="xs">
           <Switch
             label={t("actions.autoScroll")}

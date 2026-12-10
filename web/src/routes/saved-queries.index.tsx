@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import {
   Badge,
   Button,
@@ -9,7 +10,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
@@ -182,7 +182,7 @@ function SavedQueriesPage() {
   return (
     <Stack gap="md" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
       <Group justify="space-between" align="center" wrap="wrap">
-        <Title order={2}>{t("title")}</Title>
+        <PageHead group="browse" title={t("title")} />
         <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
           {t("newPreset")}
         </Button>
