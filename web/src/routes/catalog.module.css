@@ -114,6 +114,30 @@
   color: var(--am-text-3);
 }
 
+/* 分类详情页的筛选芯片: 与收藏行同一外观, 但作为按钮切换地址参数. */
+.chipButton {
+  cursor: pointer;
+}
+
+.chip[data-active] {
+  background: rgba(79, 141, 255, 0.12);
+  border-color: rgba(79, 141, 255, 0.35);
+  color: #a9c8ff;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+}
+
 .chipDot {
   width: 5px;
   height: 5px;

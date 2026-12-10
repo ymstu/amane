@@ -39,7 +39,7 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 **入口分流**: 非演员实体进 `/catalog/$kind/$facetId`, 演员进 `/actors/$actorId` (演员不进入 `/catalog`); `FacetBadge` 默认深链分类, 筛选深链 `/meta`.
 
-**分类收藏与删除**: 星形控件在列表动作列与详情页标题行 (窄屏动作列只容一个按钮, 一律走详情页), 词云与索引页徽章只有只读星标; 收藏、删除与规则的移除都只有批量入口, 单行提交单元素数组, 收藏整体赋值不逐项取反, 删除确认框带剔除名单勾选 (用户标签没有); 「收藏」筛选与演员页的「有头像 / 无头像」同形, 用共享的三态分段控件放在高级筛选区, 取值是 URL search 上的字符串三态, 只在支持收藏的 kind 上渲染与发送; 索引页顶部的收藏区块按五个 kind 各取一次列表, 全部就绪且至少一项非空才渲染.
+**分类收藏与删除**: 星形控件在列表动作列与详情页标题行 (窄屏动作列只容一个按钮, 一律走详情页), 词云与索引页徽章只有只读星标; 收藏、删除与规则的移除都只有批量入口, 单行提交单元素数组, 收藏整体赋值不逐项取反, 删除确认框带剔除名单勾选 (用户标签没有); 「收藏」筛选是分类详情页工具栏上的三态芯片 (不限 / 已收藏 / 未收藏), 取值是 URL search 上的字符串三态, 只在支持收藏的 kind 上渲染与发送; 索引页顶部的收藏区块按五个 kind 各取一次列表, 全部就绪且至少一项非空才渲染.
 
 **收藏**: 影片与演员各自复用两处动作位 — 列表行内星标 (窄屏并入行菜单) 与批量选择栏; 分类的收藏另有控件 (`facet-favorite-star.tsx`), 两者端点不同, 不要合并. 影片与演员的批量收藏都走 `/batch` 的 `favorite` / `unfavorite`, 提交后失效各自的列表与详情查询.
 
@@ -49,7 +49,7 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 ## 列表分页
 
-**list** 视图与订阅源、库文件表采用 `BrowsePageShell fill`: 标题 / 搜索不滚, 剩余高度交给 children; 视口高度取 `APP_SHELL_MAIN_HEIGHT` (`components/layout/app-shell-metrics.ts`), 不允许再手写一份 calc. `ListToolbar` 是表体壳, **唯一**分页固定于视口底; `grid` / `cloud` 禁止 fill.
+**list** 视图与订阅源、库文件表采用 `BrowsePageShell fill`: 标题 / 搜索不滚, 剩余高度交给 children; 视口高度取 `APP_SHELL_MAIN_HEIGHT` (`components/layout/app-shell-metrics.ts`), 不允许再手写一份 calc. `ListToolbar` 是表体壳, **唯一**分页固定于视口底; `grid` / `cloud` 禁止 fill. 分类详情页改用 `PageHead` + 工具栏, 列表与词云共用同一行筛选, 不再套浏览壳.
 
 窄屏 (md 以下) 的 `BrowsePageShell` 只剩一行: 标题 + 视图切换 + 筛选入口, 摘要 / 搜索 / 高级筛选面板 / 附属控件 / 右侧动作全进底部面板; 带高级筛选的列表页必须把面板经 `filterPanel` 槽传入, 不允许把 `<Collapse>` 放进 children — 否则开关与面板会分处两地. 同一批控件只渲染一处: 两个断点各一份会让搜索框在 DOM 里存在两个. `SelectionBar` 无选中时在窄屏整条不渲染; 订阅浏览页的 `FeedReader` 用同一形态.
 

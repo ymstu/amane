@@ -241,7 +241,9 @@
       "birthdayFormat": "Format: 2000-01-01, 2000/1/1, or 2000年1月1日"
     },
     "tagFilms": "Titles",
-    "tagActors": "Actors"
+    "tagActors": "Actors",
+    "kindDesc": "A facet index aggregated from the library; sort by count or name.",
+    "parent": "Catalog"
   },
   "view": {
     "grid": "Grid",

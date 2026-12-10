@@ -235,7 +235,9 @@
       "birthdayFormat": "格式: 2000-01-01 或 2000/1/1 或 2000年1月1日"
     },
     "tagFilms": "影片",
-    "tagActors": "演员"
+    "tagActors": "演员",
+    "kindDesc": "从片库聚合出的分类索引，可按收录量或名称排序。",
+    "parent": "分类"
   },
   "view": {
     "grid": "海报",

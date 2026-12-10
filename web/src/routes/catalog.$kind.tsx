@@ -1,15 +1,5 @@
-import {
-  Alert,
-  Badge,
-  Collapse,
-  Group,
-  SegmentedControl,
-  Stack,
-  Tabs,
-  Text,
-  TextInput,
-} from "@mantine/core";
-import { IconAlertCircle, IconFilter, IconSearch } from "@tabler/icons-react";
+import { Alert, Badge, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
+import { IconAlertCircle, IconSearch } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
@@ -17,12 +7,10 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { listFacetsOptions } from "@/client/@tanstack/react-query.gen";
 import type { FacetKind, FacetResponse, FacetSortField } from "@/client/types.gen";
-import { BrowsePageShell } from "@/components/common/browse-page-shell";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { ListPagination } from "@/components/common/list-pagination";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import { SortMenu } from "@/components/common/sort-menu";
-import { TriStateSegment } from "@/components/common/tri-state-segment";
+import { PageHead } from "@/components/layout/page-head";
 import { CatalogFacetTable } from "@/components/media/catalog-facet-table";
 import { FacetFavoriteMark } from "@/components/media/facet-favorite-star";
 import { isOneOf } from "@/lib/exhaustive";
@@ -32,9 +20,8 @@ import {
   FAVORITE_FACET_KINDS,
   SORT_ORDERS,
 } from "@/lib/exhaustive-maps";
-import { FACET_KIND_ICON } from "@/lib/facets";
-import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useUIStore } from "@/stores/ui";
+import classes from "@/routes/catalog.module.css";
 
 const catalogKindSearchSchema = z.object({
   q: z.string().optional(),
@@ -101,6 +88,29 @@ function FacetChip({
   );
 }
 
+/** 收藏筛选芯片: 三态与地址参数同源, 点击已选中的一档回到「不限」. */
+function FavoriteChip({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${classes.chip} ${classes.chipButton}`}
+      data-active={active || undefined}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
 function CatalogKindPage() {
   const { kind: rawKind } = Route.useParams();
   const search = Route.useSearch();
@@ -108,11 +118,8 @@ function CatalogKindPage() {
   const { t } = useTranslation(["metadata", "common"]);
   const cloudLimit = useUIStore((s) => s.pageSizes.catalogKind);
   const listLimit = useUIStore((s) => s.pageSizes.catalogList);
-  const narrow = useNarrowViewport("md");
 
   const [searchInput, setSearchInput] = useState(search.q ?? "");
-  // 带筛选进入时直接展开高级筛选区, 否则筛选项藏在折叠面板里而列表已被过滤.
-  const [advancedOpen, setAdvancedOpen] = useState(search.favorite != null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const validKind = isOneOf(CATALOG_FACET_KINDS, rawKind);
@@ -178,137 +185,95 @@ function CatalogKindPage() {
     });
   }
 
-  function handleKindChange(value: string | null) {
-    if (value == null || value === kind) return;
-    const next = isOneOf(CATALOG_FACET_KINDS, value) ? value : null;
-    if (next == null) return;
-    void navigate({
-      to: "/catalog/$kind",
-      params: { kind: next },
-      search: (prev) => ({ view: prev.view, page: 1 }),
-    });
+  function setFavoriteFilter(value: "true" | "false" | undefined) {
+    void navigate({ search: (prev) => ({ ...prev, favorite: value, page: 1 }) });
   }
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <BrowsePageShell
-      fill={isList}
-      title={
-        <Stack gap={4}>
-          <Text component={Link} to="/catalog" size="xs" c="dimmed">
-            {t("browse.title")}
-          </Text>
-          {/* 窄屏不渲染种类切换: 六项放不进一行; 换种类改由上面的分类浏览入口完成. */}
-          {narrow ? null : (
-            <Tabs
-              value={kind}
-              onChange={handleKindChange}
-              variant="pills"
-              styles={{ list: { flexWrap: "wrap" } }}
-            >
-              <Tabs.List>
-                {CATALOG_FACET_KINDS.map((k) => {
-                  const Icon = FACET_KIND_ICON[k];
-                  return (
-                    <Tabs.Tab key={k} value={k} leftSection={<Icon size={16} stroke={1.5} />}>
-                      {t(`browse.kinds.${k}`)}
-                    </Tabs.Tab>
-                  );
-                })}
-              </Tabs.List>
-            </Tabs>
-          )}
-        </Stack>
-      }
-      viewSwitch={
-        <SegmentedControl
-          value={search.view}
-          onChange={(v) =>
-            void navigate({
-              search: (prev) => ({
-                ...prev,
-                view: v === "list" ? "list" : "cloud",
-                page: 1,
-              }),
-            })
-          }
-          data={[
-            { value: "cloud", label: t("view.cloud") },
-            { value: "list", label: t("view.list") },
-          ]}
-        />
-      }
-      summary={
-        <Text size="sm" c="dimmed">
-          {t("common:pagination.totalItems", { count: total })}
-        </Text>
-      }
-      search={
+    <Stack gap="md">
+      <PageHead
+        group="browse"
+        eyebrow={t("browse.parent")}
+        title={t(`browse.kinds.${kind}`)}
+        count={total}
+        description={t("browse.kindDesc")}
+        actions={
+          <Group gap="xs" wrap="nowrap">
+            <SegmentedControl
+              value={search.view}
+              onChange={(v) =>
+                void navigate({
+                  search: (prev) => ({
+                    ...prev,
+                    view: v === "list" ? "list" : "cloud",
+                    page: 1,
+                  }),
+                })
+              }
+              data={[
+                { value: "cloud", label: t("view.cloud") },
+                { value: "list", label: t("view.list") },
+              ]}
+            />
+            {!isList && (
+              <SortMenu
+                options={[
+                  { value: "name", label: t("manage.name") },
+                  { value: "count", label: t("manage.count") },
+                ]}
+                sortBy={search.sort_by}
+                order={search.order}
+                defaultSortBy="name"
+                defaultOrder="asc"
+                onChange={(sort_by, order) =>
+                  void navigate({
+                    search: (prev) => ({ ...prev, sort_by, order, page: 1 }),
+                  })
+                }
+              />
+            )}
+          </Group>
+        }
+      />
+
+      <div className={classes.toolbar}>
         <TextInput
+          className={classes.search}
           value={searchInput}
           onChange={(e) => handleSearchChange(e.currentTarget.value)}
           placeholder={t("browse.searchPlaceholder")}
           leftSection={<IconSearch size={16} />}
-          w="100%"
         />
-      }
-      extras={
-        <Group gap="xs" wrap="nowrap">
-          {/* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */}
-          {narrow || !supportsFavorite ? null : (
-            <HintedActionIcon
-              variant={advancedOpen || favoriteFilter != null ? "filled" : "default"}
-              size={36}
-              onClick={() => setAdvancedOpen((v) => !v)}
-              label={t("search.advanced")}
-            >
-              <IconFilter size={16} />
-            </HintedActionIcon>
-          )}
-          {!isList && (
-            <SortMenu
-              options={[
-                { value: "name", label: t("manage.name") },
-                { value: "count", label: t("manage.count") },
-              ]}
-              sortBy={search.sort_by}
-              order={search.order}
-              defaultSortBy="name"
-              defaultOrder="asc"
-              onChange={(sort_by, order) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, sort_by, order, page: 1 }),
-                })
-              }
+        {supportsFavorite ? (
+          <>
+            <FavoriteChip
+              active={favoriteFilter == null}
+              label={t("favorite.filterAny")}
+              onClick={() => setFavoriteFilter(undefined)}
             />
-          )}
+            <FavoriteChip
+              active={favoriteFilter === true}
+              label={t("favorite.filterYes")}
+              onClick={() => setFavoriteFilter(favoriteFilter === true ? undefined : "true")}
+            />
+            <FavoriteChip
+              active={favoriteFilter === false}
+              label={t("favorite.filterNo")}
+              onClick={() => setFavoriteFilter(favoriteFilter === false ? undefined : "false")}
+            />
+          </>
+        ) : null}
+        <Group ml="auto">
+          <PageSizeSelect
+            sizeKey={isList ? "catalogList" : "catalogKind"}
+            onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
+          />
         </Group>
-      }
-      filterPanel={
-        supportsFavorite ? (
-          <Collapse expanded={narrow || advancedOpen}>
-            <TriStateSegment
-              label={t("favorite.filterLabel")}
-              value={search.favorite}
-              anyLabel={t("favorite.filterAny")}
-              yesLabel={t("favorite.filterYes")}
-              noLabel={t("favorite.filterNo")}
-              onChange={(favorite) =>
-                void navigate({ search: (prev) => ({ ...prev, favorite, page: 1 }) })
-              }
-            />
-          </Collapse>
-        ) : undefined
-      }
-      pageSize={
-        <PageSizeSelect
-          sizeKey={isList ? "catalogList" : "catalogKind"}
-          onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
-        />
-      }
-    >
+      </div>
+
       {isList ? (
         <CatalogFacetTable
           // 可见集合变了就清空多选, 但组件不重挂载: 局部状态 (新建标签名) 不该被筛选动作抹掉.
@@ -348,6 +313,6 @@ function CatalogKindPage() {
           )}
         </>
       )}
-    </BrowsePageShell>
+    </Stack>
   );
 }

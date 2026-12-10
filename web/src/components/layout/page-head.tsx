@@ -6,6 +6,8 @@ type PageGroup = "browse" | "manage" | "ops" | "settings" | "none";
 export interface PageHeadProps {
   /** 侧栏分组, 用于标头的 mono 面包屑 (设置页不属于侧栏, 用 settings). */
   group?: PageGroup;
+  /** 覆盖分组名: 二级页面用上级页面的名字做面包屑, 如「分类 / 标签」. */
+  eyebrow?: ReactNode;
   title: ReactNode;
   /** 标题后的 mono 计数, 如条目数. */
   count?: ReactNode;
@@ -28,16 +30,23 @@ const GROUP_LABEL: Record<
  *
  * 二级页面另有自己的面包屑与标题, 不要套两层.
  */
-export function PageHead({ group = "none", title, count, description, actions }: PageHeadProps) {
+export function PageHead({
+  group = "none",
+  eyebrow: eyebrowOverride,
+  title,
+  count,
+  description,
+  actions,
+}: PageHeadProps) {
   const { t } = useTranslation("common");
-  const eyebrow = group === "none" ? null : GROUP_LABEL[group];
+  const eyebrow = eyebrowOverride ?? (group === "none" ? null : t(GROUP_LABEL[group]));
 
   return (
     <div className="am-page-head">
       <div style={{ minWidth: 0 }}>
         {eyebrow != null && (
           <div className="am-eyebrow">
-            {t(eyebrow)}
+            {eyebrow}
             {group !== "settings" && typeof title === "string" ? ` / ${title}` : null}
           </div>
         )}

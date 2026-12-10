@@ -1,16 +1,5 @@
 import { PageHead } from "@/components/layout/page-head";
-import {
-  Alert,
-  Anchor,
-  Badge,
-  Breadcrumbs,
-  Button,
-  Group,
-  Loader,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { IconAlertCircle, IconFilter } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -91,36 +80,34 @@ function FacetDetailPage() {
 
   return (
     <Stack gap="md">
-      <Breadcrumbs>
-        <Anchor component={Link} to="/catalog" size="sm">
-          {t("browse.title")}
-        </Anchor>
-        <Link to="/catalog/$kind" params={{ kind }} style={{ textDecoration: "none" }}>
-          <Anchor component="span" size="sm">
-            {t(`browse.kinds.${kind}`)}
-          </Anchor>
-        </Link>
-      </Breadcrumbs>
-
-      <Group gap="sm" align="center" justify="space-between" wrap="wrap">
-        <Group gap="sm" align="center">
-          {facetLoading ? <Loader size="sm" /> : <PageHead group="browse" title={facet?.name} />}
-          {/* 窄屏列表视图没有动作列, 收藏一律在这里操作. */}
-          {facet && isOneOf(FAVORITE_FACET_KINDS, kind) && (
-            <FacetFavoriteStar kind={kind} facetId={facet.id} isFavorite={facet.is_favorite} />
-          )}
-          {facet && !isUserTag && (
-            <Badge size="lg" variant="light">
-              {t("browse.count", { count: facet.count })}
-            </Badge>
-          )}
-        </Group>
-        <Link to="/meta" search={metaSearchForFacet(kind, id)} style={{ textDecoration: "none" }}>
-          <Button variant="light" size="sm" leftSection={<IconFilter size={14} />} component="span">
-            {t("browse.filterInMeta")}
-          </Button>
-        </Link>
-      </Group>
+      <PageHead
+        group="browse"
+        eyebrow={`${t("browse.parent")} / ${t(`browse.kinds.${kind}`)}`}
+        title={facetLoading ? <Loader size="sm" /> : facet?.name}
+        count={facet != null && !isUserTag ? facet.count : undefined}
+        actions={
+          <Group gap="xs" wrap="nowrap">
+            {/* 窄屏列表视图没有动作列, 收藏一律在这里操作. */}
+            {facet && isOneOf(FAVORITE_FACET_KINDS, kind) && (
+              <FacetFavoriteStar kind={kind} facetId={facet.id} isFavorite={facet.is_favorite} />
+            )}
+            <Link
+              to="/meta"
+              search={metaSearchForFacet(kind, id)}
+              style={{ textDecoration: "none" }}
+            >
+              <Button
+                variant="light"
+                size="sm"
+                leftSection={<IconFilter size={14} />}
+                component="span"
+              >
+                {t("browse.filterInMeta")}
+              </Button>
+            </Link>
+          </Group>
+        }
+      />
 
       {showFilms && (
         <Stack gap="xs">
