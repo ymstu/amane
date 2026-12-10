@@ -1,0 +1,502 @@
+/* 页面: 对话主面板 + 右栏. 高度钉在内容区, 滚动只发生在消息流与各栏内部. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.railWrap {
+  display: flex;
+  flex: none;
+  width: 312px;
+  min-height: 0;
+}
+
+.narrowBar {
+  display: none;
+  flex: none;
+  gap: 8px;
+}
+
+@media (max-width: 74.99em) {
+  .narrowBar {
+    display: flex;
+  }
+
+  .railWrap {
+    display: none;
+  }
+}
+
+/* ---------------- 主面板 ---------------- */
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+}
+
+.sessionBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--am-border-soft);
+}
+
+.sessionMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.sessionTitle {
+  display: block;
+  overflow: hidden;
+  color: var(--am-text);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessionMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+}
+
+.sessionId {
+  color: var(--am-text-3);
+}
+
+.metaDot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--am-text-3);
+}
+
+.sessionFlag {
+  color: var(--am-gold);
+}
+
+.stream {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 20px 20px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.streamHint {
+  margin: 0;
+  color: var(--am-text-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.turnStatus {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 20px 8px;
+  color: var(--am-text-3);
+  font-size: 11px;
+}
+
+.composerWrap {
+  flex: none;
+  padding: 0 16px 16px;
+}
+
+/* ---------------- 消息 ---------------- */
+
+.assistantRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.assistantAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5b96ff, #2f6bdd);
+  color: #fff;
+  font-family: var(--mantine-font-family-headings);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(40, 102, 220, 0.35);
+}
+
+.assistantBody {
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
+}
+
+.assistantName {
+  margin-bottom: 5px;
+  color: var(--am-text-2);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.userBubble {
+  max-width: min(100%, 560px);
+  padding: 9px 13px;
+  border: 1px solid rgba(79, 141, 255, 0.18);
+  border-radius: 13px 13px 4px 13px;
+  background: rgba(79, 141, 255, 0.22);
+  color: var(--am-text);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ---------------- 折叠条与工具卡片 ---------------- */
+
+.foldBar {
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 10px;
+  background: rgba(26, 26, 29, 0.55);
+}
+
+.foldHead {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  text-align: left;
+}
+
+.foldAside {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  line-height: 0;
+}
+
+.foldBody {
+  padding: 0 10px 10px;
+}
+
+/* ---------------- 空态 ---------------- */
+
+.landing {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  padding: 44px 40px 32px;
+  overflow-y: auto;
+}
+
+.landingEyebrow {
+  margin-bottom: 10px;
+  color: var(--am-blue);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.landingTitle {
+  margin: 0;
+  color: var(--am-text);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.landingDesc {
+  max-width: 560px;
+  margin: 10px 0 0;
+  color: var(--am-text-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.landingComposer {
+  width: 100%;
+  max-width: 760px;
+}
+
+.landingHint {
+  margin: 0;
+  color: var(--am-text-3);
+  font-size: 11.5px;
+}
+
+@media (max-width: 47.99em) {
+  .landing {
+    padding: 26px 18px;
+  }
+
+  .landingTitle {
+    font-size: 24px;
+  }
+
+  .stream {
+    padding: 16px 14px 8px;
+  }
+
+  .composerWrap {
+    padding: 0 10px 10px;
+  }
+}
+
+/* ---------------- 右栏 ---------------- */
+
+.rail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.railPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+}
+
+.sessionsPanel {
+  flex: 0 1 auto;
+}
+
+.railHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--am-border-soft);
+}
+
+.railLabel {
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.railEmpty {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--am-text-3);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.sessionList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 420px;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.sessionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 2px 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sessionRow:hover {
+  background: var(--am-surface-2);
+}
+
+.sessionRow[data-active="true"] {
+  border-color: rgba(79, 141, 255, 0.35);
+  background: rgba(79, 141, 255, 0.12);
+}
+
+.sessionSelect {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  text-align: left;
+}
+
+.sessionItemTitle {
+  display: block;
+  overflow: hidden;
+  color: var(--am-text);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessionRow[data-active="true"] .sessionItemTitle {
+  color: #dce8ff;
+}
+
+.sessionItemMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+}
+
+.sessionMenu {
+  flex: none;
+  margin-top: 2px;
+  opacity: 0.6;
+}
+
+.sessionRow:hover .sessionMenu {
+  opacity: 1;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+}
+
+.suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 9px;
+  background: var(--am-surface-2);
+  color: var(--am-text-2);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.suggestion:hover {
+  border-color: var(--am-border-strong);
+  color: var(--am-text);
+}
+
+.suggestionIcon {
+  display: flex;
+  flex: none;
+  margin-top: 1px;
+  color: var(--am-blue);
+}
+
+.contextBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.contextRows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contextRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--am-text-3);
+  font-size: 11.5px;
+}
+
+.contextValue {
+  color: var(--am-text-2);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sessionRow,
+  .suggestion {
+    transition: none;
+  }
+}

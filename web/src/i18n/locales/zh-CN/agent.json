@@ -1,6 +1,29 @@
 {
   "landingHint": "用自然语言查询与管理片库",
-  "continueHint": "继续提问, 或从左侧切换会话",
+  "justNow": "刚刚",
+  "awaitingApproval": "待批准",
+  "refresh": "刷新",
+  "more": "更多",
+  "home": {
+    "eyebrow": "AI AGENT",
+    "emptyTitle": "今晚，从一句话开始",
+    "emptyDescription": "刮削、检索、整理——把重复的操作交给 Amane。",
+    "emptyHint": "或继续之前的会话。"
+  },
+  "rail": {
+    "sessions": "最近会话",
+    "suggestions": "试试这样说",
+    "context": "本次上下文",
+    "noSessions": "还没有会话",
+    "contextEmpty": "对话开始后显示本轮用量",
+    "usageEmpty": "本轮暂无用量记录",
+    "messages": "消息",
+    "tools": "工具调用",
+    "suggestionArchive": "把今天新增的条目按系列归档",
+    "suggestionSubtitle": "找出 4K 且尚无字幕的作品",
+    "suggestionSemantic": "搜索类似「雨夜」的场景"
+  },
+  "continueHint": "继续提问, 或切换会话",
   "newSession": "新对话",
   "sessions": "会话",
   "placeholder": "描述你想查的内容…",

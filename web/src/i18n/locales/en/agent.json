@@ -1,6 +1,29 @@
 {
   "landingHint": "Query and manage your library in natural language",
-  "continueHint": "Ask another question, or switch sessions on the left",
+  "justNow": "just now",
+  "awaitingApproval": "Awaiting approval",
+  "refresh": "Refresh",
+  "more": "More",
+  "home": {
+    "eyebrow": "AI AGENT",
+    "emptyTitle": "Tonight starts with a sentence",
+    "emptyDescription": "Scrape, search, organize — hand the repetitive work to Amane.",
+    "emptyHint": "Or pick up a recent chat."
+  },
+  "rail": {
+    "sessions": "Recent chats",
+    "suggestions": "Try saying",
+    "context": "This context",
+    "noSessions": "No chats yet",
+    "contextEmpty": "Turn usage appears once the conversation starts",
+    "usageEmpty": "No usage recorded this turn",
+    "messages": "Messages",
+    "tools": "Tool calls",
+    "suggestionArchive": "Archive today's new entries by series",
+    "suggestionSubtitle": "Find 4K titles that still lack subtitles",
+    "suggestionSemantic": "Search for scenes like \"rainy night\""
+  },
+  "continueHint": "Ask another question, or switch chats",
   "newSession": "New chat",
   "sessions": "Sessions",
   "placeholder": "Describe what you want to find…",

@@ -15,26 +15,25 @@ import {
   type AgUiInterrupt,
 } from "@assistant-ui/react-ag-ui";
 import {
+  ActionIcon,
   Alert,
-  Badge,
   Box,
   Button,
-  Center,
   Code,
   Drawer,
   Group,
   Loader,
   Menu,
-  Paper,
-  ScrollArea,
   Stack,
   Text,
   TextInput,
+  Tooltip,
   UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
+  IconArchive,
   IconBrain,
   IconCheck,
   IconChevronDown,
@@ -45,6 +44,8 @@ import {
   IconPencil,
   IconPlus,
   IconRefresh,
+  IconSearch,
+  IconSparkles,
   IconTool,
   IconTrash,
 } from "@tabler/icons-react";
@@ -70,7 +71,7 @@ import {
   updateAgentSessionMutation,
 } from "@/client/@tanstack/react-query.gen";
 import { cancelAguiTurn, getAgentTrace } from "@/client/sdk.gen";
-import type { AgentSessionResponse } from "@/client/types.gen";
+import type { AgentSessionResponse, TurnTokenUsage } from "@/client/types.gen";
 import { ChatComposer, parseThinking, type ThinkingValue } from "@/components/agent/chat-composer";
 import { MarkdownContent } from "@/components/markdown/markdown-content";
 import { SavedQueryActions } from "@/components/agent/saved-query-actions";
@@ -90,9 +91,11 @@ import {
   type TraceRow,
 } from "@/lib/agent/trace";
 import { formatDuration } from "@/lib/format-duration";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { downloadSavedQueryResult } from "@/lib/saved-query/download";
 import { TokenUsageBar, RequestUsageBar } from "@/components/agent/token-usage-bar";
 import { confirm } from "@/lib/confirm";
+import classes from "./agent-home.module.css";
 
 /** 非 null 且非数组的对象. 工具参数与回执的形状判定需要排除数组, 故不用 `lib/utils.ts::isRecord` (含数组). */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -132,36 +135,17 @@ function FoldBar({
   const { open, toggle, headerRef } = useFold();
   const expanded = open || attention;
   return (
-    <Box
-      mb="xs"
-      style={{
-        border: "1px solid var(--mantine-color-default-border)",
-        borderRadius: "var(--mantine-radius-md)",
-        overflow: "hidden",
-      }}
-    >
-      <UnstyledButton ref={headerRef} px="sm" py={6} w="100%" onClick={toggle}>
+    <Box className={classes.foldBar}>
+      <UnstyledButton ref={headerRef} className={classes.foldHead} onClick={toggle}>
         <Group gap={6} wrap="nowrap">
           {header(expanded)}
-          <Box
-            style={{
-              marginLeft: "auto",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              lineHeight: 0,
-            }}
-          >
+          <Box className={classes.foldAside}>
             {aside}
             {expanded ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
           </Box>
         </Group>
       </UnstyledButton>
-      {expanded && (
-        <Box px="sm" pb="sm">
-          {children}
-        </Box>
-      )}
+      {expanded && <Box className={classes.foldBody}>{children}</Box>}
     </Box>
   );
 }
@@ -430,15 +414,8 @@ function ToolCallPart({ part, running }: { part: AgentToolCallPart; running: boo
   });
 
   return (
-    <Box
-      mb="xs"
-      style={{
-        border: "1px solid var(--mantine-color-default-border)",
-        borderRadius: "var(--mantine-radius-md)",
-        overflow: "hidden",
-      }}
-    >
-      <UnstyledButton ref={headerRef} px="sm" py={6} w="100%" onClick={toggle}>
+    <Box className={classes.foldBar}>
+      <UnstyledButton ref={headerRef} className={classes.foldHead} onClick={toggle}>
         <Group gap={6} wrap="nowrap">
           <IconTool size={14} stroke={1.6} />
           <Text size="xs" fw={500} ff="monospace">
@@ -449,7 +426,7 @@ function ToolCallPart({ part, running }: { part: AgentToolCallPart; running: boo
           ) : result !== undefined ? (
             <IconCheck size={13} color="var(--mantine-color-teal-6)" />
           ) : null}
-          <Box style={{ marginLeft: "auto", display: "flex", lineHeight: 0 }}>
+          <Box className={classes.foldAside}>
             {open ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
           </Box>
         </Group>
@@ -495,12 +472,15 @@ function Message({ message, streaming }: { message: AgentMessage; streaming: boo
   const { t } = useTranslation("agent");
   if (message.role === "user") return <UserMessage text={message.content.map(textOf).join("")} />;
   return (
-    <Box mb="sm">
-      <Text size="xs" c="dimmed" mb={4}>
-        {t("assistant")}
-      </Text>
-      <AssistantParts parts={message.content} streaming={streaming} />
-    </Box>
+    <div className={classes.assistantRow}>
+      <div className={classes.assistantAvatar} aria-hidden>
+        A
+      </div>
+      <div className={classes.assistantBody}>
+        <div className={classes.assistantName}>{t("assistant")}</div>
+        <AssistantParts parts={message.content} streaming={streaming} />
+      </div>
+    </div>
   );
 }
 
@@ -508,30 +488,12 @@ function textOf(part: AgentPart): string {
   return part.type === "text" ? part.text : "";
 }
 
-/** 用户消息: 标签在左, 正文收进气泡, 与助手的纯文本回复区分; 按原文展示, 不解析 markdown. */
+/** 用户消息: 右对齐, 蓝底气泡; 按原文展示, 不解析 markdown. */
 function UserMessage({ text }: { text: string }) {
-  const { t } = useTranslation("agent");
   return (
-    <Stack gap={4} mb="sm">
-      <Text size="xs" c="dimmed">
-        {t("you")}
-      </Text>
-      <Box
-        px="sm"
-        py="xs"
-        style={{
-          width: "fit-content",
-          maxWidth: "100%",
-          background: "var(--mantine-color-default-hover)",
-          borderRadius: "var(--mantine-radius-md)",
-          wordBreak: "break-word",
-        }}
-      >
-        <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-          {text}
-        </Text>
-      </Box>
-    </Stack>
+    <div className={classes.userRow}>
+      <div className={classes.userBubble}>{text}</div>
+    </div>
   );
 }
 
@@ -791,28 +753,55 @@ function RunEdges({ onStart, onEnd }: { onStart: () => void; onEnd: () => void }
   return null;
 }
 
+/** 右栏的上下文摘要: 消息数、工具调用次数与最近一轮用量, 全部取自回放行折叠结果. */
+type ContextStats = {
+  readonly messageCount: number;
+  readonly toolCount: number;
+  readonly usage: TurnTokenUsage | null;
+};
+
+function contextStatsOf(messages: readonly AgentMessage[]): ContextStats {
+  let toolCount = 0;
+  let usage: TurnTokenUsage | null = null;
+  for (const message of messages) {
+    for (const part of message.content) {
+      if (part.type === "tool-call") toolCount += 1;
+      if (part.type === "data-turn-usage") usage = part.data;
+    }
+  }
+  return { messageCount: messages.length, toolCount, usage };
+}
+
 function AgUiThread({
-  sessionId,
+  session,
   firstMessage,
   onFirstMessageSent,
+  value,
+  onChange,
+  onContextChange,
+  onDeleteSession,
   thinking,
   onThinkingChange,
   thinkingDisabled,
 }: {
-  sessionId: number;
+  session: AgentSessionResponse;
   firstMessage: string | null;
   onFirstMessageSent: () => void;
+  /** 输入内容由页面层持有: 右栏建议填入与失败回填都要写到同一个输入框. */
+  value: string;
+  onChange: (value: string) => void;
+  onContextChange: (stats: ContextStats) => void;
+  onDeleteSession: () => void;
   thinking: ThinkingValue | null;
   onThinkingChange: (value: ThinkingValue | null) => void;
   thinkingDisabled: boolean;
 }) {
-  const { t } = useTranslation("agent");
+  const { t, i18n: translator } = useTranslation("agent");
   const queryClient = useQueryClient();
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [serverTurn, setServerTurn] = useState(false);
   /** 展示源: 回放行折叠出的消息, 直播与回放共用. */
   const [messages, setMessages] = useState<AgentMessage[]>([]);
-  const [draft, setDraft] = useState("");
   /** 最近一次发出的用户输入: 回放行里还没出现时先占位, 失败则退回输入框. */
   const [pending, setPending] = useState<Pending | null>(null);
   /** 回放行攒到哪算到哪; 展示与运行时话题本都以它为准. */
@@ -832,11 +821,11 @@ function AgUiThread({
   const agent = useMemo(
     () =>
       new HttpAgent({
-        url: `/api/agent/sessions/${sessionId}/agui`,
-        threadId: String(sessionId),
+        url: `/api/agent/sessions/${session.id}/agui`,
+        threadId: String(session.id),
         fetch: apiFetch,
       }),
-    [sessionId],
+    [session.id],
   );
   const runtime = useAgUiRuntime({
     agent,
@@ -847,7 +836,7 @@ function AgUiThread({
       if (failed !== null) {
         pendingRef.current = null;
         setPending(null);
-        setDraft(failed.text);
+        onChange(failed.text);
       }
     },
   });
@@ -865,12 +854,12 @@ function AgUiThread({
 
   /** 取整段回放行: 重建展示, 并把运行时话题本与待批态对齐过去; 失败抛错, 由调用处决定出路. */
   const snapshot = useCallback(async () => {
-    const { data, error } = await getAgentTrace({ path: { session_id: sessionId } });
+    const { data, error } = await getAgentTrace({ path: { session_id: session.id } });
     // hey-api 客户端把 HTTP / 网络失败都收进 error 字段而不抛错, 这里统一转成异常
     if (!data) throw error;
     rowsRef.current = data.events;
     applyRows(data.events, true);
-  }, [applyRows, sessionId]);
+  }, [applyRows, session.id]);
 
   /** 回合收尾后重取快照并刷新会话列表 (标题与审批态可能在回合里变过). */
   const settle = useCallback(async () => {
@@ -896,7 +885,7 @@ function AgUiThread({
       try {
         while (!controller.signal.aborted) {
           const from = rowsRef.current.at(-1)?.seq ?? 0;
-          await followTraceRows(sessionId, from, controller.signal, (rows) => {
+          await followTraceRows(session.id, from, controller.signal, (rows) => {
             rowsRef.current = [...rowsRef.current, ...rows];
           });
           if (!runtime.thread.getState().isRunning) break;
@@ -918,7 +907,7 @@ function AgUiThread({
         }
       }
     })();
-  }, [applyRows, queryClient, runtime, sessionId, snapshot]);
+  }, [applyRows, queryClient, runtime, session.id, snapshot]);
 
   // 挂载: 先取整段历史, 再接上跟随 (挂载时回合可能正在后台运行, 跟随会一路跟到它结束).
   // 取历史失败不留在加载态: 提示后放行, 页面照常可用.
@@ -974,85 +963,145 @@ function AgUiThread({
   // 占位气泡只活到该输入进消息列表为止; 进过就不再渲染, 无须再清状态.
   const pendingText = pending !== null && !landed(messages, pending) ? pending.text : null;
 
+  // 右栏上下文与主面板同源: 消息每次重排都同步一份摘要给页面层.
+  useEffect(() => {
+    onContextChange(contextStatsOf(messages));
+  }, [messages, onContextChange]);
+
+  /** 手动刷新: 重取整段回放行; 回合进行中不刷新, 免得与跟随订阅抢同一份展示. */
+  const refresh = useCallback(() => {
+    void (async () => {
+      try {
+        await snapshot();
+      } catch (error) {
+        notifications.show({
+          color: "red",
+          message: extractErrorMessage(error, i18n.t("historyLoadFailed", { ns: "agent" })),
+        });
+      }
+      void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() });
+    })();
+  }, [queryClient, snapshot]);
+
+  const copySessionId = async () => {
+    const copied = await copyText(String(session.id));
+    notifications.show({
+      message: copied ? t("sessionIdCopied", { id: session.id }) : t("sessionIdCopyFailed"),
+      color: copied ? "blue" : "red",
+    });
+  };
+
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <RunEdges onStart={startFollow} onEnd={settle} />
       <ApprovalProvider>
-        <Stack style={{ flex: 1, minWidth: 0, minHeight: 0, height: "100%" }} gap="sm">
-          <Paper
-            withBorder
-            radius="md"
-            style={{
-              flex: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
+        <div className={classes.panel}>
+          <header className={classes.sessionBar}>
+            <div className={classes.sessionMain}>
+              <span className={classes.sessionTitle}>{session.title}</span>
+              <span className={classes.sessionMeta}>
+                <span className={classes.sessionId}>#{session.id}</span>
+                <span className={classes.metaDot} aria-hidden />
+                <span>
+                  {formatRelativeTime(session.updated_at, translator.language, t("justNow"))}
+                </span>
+                {session.status === "awaiting_approval" && (
+                  <span className={classes.sessionFlag}>{t("awaitingApproval")}</span>
+                )}
+              </span>
+            </div>
+            <Group gap={4} wrap="nowrap">
+              <Tooltip label={t("refresh")} withArrow openDelay={300}>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="md"
+                  aria-label={t("refresh")}
+                  disabled={serverTurn || loadingHistory}
+                  onClick={refresh}
+                >
+                  <IconRefresh size={16} />
+                </ActionIcon>
+              </Tooltip>
+              <Menu position="bottom-end" withinPortal shadow="md">
+                <Menu.Target>
+                  <ActionIcon variant="subtle" color="gray" size="md" aria-label={t("more")}>
+                    <IconDots size={16} />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item
+                    leftSection={<IconCopy size={14} />}
+                    onClick={() => void copySessionId()}
+                  >
+                    {t("copySessionId")}
+                  </Menu.Item>
+                  <Menu.Item
+                    color="red"
+                    leftSection={<IconTrash size={14} />}
+                    onClick={onDeleteSession}
+                  >
+                    {t("deleteSession")}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            </Group>
+          </header>
+          <ApprovalPanel />
+          <div
+            ref={scrollRef}
+            className={classes.stream}
+            onScroll={() => {
+              const element = scrollRef.current;
+              if (element === null) return;
+              stickRef.current =
+                element.scrollHeight - element.scrollTop - element.clientHeight < 80;
             }}
           >
-            <ApprovalPanel />
-            <Box
-              ref={scrollRef}
-              onScroll={() => {
-                const element = scrollRef.current;
-                if (element === null) return;
-                stickRef.current =
-                  element.scrollHeight - element.scrollTop - element.clientHeight < 80;
-              }}
-              style={{
-                flex: 1,
-                minHeight: 0,
-                overflow: "auto",
-                padding: "var(--mantine-spacing-md)",
-              }}
-            >
-              {loadingHistory ? (
-                <Group gap="xs">
-                  <Loader size="sm" />
-                  <Text c="dimmed" size="sm">
-                    {t("loadingHistory")}
-                  </Text>
-                </Group>
-              ) : messages.length === 0 && pendingText === null ? (
+            {loadingHistory ? (
+              <Group gap="xs">
+                <Loader size="sm" />
                 <Text c="dimmed" size="sm">
-                  {t("continueHint")}
+                  {t("loadingHistory")}
                 </Text>
-              ) : null}
-              {messages.map((message, index) => (
-                // 流式提示只给末条消息: 往轮的光标与转圈不该在下一轮里亮着
-                <Message
-                  key={message.id}
-                  message={message}
-                  streaming={serverTurn && index === messages.length - 1}
-                />
-              ))}
-              {pendingText !== null && <UserMessage text={pendingText} />}
-            </Box>
-          </Paper>
+              </Group>
+            ) : messages.length === 0 && pendingText === null ? (
+              <p className={classes.streamHint}>{t("continueHint")}</p>
+            ) : null}
+            {messages.map((message, index) => (
+              // 流式提示只给末条消息: 往轮的光标与转圈不该在下一轮里亮着
+              <Message
+                key={message.id}
+                message={message}
+                streaming={serverTurn && index === messages.length - 1}
+              />
+            ))}
+            {pendingText !== null && <UserMessage text={pendingText} />}
+          </div>
           {serverTurn && !loadingHistory && (
-            <Group gap="xs" px="sm">
-              <Loader size="xs" />
-              <Text size="xs" c="dimmed">
-                {t("turnRunning")}
-              </Text>
-            </Group>
+            <div className={classes.turnStatus}>
+              <Loader size={12} />
+              <span>{t("turnRunning")}</span>
+            </div>
           )}
-          <Composer
-            runtime={runtime}
-            sessionId={sessionId}
-            value={draft}
-            onChange={setDraft}
-            onSubmit={(text) => {
-              const sent: Pending = { text, afterMessages: messages.length };
-              pendingRef.current = sent;
-              setPending(sent);
-              runtime.thread.append(text);
-            }}
-            thinking={thinking}
-            onThinkingChange={onThinkingChange}
-            thinkingDisabled={thinkingDisabled}
-          />
-        </Stack>
+          <div className={classes.composerWrap}>
+            <Composer
+              runtime={runtime}
+              sessionId={session.id}
+              value={value}
+              onChange={onChange}
+              onSubmit={(text) => {
+                const sent: Pending = { text, afterMessages: messages.length };
+                pendingRef.current = sent;
+                setPending(sent);
+                runtime.thread.append(text);
+              }}
+              thinking={thinking}
+              onThinkingChange={onThinkingChange}
+              thinkingDisabled={thinkingDisabled}
+            />
+          </div>
+        </div>
       </ApprovalProvider>
     </AssistantRuntimeProvider>
   );
@@ -1083,6 +1132,7 @@ function Composer({
   return (
     <Box style={{ flexShrink: 0 }}>
       <ChatComposer
+        autosizeMinRows={2}
         value={value}
         onChange={onChange}
         onSubmit={() => {
@@ -1120,7 +1170,7 @@ function SessionItem({
   onRename: (title: string) => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation("agent");
+  const { t, i18n: translator } = useTranslation("agent");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(session.title);
 
@@ -1158,37 +1208,27 @@ function SessionItem({
   }
 
   return (
-    <Group
-      gap={4}
-      wrap="nowrap"
-      px="xs"
-      py="xs"
-      style={{
-        borderRadius: "var(--mantine-radius-sm)",
-        background: active ? "var(--mantine-primary-color-light)" : undefined,
-      }}
-    >
-      <UnstyledButton onClick={onSelect} style={{ flex: 1, minWidth: 0 }}>
-        <Group gap={6} wrap="nowrap">
-          <Text size="sm" truncate style={{ flex: 1 }}>
-            {session.title}
-          </Text>
+    <div className={classes.sessionRow} data-active={active ? "true" : undefined}>
+      <UnstyledButton className={classes.sessionSelect} onClick={onSelect}>
+        <span className={classes.sessionItemTitle}>{session.title}</span>
+        <span className={classes.sessionItemMeta}>
           {session.status === "awaiting_approval" && (
-            <Badge size="xs" color="yellow" variant="light">
-              {t("approve")}
-            </Badge>
+            <span className={classes.sessionFlag}>{t("awaitingApproval")}</span>
           )}
-        </Group>
+          <span>{formatRelativeTime(session.updated_at, translator.language, t("justNow"))}</span>
+        </span>
       </UnstyledButton>
       <Menu position="bottom-end" withinPortal shadow="md">
         <Menu.Target>
-          <UnstyledButton
-            aria-label={t("sessions")}
-            p={6}
-            style={{ display: "flex", lineHeight: 0 }}
+          <ActionIcon
+            className={classes.sessionMenu}
+            variant="subtle"
+            color="gray"
+            size="sm"
+            aria-label={t("more")}
           >
             <IconDots size={14} />
-          </UnstyledButton>
+          </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
@@ -1205,106 +1245,244 @@ function SessionItem({
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
-    </Group>
+    </div>
   );
 }
 
-function SessionsPanel({
+function RecentSessionsPanel({
   sessions,
   currentId,
+  loading,
   onSelect,
   onCreate,
+  onRename,
+  onDelete,
 }: {
   sessions: AgentSessionResponse[];
   currentId: number | null;
+  loading: boolean;
   onSelect: (id: number) => void;
   onCreate: () => void;
+  onRename: (session: AgentSessionResponse, title: string) => void;
+  onDelete: (session: AgentSessionResponse) => void;
 }) {
-  const { t } = useTranslation(["agent", "common"]);
-  const queryClient = useQueryClient();
-  const removeSession = useMutation({
-    ...deleteAgentSessionMutation(),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() });
-      notifications.show({ message: t("sessionDeleted"), color: "blue" });
-    },
-    onError: (error) => notifications.show({ color: "red", message: String(error) }),
-  });
-  const renameSession = useMutation({
-    ...updateAgentSessionMutation(),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() }),
-  });
+  const { t } = useTranslation("agent");
 
   return (
-    <Paper
-      withBorder
-      radius="lg"
-      w={288}
-      style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
-    >
-      <Group justify="space-between" px="sm" py="xs" wrap="nowrap">
-        <Text size="sm" fw={600}>
-          {t("sessions")}
-        </Text>
-        <Group gap={4} wrap="nowrap">
+    <section className={`${classes.railPanel} ${classes.sessionsPanel}`}>
+      <header className={classes.railHead}>
+        <span className={classes.railLabel}>{t("rail.sessions")}</span>
+        <Group gap={2} wrap="nowrap">
           <SavedQueryManager sessionId={currentId} />
-          <Button
-            size="compact-xs"
-            variant="light"
-            leftSection={<IconPlus size={13} />}
-            onClick={onCreate}
-          >
-            {t("newSession")}
-          </Button>
+          <Tooltip label={t("newSession")} withArrow openDelay={300}>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="md"
+              aria-label={t("newSession")}
+              onClick={onCreate}
+            >
+              <IconPlus size={16} />
+            </ActionIcon>
+          </Tooltip>
         </Group>
-      </Group>
-      <ScrollArea style={{ flex: 1, minHeight: 0 }} px={4} pb="xs">
-        <Stack gap={2}>
-          {sessions.map((session) => (
+      </header>
+      <div className={classes.sessionList}>
+        {loading ? (
+          <Group justify="center" py="md">
+            <Loader size="sm" />
+          </Group>
+        ) : sessions.length === 0 ? (
+          <p className={classes.railEmpty}>{t("rail.noSessions")}</p>
+        ) : (
+          sessions.map((session) => (
             <SessionItem
               key={session.id}
               session={session}
               active={session.id === currentId}
               onSelect={() => onSelect(session.id)}
-              onRename={(title) =>
-                renameSession.mutate({ path: { session_id: session.id }, body: { title } })
-              }
-              onDelete={() => {
-                void (async () => {
-                  const ok = await confirm({
-                    title: t("deleteSession"),
-                    message: t("confirmDeleteSession"),
-                    confirmLabel: t("common:actions.delete"),
-                  });
-                  if (!ok) return;
-                  removeSession.mutate({ path: { session_id: session.id } });
-                  if (session.id === currentId) onSelect(-1);
-                })();
-              }}
+              onRename={(title) => onRename(session, title)}
+              onDelete={() => onDelete(session)}
             />
-          ))}
-        </Stack>
-      </ScrollArea>
-    </Paper>
+          ))
+        )}
+      </div>
+    </section>
+  );
+}
+
+const SUGGESTIONS: readonly {
+  readonly key: "rail.suggestionArchive" | "rail.suggestionSubtitle" | "rail.suggestionSemantic";
+  readonly Icon: typeof IconSparkles;
+}[] = [
+  { key: "rail.suggestionArchive", Icon: IconArchive },
+  { key: "rail.suggestionSubtitle", Icon: IconSearch },
+  { key: "rail.suggestionSemantic", Icon: IconSparkles },
+];
+
+function SuggestionPanel({ onPick }: { onPick: (text: string) => void }) {
+  const { t } = useTranslation("agent");
+  return (
+    <section className={classes.railPanel}>
+      <header className={classes.railHead}>
+        <span className={classes.railLabel}>{t("rail.suggestions")}</span>
+      </header>
+      <div className={classes.suggestions}>
+        {SUGGESTIONS.map(({ key, Icon }) => {
+          const text = t(key);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={classes.suggestion}
+              onClick={() => onPick(text)}
+            >
+              <span className={classes.suggestionIcon} aria-hidden>
+                <Icon size={15} stroke={1.7} />
+              </span>
+              <span>{text}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ContextPanel({ context }: { context: ContextStats | null }) {
+  const { t } = useTranslation("agent");
+  return (
+    <section className={classes.railPanel}>
+      <header className={classes.railHead}>
+        <span className={classes.railLabel}>{t("rail.context")}</span>
+      </header>
+      <div className={classes.contextBody}>
+        {context === null ? (
+          <p className={classes.railEmpty}>{t("rail.contextEmpty")}</p>
+        ) : (
+          <>
+            {context.usage !== null ? (
+              <TokenUsageBar usage={context.usage} />
+            ) : (
+              <p className={classes.railEmpty}>{t("rail.usageEmpty")}</p>
+            )}
+            <div className={classes.contextRows}>
+              <div className={classes.contextRow}>
+                <span>{t("rail.messages")}</span>
+                <span className={classes.contextValue}>{context.messageCount}</span>
+              </div>
+              <div className={classes.contextRow}>
+                <span>{t("rail.tools")}</span>
+                <span className={classes.contextValue}>{context.toolCount}</span>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function AgentRail({
+  sessions,
+  currentId,
+  loading,
+  context,
+  onSelect,
+  onCreate,
+  onRename,
+  onDelete,
+  onSuggestion,
+}: {
+  sessions: AgentSessionResponse[];
+  currentId: number | null;
+  loading: boolean;
+  context: ContextStats | null;
+  onSelect: (id: number) => void;
+  onCreate: () => void;
+  onRename: (session: AgentSessionResponse, title: string) => void;
+  onDelete: (session: AgentSessionResponse) => void;
+  onSuggestion: (text: string) => void;
+}) {
+  return (
+    <div className={classes.rail}>
+      <RecentSessionsPanel
+        sessions={sessions}
+        currentId={currentId}
+        loading={loading}
+        onSelect={onSelect}
+        onCreate={onCreate}
+        onRename={onRename}
+        onDelete={onDelete}
+      />
+      <SuggestionPanel onPick={onSuggestion} />
+      <ContextPanel context={context} />
+    </div>
+  );
+}
+
+function LandingState({
+  input,
+  onChange,
+  onSend,
+  disabled,
+  hasSessions,
+}: {
+  input: string;
+  onChange: (value: string) => void;
+  onSend: (text: string) => void;
+  disabled: boolean;
+  hasSessions: boolean;
+}) {
+  const { t } = useTranslation("agent");
+  return (
+    <div className={classes.panel}>
+      <div className={classes.landing}>
+        <div>
+          <div className={classes.landingEyebrow}>{t("home.eyebrow")}</div>
+          <h1 className={classes.landingTitle}>{t("home.emptyTitle")}</h1>
+          <p className={classes.landingDesc}>{t("home.emptyDescription")}</p>
+        </div>
+        <div className={classes.landingComposer}>
+          <ChatComposer
+            autosizeMinRows={2}
+            value={input}
+            onChange={onChange}
+            onSubmit={() => {
+              const text = input.trim();
+              if (!text) return;
+              onSend(text);
+            }}
+            disabled={disabled}
+          />
+        </div>
+        {hasSessions && <p className={classes.landingHint}>{t("home.emptyHint")}</p>}
+      </div>
+    </div>
   );
 }
 
 export function AgentHome() {
-  const { t } = useTranslation("agent");
+  const { t } = useTranslation(["agent", "common"]);
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [firstMessage, setFirstMessage] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const [context, setContext] = useState<ContextStats | null>(null);
   /** 「新对话」进入的草稿态: 首条消息发出前不建会话. */
   const [draft, setDraft] = useState(false);
-  const [drawerOpened, drawer] = useDisclosure(false);
+  const [railOpened, rail] = useDisclosure(false);
   const sessions = useQuery(listAgentSessionsOptions());
   const items = sessions.data?.items ?? [];
+
+  const invalidateSessions = () => {
+    void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() });
+  };
 
   const createSession = useMutation({
     ...createAgentSessionMutation(),
     onSuccess: (created) => {
-      void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() });
+      invalidateSessions();
       setDraft(false);
       setSessionId(created.id);
     },
@@ -1312,31 +1490,60 @@ export function AgentHome() {
   });
   const updateThinking = useMutation({
     ...updateAgentSessionMutation(),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() }),
+    onSuccess: invalidateSessions,
     onError: (error) => notifications.show({ color: "red", message: String(error) }),
   });
   // 标题与回合并行生成, 先到先显; 失败保留建会话时的标题, 不打扰用户.
   const nameSession = useMutation({
     ...generateAgentSessionTitleMutation(),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: listAgentSessionsQueryKey() }),
+    onSuccess: invalidateSessions,
+  });
+  const renameSession = useMutation({
+    ...updateAgentSessionMutation(),
+    onSuccess: invalidateSessions,
+    onError: (error) => notifications.show({ color: "red", message: String(error) }),
+  });
+  const removeSession = useMutation({
+    ...deleteAgentSessionMutation(),
+    onSuccess: () => {
+      invalidateSessions();
+      notifications.show({ message: t("sessionDeleted"), color: "blue" });
+    },
+    onError: (error) => notifications.show({ color: "red", message: String(error) }),
   });
 
   // 未指定会话时进入最近一个; 一条会话都没有或处于草稿态时只留落地输入框.
   const activeId = draft ? null : (sessionId ?? items[0]?.id ?? null);
   const hasSessions = items.length > 0;
+  const current = items.find((item) => item.id === activeId) ?? null;
 
-  const current = items.find((item) => item.id === activeId);
   const handleCreate = () => {
-    drawer.close();
+    rail.close();
     setDraft(true);
     setSessionId(null);
     setFirstMessage(null);
+    setInput("");
+    setContext(null);
   };
   const handleSelect = (id: number) => {
-    drawer.close();
+    rail.close();
     setDraft(false);
     setSessionId(id < 0 ? null : id);
     setFirstMessage(null);
+    setInput("");
+    setContext(null);
+  };
+  const handleDelete = (session: AgentSessionResponse) => {
+    void (async () => {
+      const ok = await confirm({
+        title: t("deleteSession"),
+        message: t("confirmDeleteSession"),
+        confirmLabel: t("common:actions.delete"),
+      });
+      if (!ok) return;
+      removeSession.mutate({ path: { session_id: session.id } });
+      if (session.id === activeId) handleSelect(-1);
+    })();
   };
   /** 草稿态首条消息: 建会话后另行请求标题 — 标题与回合并行, 不等回合结束. */
   const startSession = (text: string) => {
@@ -1349,99 +1556,97 @@ export function AgentHome() {
       }
     })();
   };
+  const sendFromLanding = (text: string) => {
+    setInput("");
+    setFirstMessage(text);
+    startSession(text);
+  };
 
-  const sessionsPanel = (
-    <SessionsPanel
+  const railContent = (
+    <AgentRail
       sessions={items}
       currentId={activeId}
+      loading={sessions.isPending}
+      context={context}
       onSelect={handleSelect}
       onCreate={handleCreate}
+      onRename={(session, title) =>
+        renameSession.mutate({ path: { session_id: session.id }, body: { title } })
+      }
+      onDelete={handleDelete}
+      onSuggestion={(text) => {
+        rail.close();
+        setInput(text);
+      }}
     />
   );
 
   return (
-    <Stack gap="sm" style={{ height: APP_SHELL_MAIN_HEIGHT, minHeight: 0 }}>
-      {hasSessions && (
-        <Group hiddenFrom="md" style={{ flexShrink: 0 }}>
-          <Button
-            variant="default"
-            size="sm"
-            leftSection={<IconList size={16} />}
-            onClick={drawer.open}
-          >
-            {t("sessions")}
-          </Button>
-        </Group>
-      )}
-
-      <Group
-        align="stretch"
-        gap="md"
-        wrap="nowrap"
-        style={{ flex: 1, minHeight: 0, overflow: "hidden" }}
-      >
-        {activeId !== null ? (
-          <AgUiThread
-            key={activeId}
-            sessionId={activeId}
-            firstMessage={firstMessage}
-            onFirstMessageSent={() => setFirstMessage(null)}
-            thinking={parseThinking(current?.thinking ?? null)}
-            thinkingDisabled={updateThinking.isPending}
-            onThinkingChange={(next) =>
-              updateThinking.mutate({ path: { session_id: activeId }, body: { thinking: next } })
-            }
-          />
-        ) : (
-          <Center style={{ flex: 1 }}>
-            {sessions.isPending ? (
-              <Loader size="sm" />
-            ) : (
-              <Stack align="center" gap="md" maw={640} w="100%">
-                <Text size="xl" fw={700} ff="heading">
-                  Amane
-                </Text>
-                <Text c="dimmed" size="sm">
-                  {t("landingHint")}
-                </Text>
-                <Box w="100%">
-                  <ChatComposer
-                    large
-                    value={input}
-                    onChange={setInput}
-                    onSubmit={() => {
-                      const text = input.trim();
-                      if (!text) return;
-                      setInput("");
-                      setFirstMessage(text);
-                      startSession(text);
-                    }}
-                    loading={createSession.isPending}
-                  />
-                </Box>
-              </Stack>
-            )}
-          </Center>
-        )}
-
-        {hasSessions && (
-          <Box visibleFrom="md" style={{ display: "flex", flexShrink: 0, minHeight: 0 }}>
-            {sessionsPanel}
-          </Box>
-        )}
-      </Group>
-
-      {hasSessions && (
-        <Drawer
-          opened={drawerOpened}
-          onClose={drawer.close}
-          title={t("sessions")}
-          size="xs"
-          hiddenFrom="md"
+    <Box className={classes.page} style={{ height: APP_SHELL_MAIN_HEIGHT }}>
+      <div className={classes.narrowBar}>
+        <Button
+          variant="default"
+          size="sm"
+          leftSection={<IconList size={15} />}
+          onClick={rail.open}
         >
-          {sessionsPanel}
-        </Drawer>
-      )}
-    </Stack>
+          {t("sessions")}
+        </Button>
+        {activeId !== null && (
+          <Button
+            variant="light"
+            size="sm"
+            leftSection={<IconPlus size={15} />}
+            onClick={handleCreate}
+          >
+            {t("newSession")}
+          </Button>
+        )}
+      </div>
+
+      <div className={classes.layout}>
+        <div className={classes.main}>
+          {activeId !== null && current !== null ? (
+            <AgUiThread
+              key={activeId}
+              session={current}
+              firstMessage={firstMessage}
+              onFirstMessageSent={() => setFirstMessage(null)}
+              value={input}
+              onChange={setInput}
+              onContextChange={setContext}
+              onDeleteSession={() => handleDelete(current)}
+              thinking={parseThinking(current.thinking ?? null)}
+              thinkingDisabled={updateThinking.isPending}
+              onThinkingChange={(next) =>
+                updateThinking.mutate({
+                  path: { session_id: activeId },
+                  body: { thinking: next },
+                })
+              }
+            />
+          ) : (
+            <LandingState
+              input={input}
+              onChange={setInput}
+              onSend={sendFromLanding}
+              disabled={sessions.isPending || createSession.isPending}
+              hasSessions={hasSessions}
+            />
+          )}
+        </div>
+        <div className={classes.railWrap}>{railContent}</div>
+      </div>
+
+      <Drawer
+        opened={railOpened}
+        onClose={rail.close}
+        title={t("sessions")}
+        size={340}
+        hiddenFrom="lg"
+      >
+        {railContent}
+      </Drawer>
+    </Box>
   );
 }
