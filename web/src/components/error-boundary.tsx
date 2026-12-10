@@ -1,5 +1,6 @@
 import { Alert, Button, Code, Group, Stack, Text } from "@mantine/core";
-import { IconAlertTriangleFilled, IconRefresh, IconServerFilled } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconServerFilled } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

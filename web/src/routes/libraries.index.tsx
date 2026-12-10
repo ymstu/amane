@@ -1,7 +1,8 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Badge, Button, Group, Modal, Skeleton, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFoldersFilled, IconPlusFilled, IconRefresh } from "@tabler/icons-react";
+import { IconFoldersFilled, IconPlusFilled } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";

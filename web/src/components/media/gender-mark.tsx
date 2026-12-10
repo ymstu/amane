@@ -1,5 +1,5 @@
 import { Tooltip } from "@mantine/core";
-import { IconGenderFemale, IconGenderMale } from "@tabler/icons-react";
+import { IconGenderFemale, IconGenderMale } from "@/components/icons/solid";
 import type { ParseKeys } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ActorGender } from "@/client/types.gen";

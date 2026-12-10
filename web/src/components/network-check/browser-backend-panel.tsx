@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { IconRefresh } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import { browserBackendsOptions } from "@/client/@tanstack/react-query.gen";
 import type { BrowserBackendItemResponse, BrowserBackendName } from "@/client/types.gen";

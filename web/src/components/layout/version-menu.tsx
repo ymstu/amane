@@ -1,6 +1,7 @@
 import { Menu, Text, UnstyledButton } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconExternalLinkFilled, IconRefresh, IconRotateClockwise } from "@tabler/icons-react";
+import { IconExternalLinkFilled, IconRotateClockwise } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

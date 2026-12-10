@@ -3,19 +3,16 @@ import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconCheckFilled,
-  IconCrop,
   IconDotsFilled,
-  IconEraser,
   IconExternalLinkFilled,
   IconFilterFilled,
   IconLockFilled,
-  IconLockOpen,
   IconPencilFilled,
-  IconRefresh,
   IconStarFilled,
   IconTrashFilled,
   IconUserFilled,
 } from "@tabler/icons-react";
+import { IconCrop, IconEraser, IconLockOpen, IconRefresh } from "@/components/icons/solid";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";

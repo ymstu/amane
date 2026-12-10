@@ -11,13 +11,8 @@ import {
   type MantineBreakpoint,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import {
-  IconDotsFilled,
-  IconFolderDown,
-  IconForms,
-  IconRefresh,
-  IconTrashFilled,
-} from "@tabler/icons-react";
+import { IconDotsFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconFolderDown, IconForms, IconRefresh } from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";

@@ -1,5 +1,5 @@
 import { Badge, Group, Paper, Stack, Table, Text } from "@mantine/core";
-import { IconRefresh } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import type { ConnectivityItemResponse, ConnectivityStatus } from "@/client/types.gen";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";

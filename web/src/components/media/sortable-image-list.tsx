@@ -1,5 +1,6 @@
 import { ActionIcon, Badge, Box, Group } from "@mantine/core";
-import { IconGripVertical, IconTrashFilled } from "@tabler/icons-react";
+import { IconTrashFilled } from "@tabler/icons-react";
+import { IconGripVertical } from "@/components/icons/solid";
 import { Fragment, type DragEvent, useCallback, useRef, useState } from "react";
 import { proxyImageUrl } from "@/lib/utils";
 import { ProxyImage } from "@/components/media/proxy-image";

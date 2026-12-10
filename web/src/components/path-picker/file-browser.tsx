@@ -1,3 +1,4 @@
+import { IconEyeOff } from "@/components/icons/solid";
 import {
   Alert,
   Button,
@@ -14,7 +15,6 @@ import {
 import {
   IconChevronRightFilled,
   IconEyeFilled,
-  IconEyeOff,
   IconFileFilled,
   IconFolderFilled,
 } from "@tabler/icons-react";

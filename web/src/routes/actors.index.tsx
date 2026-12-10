@@ -1,6 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Group, type MantineColor, SegmentedControl, TextInput } from "@mantine/core";
-import { IconArrowRight, IconFilterFilled, IconSearchFilled } from "@tabler/icons-react";
+import { IconFilterFilled, IconSearchFilled } from "@tabler/icons-react";
+import { IconArrowRight } from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";

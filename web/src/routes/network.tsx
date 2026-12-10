@@ -1,6 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Button, Loader, Stack } from "@mantine/core";
-import { IconListSearch, IconRefresh, IconRss } from "@tabler/icons-react";
+import { IconRss } from "@tabler/icons-react";
+import { IconListSearch, IconRefresh } from "@/components/icons/solid";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

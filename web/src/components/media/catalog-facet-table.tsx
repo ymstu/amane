@@ -14,13 +14,13 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconArrowMerge,
   IconDotsFilled,
   IconPencilFilled,
   IconPlusFilled,
   IconStarFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconArrowMerge } from "@/components/icons/solid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo, useCallback, useState } from "react";

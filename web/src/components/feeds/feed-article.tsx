@@ -1,16 +1,15 @@
 import { Anchor, Box, Button, Checkbox, Menu, Text } from "@mantine/core";
 import {
   IconArchiveFilled,
-  IconArchiveOff,
   IconChevronDownFilled,
   IconChevronRightFilled,
   IconDotsFilled,
   IconExternalLinkFilled,
   IconMailFilled,
   IconMailOpenedFilled,
-  IconRefresh,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconArchiveOff, IconRefresh } from "@/components/icons/solid";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

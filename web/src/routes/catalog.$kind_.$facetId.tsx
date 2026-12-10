@@ -86,7 +86,7 @@ function FacetDetailPage() {
         title={facetLoading ? <Loader size="sm" /> : facet?.name}
         count={facet != null && !isUserTag ? facet.count : undefined}
         actions={
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs">
             {/* 窄屏列表视图没有动作列, 收藏一律在这里操作. */}
             {facet && isOneOf(FAVORITE_FACET_KINDS, kind) && (
               <FacetFavoriteStar kind={kind} facetId={facet.id} isFavorite={facet.is_favorite} />

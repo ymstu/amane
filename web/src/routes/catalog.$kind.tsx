@@ -183,7 +183,7 @@ function CatalogKindPage() {
         count={total}
         description={t("browse.kindDesc")}
         actions={
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs">
             <SegmentedControl
               value={search.view}
               onChange={(v) =>

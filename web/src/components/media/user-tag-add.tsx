@@ -1,5 +1,6 @@
 import { ActionIcon, Button, Checkbox, Combobox, Group, Text, useCombobox } from "@mantine/core";
-import { IconMinus, IconPlusFilled } from "@tabler/icons-react";
+import { IconPlusFilled } from "@tabler/icons-react";
+import { IconMinus } from "@/components/icons/solid";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

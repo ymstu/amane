@@ -5,13 +5,11 @@ import {
   IconChevronRightFilled,
   IconClockFilled,
   IconLinkFilled,
-  IconMessagePlus,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
   IconSunFilled,
-  IconVolume,
-  IconVolumeOff,
 } from "@tabler/icons-react";
+import { IconMessagePlus, IconVolume, IconVolumeOff } from "@/components/icons/solid";
 import type { ErrorData } from "hls.js";
 import "media-chrome/lang/zh-CN.js";
 import type {

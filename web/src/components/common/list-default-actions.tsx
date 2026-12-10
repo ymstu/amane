@@ -1,5 +1,6 @@
 import { notifications } from "@mantine/notifications";
-import { IconPinFilled, IconPinnedOff } from "@tabler/icons-react";
+import { IconPinFilled } from "@tabler/icons-react";
+import { IconPinnedOff } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import type { NavListDefaultsUpdate } from "@/lib/nav-defaults";

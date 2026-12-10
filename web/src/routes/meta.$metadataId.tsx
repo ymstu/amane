@@ -17,22 +17,24 @@ import { notifications } from "@mantine/notifications";
 import {
   IconAlertCircleFilled,
   IconCheckFilled,
-  IconCrop,
   IconDotsFilled,
   IconExternalLinkFilled,
-  IconFileOff,
   IconFoldersFilled,
-  IconGitMerge,
   IconLockFilled,
-  IconLockOpen,
   IconPencilFilled,
-  IconPhotoOff,
   IconPlayerPlayFilled,
-  IconRefresh,
   IconStarFilled,
   IconTrashFilled,
   IconXFilled,
 } from "@tabler/icons-react";
+import {
+  IconCrop,
+  IconFileOff,
+  IconGitMerge,
+  IconLockOpen,
+  IconPhotoOff,
+  IconRefresh,
+} from "@/components/icons/solid";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";

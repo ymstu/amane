@@ -20,7 +20,6 @@ import { notifications } from "@mantine/notifications";
 import {
   IconCheckFilled,
   IconChevronDownFilled,
-  IconChevronUp,
   IconDotsFilled,
   IconFilterFilled,
   IconListDetailsFilled,
@@ -28,9 +27,9 @@ import {
   IconPlayerPlayFilled,
   IconPlayerStopFilled,
   IconPlusFilled,
-  IconRefresh,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconChevronUp, IconRefresh } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Liquid } from "liquidjs";

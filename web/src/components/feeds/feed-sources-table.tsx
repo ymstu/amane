@@ -17,13 +17,13 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconClockPlay,
   IconCopyFilled,
   IconDotsFilled,
   IconFilterFilled,
   IconPencilFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconClockPlay } from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

@@ -4,10 +4,10 @@ import {
   IconChevronDownFilled,
   IconChevronRightFilled,
   IconFolderFilled,
-  IconRefresh,
   IconRss,
   IconSearchFilled,
 } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";

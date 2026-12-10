@@ -14,16 +14,18 @@ import { notifications } from "@mantine/notifications";
 import {
   IconAdjustmentsHorizontalFilled,
   IconArchiveFilled,
-  IconArchiveOff,
-  IconArrowsDiagonal,
-  IconArrowsDiagonalMinimize,
   IconMailFilled,
   IconMailOpenedFilled,
-  IconRefresh,
   IconRss,
   IconSearchFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import {
+  IconArchiveOff,
+  IconArrowsDiagonal,
+  IconArrowsDiagonalMinimize,
+  IconRefresh,
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -663,27 +665,31 @@ export function FeedReader({
 
   // 筛选控件只在窄屏的面板与宽屏的标题行之间渲染一处: 两处都渲染会让同一个输入框在 DOM 里存在两个.
   // 状态与已读是两个正交维度, 各自成组, 中间用分隔线断开 —— 两组都有「全部」, 不断开分不清归属.
+  const filterChips = (
+    <div className={classes.chipRow}>
+      {FEED_ITEM_STATES.map((value) => (
+        <FilterChip
+          key={value}
+          label={t(`historyStates.${value}`)}
+          active={state === value}
+          onClick={() => changeState(value)}
+        />
+      ))}
+      <span className={classes.chipDivider} aria-hidden />
+      {FEED_ITEM_READ_STATES.map((value) => (
+        <FilterChip
+          key={value}
+          label={t(`historyReadStates.${value}`)}
+          active={read === value}
+          onClick={() => changeRead(value)}
+        />
+      ))}
+    </div>
+  );
+
   const filters = (
     <>
-      <div className={classes.chipRow}>
-        {FEED_ITEM_STATES.map((value) => (
-          <FilterChip
-            key={value}
-            label={t(`historyStates.${value}`)}
-            active={state === value}
-            onClick={() => changeState(value)}
-          />
-        ))}
-        <span className={classes.chipDivider} aria-hidden />
-        {FEED_ITEM_READ_STATES.map((value) => (
-          <FilterChip
-            key={value}
-            label={t(`historyReadStates.${value}`)}
-            active={read === value}
-            onClick={() => changeRead(value)}
-          />
-        ))}
-      </div>
+      {filterChips}
       <div className={classes.toolbarSearch}>
         <TextInput
           value={searchInput}
@@ -747,21 +753,41 @@ export function FeedReader({
   return (
     <Stack gap="sm" style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
       {narrowViewport ? (
-        // 窄屏: 筛选与每页条数收进底部面板.
-        <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
-          {selectAllCheckbox}
-          <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
-            {t("reader.itemCount", { count: total })}
-          </Text>
-          <ActionIcon
-            variant="light"
-            size="lg"
-            aria-label={t("common:actions.filters")}
-            onClick={openFilters}
-          >
-            <IconAdjustmentsHorizontalFilled size={18} />
-          </ActionIcon>
-        </Group>
+        // 窄屏: 搜索常驻一行 —— 它是订阅的主入口, 收进底部面板后每次搜索都要多点一步;
+        // 筛选芯片与每页条数进底部面板, 与它们的开关同处一地.
+        <Stack gap="xs" style={{ minWidth: 0 }}>
+          <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
+            <div className={classes.toolbarSearch} style={{ flex: 1, minWidth: 0 }}>
+              <TextInput
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    applySearch();
+                  }
+                }}
+                onBlur={applySearch}
+                placeholder={t("historySearchPlaceholder")}
+                leftSection={<IconSearchFilled size={16} />}
+                w="100%"
+              />
+            </div>
+            <ActionIcon
+              variant="light"
+              size="lg"
+              aria-label={t("common:actions.filters")}
+              onClick={openFilters}
+            >
+              <IconAdjustmentsHorizontalFilled size={18} />
+            </ActionIcon>
+          </Group>
+          <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
+            {selectAllCheckbox}
+            <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
+              {t("reader.itemCount", { count: total })}
+            </Text>
+          </Group>
+        </Stack>
       ) : (
         <>
           <div className={classes.toolbar}>
@@ -867,7 +893,7 @@ export function FeedReader({
       >
         <Stack gap="md" style={{ minWidth: 0 }}>
           <Group gap="xs" wrap="wrap">
-            {filters}
+            {filterChips}
           </Group>
           <Group gap="xs" wrap="wrap">
             {expandButton}

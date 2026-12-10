@@ -1,13 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { ActionIcon, Alert, Button, Group, SegmentedControl, TextInput } from "@mantine/core";
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconFilterFilled,
-  IconRefresh,
-  IconSearchFilled,
-  IconSparklesFilled,
-} from "@tabler/icons-react";
+import { IconFilterFilled, IconSearchFilled, IconSparklesFilled } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight, IconRefresh } from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";

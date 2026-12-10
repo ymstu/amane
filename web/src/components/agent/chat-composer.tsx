@@ -1,10 +1,6 @@
+import { IconBrain } from "@/components/icons/solid";
 import { ActionIcon, Box, Group, Menu, Text, Textarea, UnstyledButton } from "@mantine/core";
-import {
-  IconBrain,
-  IconChevronDownFilled,
-  IconPlayerStopFilled,
-  IconSendFilled,
-} from "@tabler/icons-react";
+import { IconChevronDownFilled, IconPlayerStopFilled, IconSendFilled } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";

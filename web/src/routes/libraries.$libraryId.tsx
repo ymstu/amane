@@ -17,13 +17,12 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconArrowLeft,
   IconFilterFilled,
   IconPencilFilled,
-  IconRefresh,
   IconSearchFilled,
   IconXFilled,
 } from "@tabler/icons-react";
+import { IconArrowLeft, IconRefresh } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";

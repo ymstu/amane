@@ -4,9 +4,9 @@ import {
   IconBlurFilled,
   IconDropletFilled,
   IconEyeFilled,
-  IconLockOpen,
   IconSubtitlesFilled,
 } from "@tabler/icons-react";
+import { IconLockOpen } from "@/components/icons/solid";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

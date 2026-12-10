@@ -1,5 +1,5 @@
 import { Stack, Text } from "@mantine/core";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight } from "@/components/icons/solid";
 import { useQuery, useQueries } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

@@ -28,7 +28,6 @@ import {
   IconSettingsFilled,
   IconStack2Filled,
   IconSunFilled,
-  IconSunMoon,
   IconTagFilled,
   IconWorldFilled,
   type Icon,
@@ -38,7 +37,7 @@ import type { ParseKeys } from "i18next";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import classes from "@/components/layout/app-shell.module.css";
-import { RssFilledIcon, UsersFilledIcon } from "@/components/icons/solid";
+import { IconSunMoon, RssFilledIcon, UsersFilledIcon } from "@/components/icons/solid";
 import { VersionMenu } from "@/components/layout/version-menu";
 import { APP_NAME, GITHUB_URL } from "@/lib/app";
 import { navItemClick } from "@/lib/nav-defaults";

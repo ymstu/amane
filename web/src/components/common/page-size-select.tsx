@@ -1,5 +1,5 @@
 import { Button, Menu } from "@mantine/core";
-import { IconListNumbers } from "@tabler/icons-react";
+import { IconListNumbers } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import { PAGE_SIZE_OPTIONS, type PageSize, type PageSizeKey } from "@/lib/page-size";
 import { useUIStore } from "@/stores/ui";

@@ -1,7 +1,8 @@
+import { IconXFilled } from "@tabler/icons-react";
 import { Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { IconX } from "@tabler/icons-react";
+
 import classes from "./selection-bar.module.css";
 
 export interface SelectionBarProps {
@@ -38,7 +39,7 @@ export function SelectionBar({ count, hint, onClear, children }: SelectionBarPro
           onClick={onClear}
           aria-label={t("batch.clear")}
         >
-          <IconX size={15} />
+          <IconXFilled size={15} />
         </button>
       )}
     </div>

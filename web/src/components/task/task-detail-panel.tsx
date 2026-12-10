@@ -15,12 +15,12 @@ import {
 import {
   IconChevronDownFilled,
   IconChevronRightFilled,
-  IconChevronUp,
   IconDotsFilled,
   IconDownloadFilled,
   IconFileTextFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconChevronUp } from "@/components/icons/solid";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";

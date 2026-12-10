@@ -11,13 +11,8 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import {
-  IconArrowsDiagonal,
-  IconArrowsDiagonalMinimize,
-  IconFileFilled,
-  IconFolderFilled,
-  IconFolderOpenFilled,
-} from "@tabler/icons-react";
+import { IconFileFilled, IconFolderFilled, IconFolderOpenFilled } from "@tabler/icons-react";
+import { IconArrowsDiagonal, IconArrowsDiagonalMinimize } from "@/components/icons/solid";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type CSSProperties,

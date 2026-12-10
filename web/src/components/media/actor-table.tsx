@@ -18,17 +18,14 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
-  IconArrowMerge,
   IconDotsFilled,
-  IconEraser,
   IconPencilFilled,
-  IconRefresh,
   IconStarFilled,
-  IconStarOff,
   IconTagFilled,
   IconTrashFilled,
   IconUserFilled,
 } from "@tabler/icons-react";
+import { IconArrowMerge, IconEraser, IconRefresh, IconStarOff } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo, useCallback, useState } from "react";

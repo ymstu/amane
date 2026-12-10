@@ -18,10 +18,9 @@ import {
   IconAlertCircleFilled,
   IconDownloadFilled,
   IconPuzzleFilled,
-  IconReload,
   IconSearchFilled,
-  IconUpload,
 } from "@tabler/icons-react";
+import { IconReload, IconUpload } from "@/components/icons/solid";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

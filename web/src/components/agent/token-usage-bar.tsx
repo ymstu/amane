@@ -1,13 +1,14 @@
 import { Box, Group, Text, Tooltip } from "@mantine/core";
+import { IconClockFilled } from "@tabler/icons-react";
 import {
   IconArrowDown,
   IconArrowUp,
-  IconClockFilled,
-  IconDatabaseImport,
   IconDatabaseExport,
+  IconDatabaseImport,
   IconPercentage,
   IconRepeat,
-} from "@tabler/icons-react";
+  type IconComponent,
+} from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import type { RequestTokenUsage, TurnTokenUsage } from "@/client/types.gen";
 
@@ -36,7 +37,7 @@ type Metric = {
   key: MetricKey;
   value: number;
   color: string;
-  Icon: typeof IconArrowDown;
+  Icon: IconComponent;
 };
 
 /** 用量只在悬浮说明里给全: 芯片本身只放缩写数量. */
@@ -51,7 +52,7 @@ function MetricChip({
   display: string;
   exact: string;
   color: string;
-  Icon: typeof IconArrowDown;
+  Icon: IconComponent;
 }) {
   return (
     <Tooltip label={`${label}: ${exact}`} withArrow openDelay={300}>

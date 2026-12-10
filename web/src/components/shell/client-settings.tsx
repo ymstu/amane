@@ -1,5 +1,6 @@
 import { Alert, Anchor, Button, Code, Group, Stack, Text } from "@mantine/core";
-import { IconAlertTriangleFilled, IconLogout, IconServerFilled } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconServerFilled } from "@tabler/icons-react";
+import { IconLogout } from "@/components/icons/solid";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

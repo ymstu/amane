@@ -1,6 +1,7 @@
 import { ActionIcon, Box, Group, Loader, Portal, Text } from "@mantine/core";
 import { useDisclosure, useHotkeys } from "@mantine/hooks";
-import { IconChevronLeft, IconChevronRightFilled, IconXFilled } from "@tabler/icons-react";
+import { IconChevronRightFilled, IconXFilled } from "@tabler/icons-react";
+import { IconChevronLeft } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import {
   useCallback,

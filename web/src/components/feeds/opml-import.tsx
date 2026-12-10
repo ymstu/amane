@@ -12,7 +12,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFileImport } from "@tabler/icons-react";
+import { IconFileImport } from "@/components/icons/solid";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createFeed } from "@/client/sdk.gen";

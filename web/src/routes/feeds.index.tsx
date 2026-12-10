@@ -2,7 +2,8 @@ import { PageHead } from "@/components/layout/page-head";
 import { Box, Button, Drawer, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconListFilled, IconRefresh, IconRss, IconSettingsFilled } from "@tabler/icons-react";
+import { IconListFilled, IconRss, IconSettingsFilled } from "@tabler/icons-react";
+import { IconRefresh } from "@/components/icons/solid";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -103,7 +104,7 @@ function FeedsPage() {
         count={t("pageCount", { sources: feeds.length, unread: sumFeedUnread(feeds) })}
         description={t("pageDescription")}
         actions={
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs">
             <Button
               hiddenFrom="md"
               variant="default"

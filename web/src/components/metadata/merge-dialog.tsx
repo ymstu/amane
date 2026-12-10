@@ -14,7 +14,8 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArrowBackUp, IconDownloadFilled, IconExternalLinkFilled } from "@tabler/icons-react";
+import { IconDownloadFilled, IconExternalLinkFilled } from "@tabler/icons-react";
+import { IconArrowBackUp } from "@/components/icons/solid";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

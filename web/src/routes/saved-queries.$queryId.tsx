@@ -16,12 +16,12 @@ import {
   IconAlertTriangleFilled,
   IconChevronDownFilled,
   IconChevronRightFilled,
-  IconDatabaseOff,
   IconDownloadFilled,
   IconExternalLinkFilled,
   IconPencilFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
+import { IconDatabaseOff } from "@/components/icons/solid";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";

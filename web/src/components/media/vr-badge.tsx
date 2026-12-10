@@ -1,5 +1,5 @@
 import { Badge } from "@mantine/core";
-import { IconView360 } from "@tabler/icons-react";
+import { IconView360 } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
 

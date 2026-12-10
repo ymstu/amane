@@ -1,6 +1,7 @@
 import { Button, Group, Paper, Skeleton, Stack, Text, ThemeIcon } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import { IconAlertTriangleFilled, IconFilterOff, IconPlugOff } from "@tabler/icons-react";
+import { IconAlertTriangleFilled } from "@tabler/icons-react";
+import { IconFilterOff, IconPlugOff } from "@/components/icons/solid";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NetworkCheckList } from "@/components/network-check/network-check-list";
