@@ -1,23 +1,10 @@
-import { PageHead } from "@/components/layout/page-head";
-import {
-  Anchor,
-  Badge,
-  Box,
-  Breadcrumbs,
-  Button,
-  Divider,
-  Group,
-  Loader,
-  Menu,
-  rem,
-  Stack,
-  Text,
-} from "@mantine/core";
+import { ActionIcon, Button, Group, Menu, Skeleton, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconCheck,
   IconCrop,
+  IconDots,
   IconEraser,
   IconExternalLink,
   IconFilter,
@@ -27,10 +14,11 @@ import {
   IconRefresh,
   IconStar,
   IconTrash,
+  IconUser,
 } from "@tabler/icons-react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   batchActorsMutation,
@@ -52,64 +40,67 @@ import { ActorAvatarCropDialog } from "@/components/media/actor-avatar-crop-dial
 import { ActorEditDialog } from "@/components/media/actor-edit-dialog";
 import { ActorUserTags } from "@/components/media/actor-user-tags";
 import { ClearPersonNotice } from "@/components/media/clear-person-notice";
-import { FavoriteStarButton } from "@/components/media/favorite-star";
 import { FanartLightbox } from "@/components/media/fanart-lightbox";
 import { LockChip, LockToggle, type LockProps } from "@/components/media/field-lock";
 import { PosterGrid } from "@/components/media/poster-grid";
+import { ProxyImage } from "@/components/media/proxy-image";
 import { ACTOR_FIELD_LABEL_KEY, LOCKABLE_ACTOR_FIELDS } from "@/lib/actors/fields";
 import { extractErrorMessage } from "@/lib/api-error";
 import { confirm } from "@/lib/confirm";
 import { metaSearchForFacet } from "@/lib/facets";
 import { ageFromBirthday } from "@/lib/format-birthday";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { BROWSE_GC_TIME, GRID_PREFETCH_MARGIN, nextOffsetPageParam } from "@/lib/infinite-list";
 import { DEFAULT_METADATA_SORT_PREFERENCE, sortOptionsWithoutSeeded } from "@/lib/media/browse";
 import { proxyImageUrl } from "@/lib/utils";
-import { ProxyImage } from "@/components/media/proxy-image";
 import { useUIStore } from "@/stores/ui";
+import classes from "./actor-detail.module.css";
 
 const CHUNK = 30;
-const AVATAR_WIDTH = 240;
 
 /** 出演作品的排序项: 排除需要种子的项, 该页不生成种子. */
 const ACTOR_WORKS_SORT_OPTIONS = sortOptionsWithoutSeeded();
 
-/** 无图占位高度: 主图排队占位与无照片占位共用. */
-const NO_PHOTO_HEIGHT = 320;
+/** 三围共用一个信息行, 每项各有锁. */
+const MEASUREMENT_FIELDS = ["bust", "waist", "hip"] satisfies readonly ActorField[];
 
-/** 主图加载失败时的占位 (对齐原 Mantine Image fallbackSrc 行为). */
-const FALLBACK_IMAGE_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+interface Kpi {
+  key: string;
+  value: string;
+  label: string;
+}
 
 export const Route = createFileRoute("/actors/$actorId")({
   component: ActorDetailPage,
 });
 
-function FieldBlock({
+/** 资料区的「键左值右」信息行; 锁控件紧跟标签. */
+function InfoRow({
   label,
+  locks,
   children,
-  lock,
+  mono = false,
+  note,
 }: {
   label: string;
+  locks?: ReactNode;
   children: ReactNode;
-  lock?: LockProps<ActorField>;
+  mono?: boolean;
+  note?: ReactNode;
 }) {
   return (
-    <div>
-      <Group gap={4} wrap="nowrap" align="center" mb={4}>
-        <Text size="xs" c="dimmed">
-          {label}
-        </Text>
-        {lock && <LockToggle {...lock} />}
-      </Group>
-      <div>{children}</div>
+    <div className={classes.row}>
+      <div className={classes.rowMain}>
+        <div className={classes.rowKey}>
+          <span>{label}</span>
+          {locks}
+        </div>
+        <div className={mono ? `${classes.rowValue} ${classes.mono}` : classes.rowValue}>
+          {children}
+        </div>
+      </div>
+      {note != null && <div className={classes.rowNote}>{note}</div>}
     </div>
-  );
-}
-
-function EmptyValue() {
-  return (
-    <Text size="sm" c="dimmed">
-      —
-    </Text>
   );
 }
 
@@ -363,28 +354,50 @@ function ActorDetailPage() {
 
   if (!validId) {
     return (
-      <Text c="red" size="sm">
-        {t("common:status.error")}
-      </Text>
+      <div className={classes.missing}>
+        <span>{t("common:status.error")}</span>
+        <Link to="/actors" className={classes.missingLink}>
+          {t("actors.title")}
+        </Link>
+      </div>
     );
   }
 
   return (
-    <Stack gap="lg">
-      <Breadcrumbs>
-        <Anchor component={Link} to="/actors" size="sm">
+    <div className={classes.page}>
+      <div className={classes.crumb}>
+        <Link to="/actors" className={classes.crumbLink}>
           {t("actors.title")}
-        </Anchor>
-        {actor && (
-          <Text size="sm" c="dimmed">
-            {actor.name}
-          </Text>
+        </Link>
+        {actor != null && (
+          <>
+            <span className={classes.crumbSep} aria-hidden>
+              /
+            </span>
+            <span className={classes.crumbCurrent}>{actor.name}</span>
+          </>
         )}
-      </Breadcrumbs>
+      </div>
 
-      {actorLoading && !actor ? (
-        <Loader size="sm" />
-      ) : actor ? (
+      {actorLoading && actor == null ? (
+        <div className={classes.hero}>
+          <div className={classes.avatarCol}>
+            <div className={classes.avatarSkeleton}>
+              <Skeleton w="100%" h="100%" radius={12} animate={false} />
+            </div>
+          </div>
+          <div className={classes.heroBody}>
+            <Skeleton h={34} w="45%" radius={8} animate={false} />
+            <Skeleton h={14} w="60%" radius={4} animate={false} />
+            <Skeleton h={14} w="35%" radius={4} animate={false} />
+            <Group gap="xl" mt={8}>
+              <Skeleton h={38} w={56} radius={8} animate={false} />
+              <Skeleton h={38} w={56} radius={8} animate={false} />
+              <Skeleton h={38} w={56} radius={8} animate={false} />
+            </Group>
+          </div>
+        </div>
+      ) : actor != null ? (
         <ActorHero
           actor={actor}
           scrapePending={scrapeMutation.isPending}
@@ -392,7 +405,6 @@ function ActorDetailPage() {
           lockProps={lockProps}
           lockedFields={lockedFields}
           allLocked={allLocked}
-          locksPending={lockMutation.isPending}
           onToggleLock={toggleLock}
           onApplyLocks={applyLocks}
           onScrape={(useCache) =>
@@ -412,46 +424,76 @@ function ActorDetailPage() {
             })
           }
         />
-      ) : null}
-
-      <Group gap="sm" align="center" wrap="wrap" style={{ minWidth: 0 }}>
-        <Divider
-          label={t("actors.filmography", { count: total })}
-          labelPosition="left"
-          style={{ flex: "1 1 12rem" }}
-        />
-        <SortMenu
-          options={ACTOR_WORKS_SORT_OPTIONS.map((option) => ({
-            value: option.value,
-            label: t(option.labelKey),
-          }))}
-          sortBy={worksSort.sort_by}
-          order={worksSort.order}
-          defaultSortBy={DEFAULT_METADATA_SORT_PREFERENCE.sort_by}
-          defaultOrder={DEFAULT_METADATA_SORT_PREFERENCE.order}
-          onChange={(sortBy, order) => setActorWorksSort({ sort_by: sortBy, order })}
-        />
-      </Group>
-
-      <PosterGrid
-        items={items}
-        loading={isLoading && items.length === 0}
-        emptyMessage={t("empty")}
-        actorBirthday={actor?.birthday}
-      />
-
-      {items.length > 0 && (
-        <InfiniteScrollSentinel
-          hasNextPage={Boolean(hasNextPage)}
-          isFetchingNextPage={isFetchingNextPage}
-          fetchNextPage={() => void fetchNextPage()}
-          prefetchMargin={GRID_PREFETCH_MARGIN}
-          loadedCount={items.length}
-          loadedLabel={t("common:pagination.loadedOfTotal", { loaded: items.length, total })}
-        />
+      ) : (
+        <div className={classes.missing}>
+          <span>{t("common:status.error")}</span>
+          <Link to="/actors" className={classes.missingLink}>
+            {t("actors.title")}
+          </Link>
+        </div>
       )}
 
-      {actor && (
+      <div className={classes.columns}>
+        <section className={classes.works}>
+          <div className={classes.worksHead}>
+            <h2 className={classes.worksTitle}>
+              {t("actors.works")}
+              {isLoading && data == null ? (
+                <Skeleton h={11} w={44} radius={4} animate={false} />
+              ) : (
+                <span className={classes.worksCount}>
+                  {t("actors.worksCountShort", { count: total })}
+                </span>
+              )}
+            </h2>
+            <SortMenu
+              options={ACTOR_WORKS_SORT_OPTIONS.map((option) => ({
+                value: option.value,
+                label: t(option.labelKey),
+              }))}
+              sortBy={worksSort.sort_by}
+              order={worksSort.order}
+              defaultSortBy={DEFAULT_METADATA_SORT_PREFERENCE.sort_by}
+              defaultOrder={DEFAULT_METADATA_SORT_PREFERENCE.order}
+              onChange={(sortBy, order) => setActorWorksSort({ sort_by: sortBy, order })}
+            />
+          </div>
+
+          <PosterGrid
+            items={items}
+            loading={isLoading && items.length === 0}
+            emptyMessage={t("empty")}
+            actorBirthday={actor?.birthday}
+          />
+
+          {items.length > 0 && (
+            <InfiniteScrollSentinel
+              hasNextPage={Boolean(hasNextPage)}
+              isFetchingNextPage={isFetchingNextPage}
+              fetchNextPage={() => void fetchNextPage()}
+              prefetchMargin={GRID_PREFETCH_MARGIN}
+              loadedCount={items.length}
+              loadedLabel={t("common:pagination.loadedOfTotal", {
+                loaded: items.length,
+                total,
+              })}
+            />
+          )}
+        </section>
+
+        {actor != null && (
+          <aside className={classes.side}>
+            <ActorProfile
+              actor={actor}
+              lockedFields={lockedFields}
+              lockProps={lockProps}
+              onEdit={() => setEditOpen(true)}
+            />
+          </aside>
+        )}
+      </div>
+
+      {actor != null && (
         <ActorEditDialog
           actor={actor}
           opened={editOpen}
@@ -461,7 +503,7 @@ function ActorDetailPage() {
         />
       )}
 
-      {actor && (actor.image_urls?.[0] ?? "") !== "" && (
+      {actor != null && (actor.image_urls?.[0] ?? "") !== "" && (
         <ActorAvatarCropDialog
           opened={cropOpen}
           onClose={() => setCropOpen(false)}
@@ -470,7 +512,7 @@ function ActorDetailPage() {
           onSuccess={invalidate}
         />
       )}
-    </Stack>
+    </div>
   );
 }
 
@@ -481,7 +523,6 @@ function ActorHero({
   lockProps,
   lockedFields,
   allLocked,
-  locksPending,
   onToggleLock,
   onApplyLocks,
   onScrape,
@@ -501,7 +542,6 @@ function ActorHero({
   lockProps: (field: ActorField) => LockProps<ActorField>;
   lockedFields: ReadonlySet<ActorField>;
   allLocked: boolean;
-  locksPending: boolean;
   onToggleLock: (field: ActorField) => void;
   onApplyLocks: (fields: readonly ActorField[]) => void;
   onScrape: (useCache: CacheKind[]) => void;
@@ -513,234 +553,150 @@ function ActorHero({
 }) {
   const { t } = useTranslation(["metadata", "common"]);
   const [lightboxOpen, lightbox] = useDisclosure(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const imageUrls = actor.image_urls ?? [];
   const primaryImage = imageUrls[0];
+  const showImage = primaryImage != null && primaryImage !== "" && primaryImage !== failedImage;
   const aliases = actor.aliases ?? [];
-  const sourceUrls = Object.entries(actor.source_urls ?? {}).filter(
-    ([, url]) => typeof url === "string" && /^https?:\/\//i.test(url),
+  const sourceUrls = Object.entries(actor.source_urls ?? {}).filter(([, url]) =>
+    /^https?:\/\//i.test(url),
   );
-  const measurements = [actor.bust, actor.waist, actor.hip].every((v) => v == null)
-    ? null
-    : `${actor.bust ?? "-"} / ${actor.waist ?? "-"} / ${actor.hip ?? "-"}`;
-  const measurementLocked = (["bust", "waist", "hip"] as const).some((field) =>
-    lockedFields.has(field),
-  );
-  const age = ageFromBirthday(actor.birthday);
-  const birthdayLabel = actor.birthday
-    ? age != null
-      ? t("actors.birthdayWithAge", { date: actor.birthday, age })
-      : actor.birthday
+  const hasMeasurements = actor.bust != null || actor.waist != null || actor.hip != null;
+  const measurements = hasMeasurements
+    ? `${actor.bust ?? "-"} / ${actor.waist ?? "-"} / ${actor.hip ?? "-"}`
     : null;
+  const age = ageFromBirthday(actor.birthday);
+  const favorite = actor.is_favorite === true;
+
+  const kpis: Kpi[] = [
+    actor.count != null
+      ? { key: "works", value: String(actor.count), label: t("actors.works") }
+      : null,
+    age != null ? { key: "age", value: String(age), label: t("actors.age") } : null,
+    actor.height != null
+      ? { key: "height", value: String(actor.height), label: t("browse.person.height") }
+      : null,
+    measurements != null
+      ? { key: "measurements", value: measurements, label: t("browse.person.measurements") }
+      : null,
+  ].filter((kpi): kpi is Kpi => kpi != null);
 
   return (
-    <Group align="flex-start" gap="xl" wrap="wrap" style={{ minWidth: 0 }}>
-      <Box w={AVATAR_WIDTH} style={{ flexShrink: 0 }}>
-        {primaryImage ? (
-          <Box
-            component="button"
-            type="button"
-            onClick={lightbox.open}
-            style={{
-              padding: 0,
-              border: "none",
-              background: "none",
-              cursor: "zoom-in",
-              lineHeight: 0,
-              borderRadius: "var(--mantine-radius-md)",
-              overflow: "hidden",
-              display: "block",
-            }}
-          >
+    <div className={classes.hero}>
+      <div className={classes.avatarCol}>
+        {showImage ? (
+          <button type="button" className={classes.avatarButton} onClick={lightbox.open}>
             <ProxyImage
               src={proxyImageUrl(primaryImage) ?? primaryImage}
               alt={actor.name}
               referrerPolicy="no-referrer"
               loading="lazy"
-              style={{
-                display: "block",
-                width: rem(AVATAR_WIDTH),
-                maxHeight: rem(360),
-                objectFit: "cover",
-                borderRadius: "var(--mantine-radius-md)",
-              }}
-              placeholder={
-                <div
-                  aria-hidden
-                  style={{
-                    width: rem(AVATAR_WIDTH),
-                    height: rem(NO_PHOTO_HEIGHT),
-                    borderRadius: "var(--mantine-radius-md)",
-                    background: "var(--mantine-color-default-hover)",
-                  }}
-                />
-              }
-              onError={(e) => {
-                const img = e.currentTarget;
-                // Mantine Image fallbackSrc 等价行为: 失败时替换为空白 SVG
-                if (img.src !== FALLBACK_IMAGE_SRC) img.src = FALLBACK_IMAGE_SRC;
-              }}
+              className={classes.avatarImage}
+              onError={() => setFailedImage(primaryImage)}
             />
-          </Box>
+          </button>
         ) : (
-          <Box
-            w={AVATAR_WIDTH}
-            h={NO_PHOTO_HEIGHT}
-            bg="var(--mantine-color-default-hover)"
-            style={{
-              borderRadius: "var(--mantine-radius-md)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text c="dimmed" size="sm">
-              {t("actors.noPhoto")}
-            </Text>
-          </Box>
+          <div className={classes.avatarFallback}>
+            <IconUser size={26} stroke={1.5} />
+            <span>{t("actors.noPhoto")}</span>
+          </div>
         )}
-        {primaryImage && (
+        {showImage && (
           <Button
-            size="xs"
-            variant="light"
-            leftSection={<IconCrop size={14} />}
-            mt="xs"
-            fullWidth
+            size="compact-sm"
+            variant="subtle"
+            className={classes.avatarAction}
+            leftSection={<IconCrop size={13} />}
             onClick={onCrop}
           >
             {t("actors.cropAvatar.action")}
           </Button>
         )}
-        <Box mt="xs">
+        <div className={classes.avatarLock}>
           <LockChip label={t("actors.imagesEdit")} {...lockProps("image_urls")} />
-        </Box>
-      </Box>
+        </div>
+      </div>
 
-      {/* basis 不能为 0: 换行按 flex-basis 判定, 取 0 时信息列永不换行, 窄屏只会被压成几十像素宽. */}
-      <Stack gap="sm" style={{ flex: "1 1 20rem", minWidth: 0 }}>
-        <Group gap="sm" align="center">
-          <Group gap="xs" align="center" wrap="nowrap">
-            <PageHead group="browse" title={actor.name} />
-            <FavoriteStarButton
-              isFavorite={actor.is_favorite}
-              loading={favoritePending}
-              iconSize={20}
-              onToggle={onToggleFavorite}
-            />
-          </Group>
-          <Badge size="lg" variant="light">
-            {t("browse.count", { count: actor.count })}
-          </Badge>
-          <Badge size="lg" variant="outline" style={{ textTransform: "none" }}>
-            {t(`browse.person.gender_${actor.gender ?? "unknown"}`)}
-          </Badge>
-          <LockToggle {...lockProps("gender")} />
-        </Group>
-
-        {(actor.gender ?? "unknown") === "unknown" && (
-          <Text size="xs" c="dimmed">
-            {t("actors.genderUnknownHint")}
-          </Text>
-        )}
+      <div className={classes.heroBody}>
+        <h1 className={classes.name}>{actor.name}</h1>
 
         {(aliases.length > 0 || lockedFields.has("aliases")) && (
-          <FieldBlock label={t("browse.person.aliases")} lock={lockProps("aliases")}>
-            {aliases.length > 0 ? (
-              <AliasTags values={aliases} onSetDisplay={onSetDisplay} />
-            ) : (
-              <EmptyValue />
-            )}
-          </FieldBlock>
-        )}
-        {(birthdayLabel || lockedFields.has("birthday")) && (
-          <FieldBlock label={t("browse.person.birthday")} lock={lockProps("birthday")}>
-            {birthdayLabel ? <Text size="sm">{birthdayLabel}</Text> : <EmptyValue />}
-          </FieldBlock>
-        )}
-        {(actor.birthplace || lockedFields.has("birthplace")) && (
-          <FieldBlock label={t("browse.person.birthplace")} lock={lockProps("birthplace")}>
-            {actor.birthplace ? <Text size="sm">{actor.birthplace}</Text> : <EmptyValue />}
-          </FieldBlock>
-        )}
-        {(actor.height != null || lockedFields.has("height")) && (
-          <FieldBlock label={t("browse.person.height")} lock={lockProps("height")}>
-            {actor.height != null ? (
-              <Text size="sm">{t("browse.person.cm", { value: actor.height })}</Text>
-            ) : (
-              <EmptyValue />
-            )}
-          </FieldBlock>
-        )}
-        {(measurements || measurementLocked) && (
-          <div>
-            <Group gap={4} wrap="nowrap" align="center" mb={4}>
-              <Text size="xs" c="dimmed">
-                {t("browse.person.measurements")}
-              </Text>
-              <LockToggle {...lockProps("bust")} />
-              <LockToggle {...lockProps("waist")} />
-              <LockToggle {...lockProps("hip")} />
-            </Group>
-            <Text size="sm">{measurements ?? "- / - / -"}</Text>
+          <div className={classes.aliasRow}>
+            <span className={classes.metaLabel}>{t("browse.person.aliases")}</span>
+            <LockToggle {...lockProps("aliases")} />
+            <div className={classes.aliasList}>
+              {aliases.length > 0 ? (
+                aliases.map((alias, index) => (
+                  <Fragment key={alias}>
+                    {index > 0 && <span className={classes.dot} aria-hidden />}
+                    <Tooltip label={t("actors.setDisplayName")} withArrow>
+                      <button
+                        type="button"
+                        className={classes.alias}
+                        onClick={() => onSetDisplay(alias)}
+                      >
+                        {alias}
+                      </button>
+                    </Tooltip>
+                  </Fragment>
+                ))
+              ) : (
+                <span className={classes.empty}>—</span>
+              )}
+            </div>
           </div>
         )}
-        {(actor.cup || lockedFields.has("cup")) && (
-          <FieldBlock label={t("browse.person.cup")} lock={lockProps("cup")}>
-            {actor.cup ? <Text size="sm">{actor.cup}</Text> : <EmptyValue />}
-          </FieldBlock>
-        )}
-        {(actor.tagline || lockedFields.has("tagline")) && (
-          <FieldBlock label={t("browse.person.tagline")} lock={lockProps("tagline")}>
-            {actor.tagline ? <Text size="sm">{actor.tagline}</Text> : <EmptyValue />}
-          </FieldBlock>
-        )}
+
         {sourceUrls.length > 0 && (
-          <FieldBlock label={t("detail.fields.sourceUrls")}>
-            <Group gap={6}>
-              {sourceUrls.map(([site, url]) => (
-                <Badge
-                  key={site}
-                  component="a"
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="outline"
-                  color="gray"
-                  size="sm"
-                  rightSection={<IconExternalLink size={12} />}
-                  style={{
-                    cursor: "pointer",
-                    textTransform: "none",
-                    textDecoration: "none",
-                  }}
-                >
-                  {site}
-                </Badge>
+          <div className={classes.sources}>
+            <span className={classes.metaLabel}>{t("actors.sources")}</span>
+            <span className={classes.sourceList}>
+              {sourceUrls.map(([site, url], index) => (
+                <Fragment key={site}>
+                  {index > 0 && <span className={classes.dot} aria-hidden />}
+                  <a className={classes.sourceLink} href={url} target="_blank" rel="noreferrer">
+                    {site}
+                    <IconExternalLink size={10} />
+                  </a>
+                </Fragment>
               ))}
-            </Group>
-          </FieldBlock>
-        )}
-        {(actor.overview || lockedFields.has("overview")) && (
-          <FieldBlock label={t("browse.person.overview")} lock={lockProps("overview")}>
-            {actor.overview ? (
-              <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-                {actor.overview}
-              </Text>
-            ) : (
-              <EmptyValue />
-            )}
-          </FieldBlock>
+            </span>
+          </div>
         )}
 
-        <FieldBlock label={t("detail.userTags")}>
+        {kpis.length > 0 && (
+          <div className={classes.kpis}>
+            {kpis.map((kpi) => (
+              <div key={kpi.key} className={classes.kpi}>
+                <span className={classes.kpiValue}>{kpi.value}</span>
+                <span className={classes.kpiLabel}>{kpi.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={classes.tags}>
           <ActorUserTags actorId={actor.id} attached={actor.user_tags ?? []} />
-        </FieldBlock>
+        </div>
 
-        <Group gap="xs" pt="xs">
+        <div className={classes.actions}>
+          <Button
+            variant="default"
+            size="sm"
+            className={favorite ? classes.favoriteActive : undefined}
+            leftSection={<IconStar size={15} fill={favorite ? "currentColor" : "none"} />}
+            loading={favoritePending}
+            aria-pressed={favorite}
+            onClick={onToggleFavorite}
+          >
+            {favorite ? t("favorite.remove") : t("favorite.add")}
+          </Button>
+
           <Menu shadow="md" position="bottom-start">
             <Menu.Target>
               <Button
-                size="xs"
-                variant="light"
+                size="sm"
+                variant="default"
                 leftSection={<IconRefresh size={14} />}
                 loading={scrapePending}
               >
@@ -749,116 +705,257 @@ function ActorHero({
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Item onClick={() => onScrape(["metadata", "trans"])}>
-                <Text size="sm">{t("common:actions.scrapeNormal")}</Text>
-                <Text size="xs" c="dimmed">
-                  {t("common:actions.scrapeNormalDesc")}
-                </Text>
+                <div className={classes.menuTitle}>{t("common:actions.scrapeNormal")}</div>
+                <div className={classes.menuHint}>{t("common:actions.scrapeNormalDesc")}</div>
               </Menu.Item>
               <Menu.Item onClick={() => onScrape([])}>
-                <Text size="sm">{t("common:actions.scrapeForce")}</Text>
-                <Text size="xs" c="dimmed">
-                  {t("common:actions.scrapeForceDesc")}
-                </Text>
+                <div className={classes.menuTitle}>{t("common:actions.scrapeForce")}</div>
+                <div className={classes.menuHint}>{t("common:actions.scrapeForceDesc")}</div>
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
+
+          <Button
+            size="sm"
+            variant="default"
+            leftSection={<IconPencil size={14} />}
+            onClick={onEdit}
+          >
+            {t("common:actions.edit")}
+          </Button>
+
           <Link
             to="/meta"
             search={metaSearchForFacet("actor", actor.id)}
-            style={{ textDecoration: "none" }}
+            className={classes.actionLink}
           >
             <Button
-              size="xs"
-              variant="light"
+              size="sm"
+              variant="default"
               leftSection={<IconFilter size={14} />}
               component="span"
             >
               {t("actors.goToLibrary")}
             </Button>
           </Link>
-          <Button size="xs" variant="light" leftSection={<IconPencil size={14} />} onClick={onEdit}>
-            {t("common:actions.edit")}
-          </Button>
-          <Menu shadow="md" position="bottom-start">
+
+          <Menu shadow="md" position="bottom-end" width={220}>
             <Menu.Target>
-              <Button
-                size="xs"
-                variant="light"
-                color={allLocked ? "yellow" : "gray"}
-                leftSection={<IconLock size={14} />}
-                loading={locksPending}
+              <ActionIcon
+                size={36}
+                variant="default"
+                aria-label={t("actors.more")}
+                title={t("actors.more")}
               >
-                {t("actors.lockManage")}
-              </Button>
+                <IconDots size={17} />
+              </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item onClick={() => onApplyLocks(allLocked ? [] : LOCKABLE_ACTOR_FIELDS)}>
-                {allLocked ? t("lock.clearAll") : t("lock.all")}
-              </Menu.Item>
+              <Menu.Sub>
+                <Menu.Sub.Target>
+                  <Menu.Sub.Item leftSection={<IconLock size={14} />}>
+                    {t("actors.lockManage")}
+                  </Menu.Sub.Item>
+                </Menu.Sub.Target>
+                <Menu.Sub.Dropdown>
+                  <Menu.Item onClick={() => onApplyLocks(allLocked ? [] : LOCKABLE_ACTOR_FIELDS)}>
+                    {allLocked ? t("lock.clearAll") : t("lock.all")}
+                  </Menu.Item>
+                  <Menu.Divider />
+                  {LOCKABLE_ACTOR_FIELDS.map((field) => (
+                    <Menu.Item
+                      key={field}
+                      onClick={() => onToggleLock(field)}
+                      leftSection={
+                        lockedFields.has(field) ? (
+                          <IconLock size={14} />
+                        ) : (
+                          <IconLockOpen size={14} />
+                        )
+                      }
+                      rightSection={lockedFields.has(field) ? <IconCheck size={14} /> : undefined}
+                    >
+                      {t(ACTOR_FIELD_LABEL_KEY[field])}
+                    </Menu.Item>
+                  ))}
+                </Menu.Sub.Dropdown>
+              </Menu.Sub>
               <Menu.Divider />
-              {LOCKABLE_ACTOR_FIELDS.map((field) => (
-                <Menu.Item
-                  key={field}
-                  onClick={() => onToggleLock(field)}
-                  leftSection={
-                    lockedFields.has(field) ? <IconLock size={14} /> : <IconLockOpen size={14} />
-                  }
-                  rightSection={lockedFields.has(field) ? <IconCheck size={14} /> : undefined}
-                >
-                  {t(ACTOR_FIELD_LABEL_KEY[field])}
-                </Menu.Item>
-              ))}
+              <Menu.Item
+                leftSection={<IconEraser size={14} />}
+                disabled={clearPending}
+                onClick={onClear}
+              >
+                {t("actors.clearPerson")}
+              </Menu.Item>
+              <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={onDelete}>
+                {t("common:actions.delete")}
+              </Menu.Item>
             </Menu.Dropdown>
           </Menu>
-          <Button
-            size="xs"
-            variant="light"
-            leftSection={<IconEraser size={14} />}
-            loading={clearPending}
-            onClick={onClear}
-          >
-            {t("actors.clearPerson")}
-          </Button>
-          <Button
-            size="xs"
-            variant="light"
-            color="red"
-            leftSection={<IconTrash size={14} />}
-            onClick={onDelete}
-          >
-            {t("common:actions.delete")}
-          </Button>
-        </Group>
-      </Stack>
+        </div>
+      </div>
 
       {lightboxOpen && imageUrls.length > 0 && (
         <FanartLightbox images={imageUrls} initialIndex={0} onClose={lightbox.close} />
       )}
-    </Group>
+    </div>
   );
 }
 
-function AliasTags({
-  values,
-  onSetDisplay,
+/** 右栏资料: 键左值右的信息行, 每行保留字段锁; 无资料时给中性说明. */
+function ActorProfile({
+  actor,
+  lockedFields,
+  lockProps,
+  onEdit,
 }: {
-  values: string[];
-  onSetDisplay: (alias: string) => void;
+  actor: ActorResponse;
+  lockedFields: ReadonlySet<ActorField>;
+  lockProps: (field: ActorField) => LockProps<ActorField>;
+  onEdit: () => void;
 }) {
+  const { t, i18n } = useTranslation(["metadata", "common"]);
+  const age = ageFromBirthday(actor.birthday);
+  const birthdayLabel = actor.birthday
+    ? age != null
+      ? t("actors.birthdayWithAge", { date: actor.birthday, age })
+      : actor.birthday
+    : null;
+  const hasMeasurements = actor.bust != null || actor.waist != null || actor.hip != null;
+  const measurements = hasMeasurements
+    ? `${actor.bust ?? "-"} / ${actor.waist ?? "-"} / ${actor.hip ?? "-"}`
+    : null;
+  const measurementLocked = MEASUREMENT_FIELDS.some((field) => lockedFields.has(field));
+  const updatedLabel = actor.updated_at
+    ? t("actors.updatedRelative", {
+        time: formatRelativeTime(actor.updated_at, i18n.language, t("actors.justNow")),
+      })
+    : null;
+  const hasProfileData =
+    birthdayLabel != null ||
+    Boolean(actor.birthplace) ||
+    actor.height != null ||
+    measurements != null ||
+    Boolean(actor.cup) ||
+    Boolean(actor.tagline) ||
+    Boolean(actor.overview);
+
   return (
-    <Group gap={6}>
-      {values.map((value) => (
-        <Button
-          key={value}
-          variant="light"
-          size="compact-sm"
-          style={{ textTransform: "none", fontWeight: 500 }}
-          rightSection={<IconStar size={12} />}
-          onClick={() => onSetDisplay(value)}
-        >
-          {value}
-        </Button>
-      ))}
-    </Group>
+    <>
+      <section className={classes.panel}>
+        <div className={classes.panelHead}>
+          <h2 className={classes.panelTitle}>{t("actors.profile")}</h2>
+          {updatedLabel != null && <span className={classes.panelMeta}>{updatedLabel}</span>}
+        </div>
+        <div className={classes.rows}>
+          <InfoRow
+            label={t("browse.person.gender")}
+            locks={<LockToggle {...lockProps("gender")} />}
+            note={
+              (actor.gender ?? "unknown") === "unknown" ? t("actors.genderUnknownHint") : undefined
+            }
+          >
+            {t(`browse.person.gender_${actor.gender ?? "unknown"}`)}
+          </InfoRow>
+
+          {(birthdayLabel != null || lockedFields.has("birthday")) && (
+            <InfoRow
+              label={t("browse.person.birthday")}
+              locks={<LockToggle {...lockProps("birthday")} />}
+              mono
+            >
+              {birthdayLabel ?? <span className={classes.empty}>—</span>}
+            </InfoRow>
+          )}
+
+          {(Boolean(actor.birthplace) || lockedFields.has("birthplace")) && (
+            <InfoRow
+              label={t("browse.person.birthplace")}
+              locks={<LockToggle {...lockProps("birthplace")} />}
+            >
+              {actor.birthplace ? actor.birthplace : <span className={classes.empty}>—</span>}
+            </InfoRow>
+          )}
+
+          {(actor.height != null || lockedFields.has("height")) && (
+            <InfoRow
+              label={t("browse.person.height")}
+              locks={<LockToggle {...lockProps("height")} />}
+              mono
+            >
+              {actor.height != null ? (
+                t("browse.person.cm", { value: actor.height })
+              ) : (
+                <span className={classes.empty}>—</span>
+              )}
+            </InfoRow>
+          )}
+
+          {(measurements != null || measurementLocked) && (
+            <InfoRow
+              label={t("browse.person.measurements")}
+              locks={MEASUREMENT_FIELDS.map((field) => (
+                <LockToggle key={field} {...lockProps(field)} />
+              ))}
+              mono
+            >
+              {measurements ?? <span className={classes.empty}>—</span>}
+            </InfoRow>
+          )}
+
+          {(Boolean(actor.cup) || lockedFields.has("cup")) && (
+            <InfoRow
+              label={t("browse.person.cup")}
+              locks={<LockToggle {...lockProps("cup")} />}
+              mono
+            >
+              {actor.cup ? actor.cup : <span className={classes.empty}>—</span>}
+            </InfoRow>
+          )}
+
+          {(Boolean(actor.tagline) || lockedFields.has("tagline")) && (
+            <InfoRow
+              label={t("browse.person.tagline")}
+              locks={<LockToggle {...lockProps("tagline")} />}
+            >
+              {actor.tagline ? actor.tagline : <span className={classes.empty}>—</span>}
+            </InfoRow>
+          )}
+
+          {!hasProfileData && (
+            <div className={classes.panelEmpty}>
+              <span className={classes.panelEmptyText}>{t("actors.noProfile")}</span>
+              <Button
+                size="compact-sm"
+                variant="subtle"
+                leftSection={<IconPencil size={13} />}
+                onClick={onEdit}
+              >
+                {t("common:actions.edit")}
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {(Boolean(actor.overview) || lockedFields.has("overview")) && (
+        <section className={classes.panel}>
+          <div className={classes.panelHead}>
+            <h2 className={classes.panelTitle}>{t("browse.person.overview")}</h2>
+            <div className={classes.panelHeadActions}>
+              <LockToggle {...lockProps("overview")} />
+            </div>
+          </div>
+          <div className={classes.overview}>
+            {actor.overview ? (
+              <p className={classes.overviewText}>{actor.overview}</p>
+            ) : (
+              <span className={classes.empty}>—</span>
+            )}
+          </div>
+        </section>
+      )}
+    </>
   );
 }

@@ -46,7 +46,11 @@ function NetworkCheckPage() {
           <Button
             size="sm"
             leftSection={
-              checking ? <Loader size={14} color="var(--mantine-color-white)" /> : <IconRefresh size={16} />
+              checking ? (
+                <Loader size={14} color="var(--mantine-color-white)" />
+              ) : (
+                <IconRefresh size={16} />
+              )
             }
             disabled={busy}
             onClick={check}
