@@ -146,7 +146,8 @@
   "batch": {
     "selected": "{{count}} selected",
     "selected_one": "{{count}} selected",
-    "selected_other": "{{count}} selected"
+    "selected_other": "{{count}} selected",
+    "clear": "Clear selection"
   },
   "about": {
     "version": "v{{version}}",

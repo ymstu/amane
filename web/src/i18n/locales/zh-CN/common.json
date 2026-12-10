@@ -137,7 +137,8 @@
     "commentDeleted": "评论已删除"
   },
   "batch": {
-    "selected": "已选 {{count}} 项"
+    "selected": "已选 {{count}} 项",
+    "clear": "清除选择"
   },
   "about": {
     "version": "v{{version}}",

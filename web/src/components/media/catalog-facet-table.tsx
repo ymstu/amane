@@ -303,7 +303,7 @@ export function CatalogFacetTable({
                 </Button>
               </Group>
             )}
-            <SelectionBar count={selected.size} hint={t("manage.mergeGuide")}>
+            <SelectionBar count={selected.size} hint={t("manage.mergeGuide")} onClear={clear}>
               <Button
                 size="xs"
                 variant="light"

@@ -338,7 +338,7 @@ export function FeedSourcesTable({
         page={page}
         onChange={handlePageChange}
         header={
-          <SelectionBar count={selectedIds.length}>
+          <SelectionBar count={selectedIds.length} onClear={clear}>
             {/* 窄屏七个批量按钮分成多行, 占用表体高度: sm 以下改由菜单提供, 选中数仍由 Badge 常驻呈现. */}
             <Group gap="xs" wrap="wrap" visibleFrom="sm">
               <Button

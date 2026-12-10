@@ -331,7 +331,7 @@ export function LibraryMediaTable({
       page={page}
       onChange={handlePageChange}
       header={
-        <SelectionBar count={selected.size}>
+        <SelectionBar count={selected.size} onClear={clear}>
           {/* 窄屏三个批量按钮分成多行, 占用表体高度: sm 以下改由菜单提供, 选中数仍由 Badge 常驻呈现. */}
           <Group gap="xs" wrap="wrap" visibleFrom="sm">
             <Button

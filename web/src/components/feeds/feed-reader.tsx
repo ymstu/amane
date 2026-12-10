@@ -792,7 +792,7 @@ export function FeedReader({
         </>
       )}
 
-      <SelectionBar count={selectedIds.length}>
+      <SelectionBar count={selectedIds.length} onClear={clear}>
         {showMarkRead && (
           <Button
             size="xs"

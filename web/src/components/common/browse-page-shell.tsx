@@ -93,38 +93,27 @@ export function BrowsePageShell({
         }}
       >
         <Stack gap="md" style={{ minWidth: 0 }}>
-          {/* 三列标题行需要 md: sm 断点上导航栏刚展开, 内容宽度反而收窄. */}
-          <Box
-            visibleFrom="md"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
-              gap: "var(--mantine-spacing-sm)",
-              alignItems: "center",
-              minWidth: 0,
-            }}
-          >
-            <Box style={{ minWidth: 0 }}>{title}</Box>
-            <Box style={{ minWidth: 0 }}>{viewSwitch}</Box>
-            <Group justify="flex-end" gap="sm" wrap="wrap">
+          {/* 标题与右侧动作同一行; 视图切换并入动作组, 不再单占中间一列 (DESIGN.md 片库屏). */}
+          <Group justify="space-between" align="flex-end" gap="md" wrap="wrap">
+            <Box style={{ minWidth: 0, flex: "1 1 auto" }}>{title}</Box>
+            <Group justify="flex-end" gap="xs" wrap="wrap">
+              {viewSwitch}
               {actions}
             </Group>
-          </Box>
-
-          <Group hiddenFrom="md" gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <Box style={{ flex: 1, minWidth: 0 }}>{title}</Box>
-            {viewSwitch != null && <Box style={{ minWidth: 0 }}>{viewSwitch}</Box>}
-            <ActionIcon
-              variant="light"
-              size="lg"
-              aria-label={t("actions.filters")}
-              onClick={openFilters}
-            >
-              <IconAdjustmentsHorizontalFilled size={18} />
-            </ActionIcon>
           </Group>
 
-          {narrowViewport ? null : (
+          {narrowViewport ? (
+            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+              <ActionIcon
+                variant="light"
+                size="lg"
+                aria-label={t("actions.filters")}
+                onClick={openFilters}
+              >
+                <IconAdjustmentsHorizontalFilled size={18} />
+              </ActionIcon>
+            </Group>
+          ) : (
             <Stack gap="md" style={{ minWidth: 0 }}>
               {/* 居中控件组在 lg 以下占满整行, 总数只能单独成行, 否则与搜索框重叠 */}
               {summary != null && <Box hiddenFrom="lg">{summary}</Box>}

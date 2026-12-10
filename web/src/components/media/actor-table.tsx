@@ -712,7 +712,7 @@ export function ActorTable({
         page={page}
         onChange={handlePageChange}
         header={
-          <SelectionBar count={selected.size} hint={t("manage.mergeGuide")}>
+          <SelectionBar count={selected.size} hint={t("manage.mergeGuide")} onClear={clear}>
             <Menu shadow="md" position="bottom-start">
               <Menu.Target>
                 <Button size="xs" variant="light" loading={busy}>
