@@ -117,9 +117,11 @@
 
 @media (max-width: 47.99em) {
   .row {
-    grid-template-columns: 24px minmax(0, 1fr) 90px;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
   }
 
+  /* 窄屏只留名称与动作: 类型与结果数再挤进来, 名称会被压成一条竖排的字. */
+  .tag,
   .count {
     display: none;
   }

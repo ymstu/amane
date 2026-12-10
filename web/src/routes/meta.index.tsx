@@ -27,6 +27,7 @@ import type {
   SemanticHitInfo,
 } from "@/client/types.gen";
 import { BrowsePageShell } from "@/components/common/browse-page-shell";
+import { FilterChip } from "@/components/common/filter-chip";
 import {
   BrowseFilterChip,
   BrowseFilterGroup,
@@ -99,17 +100,7 @@ function QuickFilterChip({
   active: boolean;
   onClick: () => void;
 }) {
-  return (
-    <button
-      type="button"
-      className={classes.quickChip}
-      data-active={active || undefined}
-      aria-pressed={active}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  );
+  return <FilterChip label={label} active={active} onClick={onClick} />;
 }
 
 function MetaIndexPage() {

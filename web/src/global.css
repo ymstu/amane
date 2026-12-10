@@ -44,6 +44,17 @@
   --am-hover: rgba(255, 255, 255, 0.05);
   --am-hover-weak: rgba(255, 255, 255, 0.035);
 
+  /* 压在图片或深色遮罩上的文字. 遮罩恒为深色, 文字因此恒为浅色, 不随主题反转. */
+  --am-on-media: #f0f0f2;
+  --am-on-media-2: rgba(220, 232, 248, 0.72);
+  --am-on-media-3: rgba(220, 232, 248, 0.55);
+  --am-on-media-scrim: linear-gradient(
+    180deg,
+    rgba(6, 6, 7, 0.1) 0%,
+    transparent 38%,
+    rgba(6, 6, 7, 0.92) 100%
+  );
+
   /* 详情页 Hero: 底色与遮罩都按主题取, 遮罩要保证封面上的文字可读. */
   --am-hero-1: #1b1b20;
   --am-hero-2: #111114;

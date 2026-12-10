@@ -165,7 +165,13 @@ function SchedulesPage() {
           </span>
           <span className={classes.emptyTitle}>{t("empty")}</span>
           <span className={classes.emptyHint}>{t("emptyHint")}</span>
-          <Button size="sm" leftSection={<IconPlusFilled size={14} />} onClick={() => openCreate()}>
+          {/* 页头已有主行动, 空态里的同一个动作退为次级, 每屏只留一个 Primary. */}
+          <Button
+            size="sm"
+            variant="default"
+            leftSection={<IconPlusFilled size={14} />}
+            onClick={() => openCreate()}
+          >
             {t("newSchedule")}
           </Button>
         </div>

@@ -259,7 +259,7 @@ function SavedQueriesPage() {
         <div className={classes.head}>
           <span />
           <span>{t("columns.preset")}</span>
-          <span>{t("columns.entity")}</span>
+          <span className={classes.entity}>{t("columns.entity")}</span>
           <span className={classes.count}>{t("columns.results")}</span>
           <span className={classes.updated}>{t("columns.updated")}</span>
           <span className={classes.end}>{t("columns.actions")}</span>
@@ -290,8 +290,10 @@ function SavedQueriesPage() {
             </span>
             <span className={classes.emptyTitle}>{t("empty")}</span>
             <span className={classes.emptyHint}>{t("emptyHint")}</span>
+            {/* 页头已有主行动, 空态里的同一个动作退为次级, 每屏只留一个 Primary. */}
             <Button
               size="sm"
+              variant="default"
               leftSection={<IconPlusFilled size={14} />}
               onClick={() => setCreateOpen(true)}
             >

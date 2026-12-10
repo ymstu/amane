@@ -108,11 +108,13 @@
     width: 100%;
   }
 
+  /* 列宽必须与 saved-query-card.module.css 的行网格一致, 否则表头与行错位. */
   .head {
-    grid-template-columns: 24px minmax(0, 1fr) 90px;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
   }
 
-  .head .count {
+  .head .count,
+  .head .entity {
     display: none;
   }
 }

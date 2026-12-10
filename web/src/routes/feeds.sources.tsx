@@ -22,6 +22,7 @@ import {
 } from "@/client/@tanstack/react-query.gen";
 import type { FeedResponse } from "@/client/types.gen";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
+import { FilterChip } from "@/components/common/filter-chip";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import {
   emptyFeedForm,
@@ -270,46 +271,34 @@ function FeedSourcesPage() {
               placeholder={t("searchSources")}
               leftSection={<IconSearchFilled size={16} />}
             />
-            <Button
-              className={classes.chip}
-              variant="default"
-              radius="xl"
-              data-active={filters.enabled == null && filters.auto_enqueue == null}
+            <FilterChip
+              label={t("filter.all")}
+              count={feeds.length}
+              active={filters.enabled == null && filters.auto_enqueue == null}
               onClick={() => patchSearch({ enabled: undefined, auto_enqueue: undefined, page: 1 })}
-            >
-              {t("filter.all")}
-              <span className={classes.chipCount}>{feeds.length}</span>
-            </Button>
-            <Button
-              className={classes.chip}
-              variant="default"
-              radius="xl"
-              data-active={filters.enabled === "true"}
+            />
+            <FilterChip
+              label={t("filter.enabled")}
+              count={enabledCount}
+              active={filters.enabled === "true"}
               onClick={() =>
                 patchSearch({
                   enabled: filters.enabled === "true" ? undefined : "true",
                   page: 1,
                 })
               }
-            >
-              {t("filter.enabled")}
-              <span className={classes.chipCount}>{enabledCount}</span>
-            </Button>
-            <Button
-              className={classes.chip}
-              variant="default"
-              radius="xl"
-              data-active={filters.auto_enqueue === "true"}
+            />
+            <FilterChip
+              label={t("filter.autoEnqueueShort")}
+              count={autoCount}
+              active={filters.auto_enqueue === "true"}
               onClick={() =>
                 patchSearch({
                   auto_enqueue: filters.auto_enqueue === "true" ? undefined : "true",
                   page: 1,
                 })
               }
-            >
-              {t("filter.autoEnqueueShort")}
-              <span className={classes.chipCount}>{autoCount}</span>
-            </Button>
+            />
             <HintedActionIcon
               variant={advancedOpen || hasFilters ? "filled" : "default"}
               size={36}

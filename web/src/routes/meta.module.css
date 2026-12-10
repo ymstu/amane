@@ -29,36 +29,6 @@
   gap: 8px;
 }
 
-.quickChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--am-border);
-  border-radius: 999px;
-  background: var(--am-surface);
-  color: var(--am-text-2);
-  font-size: 11.5px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease;
-}
-
-.quickChip:hover {
-  border-color: var(--am-border-strong);
-  color: var(--am-text);
-}
-
-.quickChip[data-active] {
-  background: rgba(79, 141, 255, 0.12);
-  border-color: rgba(79, 141, 255, 0.35);
-  color: var(--am-blue-ink);
-}
-
 .quickSpacer {
   flex: 1;
 }
