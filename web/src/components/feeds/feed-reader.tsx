@@ -662,55 +662,49 @@ export function FeedReader({
   );
 
   // 筛选控件只在窄屏的面板与宽屏的标题行之间渲染一处: 两处都渲染会让同一个输入框在 DOM 里存在两个.
-  const stateChips = (
-    <div className={classes.chipRow}>
-      {FEED_ITEM_STATES.map((value) => (
-        <FilterChip
-          key={value}
-          label={t(`historyStates.${value}`)}
-          active={state === value}
-          onClick={() => changeState(value)}
-        />
-      ))}
-    </div>
-  );
-
-  const readChips = (
-    <div className={classes.chipRow}>
-      {FEED_ITEM_READ_STATES.map((value) => (
-        <FilterChip
-          key={value}
-          label={t(`historyReadStates.${value}`)}
-          active={read === value}
-          onClick={() => changeRead(value)}
-        />
-      ))}
-    </div>
-  );
-
+  // 状态与已读是两个正交维度, 各自成组, 中间用分隔线断开 —— 两组都有「全部」, 不断开分不清归属.
   const filters = (
     <>
-      {stateChips}
-      {readChips}
-      <TextInput
-        value={searchInput}
-        onChange={(event) => setSearchInput(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            applySearch();
-          }
-        }}
-        onBlur={applySearch}
-        placeholder={t("historySearchPlaceholder")}
-        leftSection={<IconSearchFilled size={16} />}
-        w={{ base: "100%", sm: 260 }}
-      />
-      <Switch
-        size="sm"
-        checked={dedupe}
-        onChange={(event) => onDedupeChange(event.currentTarget.checked)}
-        label={t("reader.dedupe")}
-      />
+      <div className={classes.chipRow}>
+        {FEED_ITEM_STATES.map((value) => (
+          <FilterChip
+            key={value}
+            label={t(`historyStates.${value}`)}
+            active={state === value}
+            onClick={() => changeState(value)}
+          />
+        ))}
+        <span className={classes.chipDivider} aria-hidden />
+        {FEED_ITEM_READ_STATES.map((value) => (
+          <FilterChip
+            key={value}
+            label={t(`historyReadStates.${value}`)}
+            active={read === value}
+            onClick={() => changeRead(value)}
+          />
+        ))}
+      </div>
+      <div className={classes.toolbarSearch}>
+        <TextInput
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              applySearch();
+            }
+          }}
+          onBlur={applySearch}
+          placeholder={t("historySearchPlaceholder")}
+          leftSection={<IconSearchFilled size={16} />}
+          w={{ base: "100%", sm: 220 }}
+        />
+        <Switch
+          size="sm"
+          checked={dedupe}
+          onChange={(event) => onDedupeChange(event.currentTarget.checked)}
+          label={t("reader.dedupe")}
+        />
+      </div>
     </>
   );
 

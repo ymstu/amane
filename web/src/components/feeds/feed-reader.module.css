@@ -3,14 +3,14 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 10px 14px;
   flex-wrap: wrap;
 }
 
 .toolbarFilters {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -26,6 +26,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* 两组芯片之间的竖线: 两组都含「全部」, 不隔开就分不清哪一个是哪个维度. */
+.chipDivider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--am-border);
+}
+
+.toolbarSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
   min-width: 0;
 }

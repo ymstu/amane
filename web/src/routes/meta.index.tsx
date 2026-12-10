@@ -1,5 +1,5 @@
 import { PageHead } from "@/components/layout/page-head";
-import { ActionIcon, Alert, Button, Group, SegmentedControl, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, SegmentedControl, TextInput } from "@mantine/core";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -418,7 +418,13 @@ function MetaIndexPage() {
       onClearFilters={hasActiveFilters ? clearFilters : undefined}
       // 搜索槽内另有语义切换按钮, 放宽到 560, 使输入框宽度接近其他页面的 480
       searchMaxWidth={560}
-      title={<PageHead group="browse" title={t("common:nav.meta")} />}
+      title={
+        <PageHead
+          group="browse"
+          title={t("common:nav.meta")}
+          count={t("common:pagination.totalItems", { count: total })}
+        />
+      }
       actions={<ListDefaultActions update={{ key: "meta", value: metaListDefaults(search) }} />}
       viewSwitch={
         <SegmentedControl
@@ -437,11 +443,6 @@ function MetaIndexPage() {
             { value: "list", label: t("view.list") },
           ]}
         />
-      }
-      summary={
-        <Text size="sm" c="dimmed">
-          {t("common:pagination.totalItems", { count: total })}
-        </Text>
       }
       search={
         <Group gap="xs" wrap="nowrap" w="100%">
