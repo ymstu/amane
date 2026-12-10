@@ -33,7 +33,6 @@ import {
 } from "@/client/@tanstack/react-query.gen";
 import type { FacetKind, FacetResponse, FacetSortField, SortOrder } from "@/client/types.gen";
 import { FacetFavoriteStar } from "./facet-favorite-star";
-import { FacetRulesPanel } from "./facet-rules-panel";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { ListToolbar } from "@/components/common/list-toolbar";
 import { SelectionBar } from "@/components/common/selection-bar";
@@ -281,92 +280,85 @@ export function CatalogFacetTable({
         totalPages={totalPages}
         page={page}
         onChange={handlePageChange}
+        // 顶栏左槽只在真有内容时才给: 传一个空 Stack 会让右槽单独占一行, 规则按钮悬在空行上.
         header={
-          <Stack gap="sm">
-            {isUserTag && (
-              <Group gap="xs">
-                <TextInput
-                  value={newTagName}
-                  onChange={(e) => setNewTagName(e.currentTarget.value)}
-                  placeholder={t("detail.newUserTagPlaceholder")}
-                  size="sm"
-                  maw={280}
-                />
-                <Button
-                  size="sm"
-                  leftSection={<IconPlusFilled size={14} />}
-                  disabled={!newTagName.trim()}
-                  loading={createMutation.isPending}
-                  onClick={() => createMutation.mutate({ body: { names: [newTagName.trim()] } })}
-                >
-                  {t("common:actions.add")}
-                </Button>
-              </Group>
-            )}
-            <SelectionBar count={selected.size} hint={t("manage.mergeGuide")} onClear={clear}>
-              <Button
-                size="xs"
-                variant="light"
-                color="red"
-                leftSection={<IconTrashFilled size={14} />}
-                loading={identity.deletePending}
-                disabled={selected.size === 0}
-                onClick={() =>
-                  void identity.openDelete(
-                    items
-                      .filter((facet) => selected.has(facet.id))
-                      .map(({ id, name }) => ({ id, name })),
-                  )
-                }
-              >
-                {t("common:actions.delete")}
-              </Button>
-              {/* 不支持收藏的 kind 不渲染这两个动作: 端点对它们一律返回 400. */}
-              {isFavoriteKind && (
-                <>
+          isUserTag || selected.size > 0 ? (
+            <Stack gap="sm">
+              {isUserTag && (
+                <Group gap="xs">
+                  <TextInput
+                    value={newTagName}
+                    onChange={(e) => setNewTagName(e.currentTarget.value)}
+                    placeholder={t("detail.newUserTagPlaceholder")}
+                    size="sm"
+                    maw={280}
+                  />
                   <Button
-                    size="xs"
-                    variant="light"
-                    leftSection={<IconStarFilled size={14} />}
-                    loading={favoriteMutation.isPending}
-                    disabled={selected.size === 0}
-                    onClick={() =>
-                      favoriteMutation.mutate({
-                        path: { kind },
-                        body: { facet_ids: selectedIds, action: "favorite" },
-                      })
-                    }
+                    size="sm"
+                    leftSection={<IconPlusFilled size={14} />}
+                    disabled={!newTagName.trim()}
+                    loading={createMutation.isPending}
+                    onClick={() => createMutation.mutate({ body: { names: [newTagName.trim()] } })}
                   >
-                    {t("favorite.add")}
+                    {t("common:actions.add")}
                   </Button>
-                  <Button
-                    size="xs"
-                    variant="light"
-                    leftSection={<IconStarFilled size={14} />}
-                    loading={favoriteMutation.isPending}
-                    disabled={selected.size === 0}
-                    onClick={() =>
-                      favoriteMutation.mutate({
-                        path: { kind },
-                        body: { facet_ids: selectedIds, action: "unfavorite" },
-                      })
-                    }
-                  >
-                    {t("favorite.remove")}
-                  </Button>
-                </>
+                </Group>
               )}
-            </SelectionBar>
-          </Stack>
-        }
-        trailing={
-          !isUserTag ? (
-            <FacetRulesPanel
-              kind={kind}
-              onDeleteRules={identity.deleteRules}
-              deleting={identity.deleteRulePending}
-              deletedTick={identity.rulesDeletedTick}
-            />
+              <SelectionBar count={selected.size} hint={t("manage.mergeGuide")} onClear={clear}>
+                <Button
+                  size="xs"
+                  variant="light"
+                  color="red"
+                  leftSection={<IconTrashFilled size={14} />}
+                  loading={identity.deletePending}
+                  disabled={selected.size === 0}
+                  onClick={() =>
+                    void identity.openDelete(
+                      items
+                        .filter((facet) => selected.has(facet.id))
+                        .map(({ id, name }) => ({ id, name })),
+                    )
+                  }
+                >
+                  {t("common:actions.delete")}
+                </Button>
+                {/* 不支持收藏的 kind 不渲染这两个动作: 端点对它们一律返回 400. */}
+                {isFavoriteKind && (
+                  <>
+                    <Button
+                      size="xs"
+                      variant="light"
+                      leftSection={<IconStarFilled size={14} />}
+                      loading={favoriteMutation.isPending}
+                      disabled={selected.size === 0}
+                      onClick={() =>
+                        favoriteMutation.mutate({
+                          path: { kind },
+                          body: { facet_ids: selectedIds, action: "favorite" },
+                        })
+                      }
+                    >
+                      {t("favorite.add")}
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="light"
+                      leftSection={<IconStarFilled size={14} />}
+                      loading={favoriteMutation.isPending}
+                      disabled={selected.size === 0}
+                      onClick={() =>
+                        favoriteMutation.mutate({
+                          path: { kind },
+                          body: { facet_ids: selectedIds, action: "unfavorite" },
+                        })
+                      }
+                    >
+                      {t("favorite.remove")}
+                    </Button>
+                  </>
+                )}
+              </SelectionBar>
+            </Stack>
           ) : undefined
         }
       >

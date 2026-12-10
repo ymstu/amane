@@ -13,6 +13,7 @@ import { PageSizeSelect } from "@/components/common/page-size-select";
 import { SortMenu } from "@/components/common/sort-menu";
 import { PageHead } from "@/components/layout/page-head";
 import { CatalogFacetTable } from "@/components/media/catalog-facet-table";
+import { FacetRulesPanel } from "@/components/media/facet-rules-panel";
 import { FacetFavoriteMark } from "@/components/media/facet-favorite-star";
 import { isOneOf } from "@/lib/exhaustive";
 import {
@@ -21,6 +22,7 @@ import {
   FAVORITE_FACET_KINDS,
   SORT_ORDERS,
 } from "@/lib/exhaustive-maps";
+import { useFacetRulesActions } from "@/hooks/use-facet-rules";
 import { useUIStore } from "@/stores/ui";
 import classes from "@/routes/catalog.module.css";
 
@@ -103,6 +105,7 @@ function CatalogKindPage() {
 
   const validKind = isOneOf(CATALOG_FACET_KINDS, rawKind);
   const kind: FacetKind = validKind ? rawKind : "tag";
+  const rules = useFacetRulesActions(kind);
   const isList = search.view === "list";
   const limit = isList ? listLimit : cloudLimit;
   const offset = (search.page - 1) * limit;
@@ -214,6 +217,19 @@ function CatalogKindPage() {
                 }
               />
             )}
+            <PageSizeSelect
+              sizeKey={isList ? "catalogList" : "catalogKind"}
+              onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
+            />
+            {/* 用户标签没有爬取规则, 不渲染入口. */}
+            {kind !== "user_tag" && (
+              <FacetRulesPanel
+                kind={kind}
+                onDeleteRules={rules.deleteRules}
+                deleting={rules.deleteRulePending}
+                deletedTick={rules.rulesDeletedTick}
+              />
+            )}
           </Group>
         }
       />
@@ -245,12 +261,6 @@ function CatalogKindPage() {
             />
           </>
         ) : null}
-        <Group ml="auto" gap="xs" wrap="nowrap">
-          <PageSizeSelect
-            sizeKey={isList ? "catalogList" : "catalogKind"}
-            onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
-          />
-        </Group>
       </div>
 
       {isList ? (

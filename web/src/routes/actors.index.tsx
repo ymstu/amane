@@ -19,8 +19,10 @@ import { SortMenu } from "@/components/common/sort-menu";
 import { ActorFilterControls } from "@/components/media/actor-filter-controls";
 import { ActorGrid } from "@/components/media/actor-grid";
 import { ActorTable } from "@/components/media/actor-table";
+import { FacetRulesPanel } from "@/components/media/facet-rules-panel";
 import { BrowseAppliedFacetGroup } from "@/components/media/browse-applied-facet-group";
 import { ProxyImage } from "@/components/media/proxy-image";
+import { useFacetRulesActions } from "@/hooks/use-facet-rules";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useResettingState } from "@/hooks/use-resetting-state";
 import {
@@ -382,8 +384,21 @@ function ActorsIndexPage() {
     </HintedActionIcon>
   );
 
+  const rules = useFacetRulesActions("actor");
+
   const defaultActions = (
-    <ListDefaultActions update={{ key: "actors", value: actorListDefaults(search) }} />
+    <>
+      <ListDefaultActions update={{ key: "actors", value: actorListDefaults(search) }} />
+      {/* 规则入口只在列表视图有用: 它改的是爬取侧别名, 与网格视图的浏览无关. */}
+      {isList && (
+        <FacetRulesPanel
+          kind="actor"
+          onDeleteRules={rules.deleteRules}
+          deleting={rules.deleteRulePending}
+          deletedTick={rules.rulesDeletedTick}
+        />
+      )}
+    </>
   );
 
   const quickFilters = !isList ? (

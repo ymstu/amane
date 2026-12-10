@@ -52,7 +52,6 @@ import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { ListToolbar } from "@/components/common/list-toolbar";
 import { ResizableTh, SortableTh } from "@/components/common/sortable-th";
 import { SelectionBar } from "@/components/common/selection-bar";
-import { FacetRulesPanel } from "./facet-rules-panel";
 import { type FacetNamedTarget, useFacetIdentityActions } from "@/hooks/use-facet-identity-actions";
 import { useFavoritePending } from "@/hooks/use-favorite-pending";
 import { useLatestRef } from "@/hooks/use-latest-ref";
@@ -843,14 +842,6 @@ export function ActorTable({
               {t("common:actions.delete")}
             </Button>
           </SelectionBar>
-        }
-        trailing={
-          <FacetRulesPanel
-            kind={kind}
-            onDeleteRules={identity.deleteRules}
-            deleting={identity.deleteRulePending}
-            deletedTick={identity.rulesDeletedTick}
-          />
         }
       >
         <Table

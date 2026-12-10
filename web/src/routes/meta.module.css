@@ -29,10 +29,6 @@
   gap: 8px;
 }
 
-.quickSpacer {
-  flex: 1;
-}
-
 .semanticInput :global(.mantine-TextInput-input),
 .semanticInput :global(.mantine-TextInput-input:focus) {
   border-color: transparent;
