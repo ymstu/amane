@@ -3,19 +3,20 @@ import {
   Badge,
   Box,
   Button,
-  Code,
   Collapse,
   Group,
+  Loader,
   Modal,
-  ScrollArea,
   Stack,
   Table,
   Text,
   UnstyledButton,
 } from "@mantine/core";
 import {
+  IconAlertTriangle,
   IconChevronDown,
   IconChevronRight,
+  IconDatabaseOff,
   IconDownload,
   IconExternalLink,
   IconPencil,
@@ -54,6 +55,7 @@ import {
 } from "@/lib/saved-query/display";
 import { downloadSavedQueryResult } from "@/lib/saved-query/download";
 import { useUIStore } from "@/stores/ui";
+import classes from "./saved-query-detail.module.css";
 
 const savedQuerySearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
@@ -187,144 +189,144 @@ function SavedQueryDataPage() {
 
   return (
     <Stack gap="md" style={{ minWidth: 0 }}>
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Stack gap={6}>
-          <PageHead group="browse" title={query.name} />
-          <Group gap={8}>
-            <Badge size="sm" variant="light" color={SAVED_QUERY_BADGE_COLOR[query.entity]}>
-              {t(SAVED_QUERY_ENTITY_LABEL_KEY[query.entity])}
-            </Badge>
-            {query.persisted && (
-              <Badge size="sm" variant="outline" color="teal">
-                {t("persistedBadge")}
-              </Badge>
-            )}
-            <Text size="xs" c="dimmed" ff="monospace">
-              #{id}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {t("updatedAt", {
-                time: formatRelativeTime(query.updated_at, i18n.language, t("justNow")),
-              })}
-            </Text>
-          </Group>
-          {query.description.trim() !== "" && (
-            <Text size="sm" c="dimmed" maw={720}>
-              {query.description}
-            </Text>
-          )}
-        </Stack>
-        <Group gap="xs" wrap="wrap">
-          <Button
-            size="xs"
-            variant="default"
-            leftSection={<IconPencil size={14} />}
-            onClick={openEdit}
-          >
-            {t("common:actions.edit")}
-          </Button>
-          {href != null && (
-            <Button
-              component="a"
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              size="xs"
-              variant="light"
-              leftSection={<IconExternalLink size={14} />}
-            >
-              {entity === "actor" ? t("openActors") : t("openMeta")}
-            </Button>
-          )}
-          {!query.persisted && (
+      <PageHead
+        group="browse"
+        eyebrow={t("title")}
+        title={query.name}
+        description={query.description.trim() !== "" ? query.description : undefined}
+        actions={
+          <Group gap="xs" wrap="wrap">
             <Button
               size="xs"
               variant="default"
-              loading={persistMutation.isPending}
-              onClick={() => persistMutation.mutate({ body: { action: "persist", ids: [id] } })}
+              leftSection={<IconPencil size={14} />}
+              onClick={openEdit}
             >
-              {t("persist")}
+              {t("common:actions.edit")}
             </Button>
-          )}
-          <Button
-            size="xs"
-            variant="default"
-            leftSection={<IconDownload size={14} />}
-            onClick={() => void downloadSavedQueryResult(id, t("common:toast.operationFailed"))}
-          >
-            {t("download")}
-          </Button>
-          <Button
-            size="xs"
-            variant="subtle"
-            color="red"
-            leftSection={<IconTrash size={14} />}
-            loading={deleteMutation.isPending}
-            onClick={() => void handleDelete()}
-          >
-            {t("delete")}
-          </Button>
-        </Group>
-      </Group>
-
-      <UnstyledButton onClick={() => setSqlOpen((v) => !v)} style={{ textAlign: "left" }}>
-        <Group gap="xs" wrap="nowrap">
-          <Box c="dimmed" style={{ display: "flex", lineHeight: 0 }}>
-            {sqlOpen ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-          </Box>
-          <Text size="sm" c="dimmed" ff="monospace" lineClamp={1}>
-            {query.sql}
-          </Text>
-        </Group>
-      </UnstyledButton>
-      <Collapse expanded={sqlOpen}>
-        <Code
-          block
-          style={{
-            maxHeight: 240,
-            overflow: "auto",
-            fontSize: 12,
-            borderRadius: "var(--mantine-radius-sm)",
-          }}
-        >
-          {query.sql}
-        </Code>
-      </Collapse>
-
-      <Group justify="space-between" wrap="wrap">
-        <Text size="sm" c="dimmed">
-          {t("common:pagination.range", { start: rangeStart, end: rangeEnd, total })}
-        </Text>
-        <PageSizeSelect
-          sizeKey="savedQuery"
-          onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
-        />
-      </Group>
-
-      {resultQuery.isLoading ? (
-        <Text c="dimmed">{t("common:status.loading")}</Text>
-      ) : resultQuery.isError ? (
-        <Text c="dimmed">{t("dataPageFailed")}</Text>
-      ) : total === 0 ? (
-        <Text c="dimmed">{t("dataPageEmpty")}</Text>
-      ) : (
-        <>
-          <ScrollArea type="auto" offsetScrollbars>
-            <Table
-              stickyHeader
-              striped
-              highlightOnHover
-              withTableBorder
-              horizontalSpacing="xs"
-              verticalSpacing="xs"
-              style={{ tableLayout: "fixed", minWidth: 640 }}
+            {href != null && (
+              <Button
+                component="a"
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                size="xs"
+                variant="light"
+                leftSection={<IconExternalLink size={14} />}
+              >
+                {entity === "actor" ? t("openActors") : t("openMeta")}
+              </Button>
+            )}
+            {!query.persisted && (
+              <Button
+                size="xs"
+                variant="default"
+                loading={persistMutation.isPending}
+                onClick={() => persistMutation.mutate({ body: { action: "persist", ids: [id] } })}
+              >
+                {t("persist")}
+              </Button>
+            )}
+            <Button
+              size="xs"
+              variant="default"
+              leftSection={<IconDownload size={14} />}
+              onClick={() => void downloadSavedQueryResult(id, t("common:toast.operationFailed"))}
             >
+              {t("download")}
+            </Button>
+            <Button
+              size="xs"
+              variant="subtle"
+              color="red"
+              leftSection={<IconTrash size={14} />}
+              loading={deleteMutation.isPending}
+              onClick={() => void handleDelete()}
+            >
+              {t("delete")}
+            </Button>
+          </Group>
+        }
+      />
+
+      <div className={classes.metaRow}>
+        <Badge size="sm" variant="light" color={SAVED_QUERY_BADGE_COLOR[query.entity]}>
+          {t(SAVED_QUERY_ENTITY_LABEL_KEY[query.entity])}
+        </Badge>
+        {query.persisted && (
+          <Badge size="sm" variant="outline" color="teal">
+            {t("persistedBadge")}
+          </Badge>
+        )}
+        <span className={classes.metaId}>#{id}</span>
+        <span className={classes.metaTime}>
+          {t("updatedAt", {
+            time: formatRelativeTime(query.updated_at, i18n.language, t("justNow")),
+          })}
+        </span>
+      </div>
+
+      <div className={classes.sqlPanel}>
+        <UnstyledButton
+          className={classes.sqlToggle}
+          onClick={() => setSqlOpen((v) => !v)}
+          aria-expanded={sqlOpen}
+        >
+          <Box c="dimmed" style={{ display: "flex", lineHeight: 0 }}>
+            {sqlOpen ? <IconChevronDown size={15} /> : <IconChevronRight size={15} />}
+          </Box>
+          <span className={classes.sqlLabel}>{t("fieldSql")}</span>
+          {!sqlOpen && <span className={classes.sqlPreview}>{query.sql}</span>}
+        </UnstyledButton>
+        <Collapse expanded={sqlOpen}>
+          <pre className={classes.sqlBody}>{query.sql}</pre>
+        </Collapse>
+      </div>
+
+      <section className={classes.panel}>
+        <header className={classes.panelHead}>
+          <div className={classes.panelTitle}>
+            {t("resultsTitle")}
+            <span className={classes.panelCount}>{total}</span>
+          </div>
+          <div className={classes.panelTools}>
+            {total > 0 && (
+              <span className={classes.range}>
+                {t("common:pagination.range", { start: rangeStart, end: rangeEnd, total })}
+              </span>
+            )}
+            <PageSizeSelect
+              sizeKey="savedQuery"
+              onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
+            />
+          </div>
+        </header>
+
+        {resultQuery.isLoading ? (
+          <div className={classes.state}>
+            <Loader size="sm" />
+          </div>
+        ) : resultQuery.isError ? (
+          <div className={classes.state}>
+            <div className={classes.stateIcon}>
+              <IconAlertTriangle size={18} />
+            </div>
+            <span className={classes.stateText}>{t("dataPageFailed")}</span>
+          </div>
+        ) : total === 0 ? (
+          <div className={classes.state}>
+            <div className={classes.stateIcon}>
+              <IconDatabaseOff size={18} />
+            </div>
+            <span className={classes.stateText}>{t("dataPageEmpty")}</span>
+          </div>
+        ) : (
+          <div className={classes.tableWrap}>
+            <Table className={classes.table} withRowBorders={false}>
               <Table.Thead>
                 <Table.Tr>
                   {columns.map((c) => (
-                    <Table.Th key={c} fz="xs" ff="monospace">
-                      {c}
-                    </Table.Th>
+                    <Table.Th key={c}>{c}</Table.Th>
                   ))}
                 </Table.Tr>
               </Table.Thead>
@@ -332,8 +334,13 @@ function SavedQueryDataPage() {
                 {rows.map((row, i) => (
                   <Table.Tr key={i}>
                     {row.map((cell, j) => (
-                      <Table.Td key={j} fz="sm">
-                        <Text size="sm" truncate title={formatCell(cell)}>
+                      <Table.Td key={j}>
+                        <Text
+                          size="sm"
+                          truncate
+                          title={formatCell(cell)}
+                          className={cell === null ? classes.nullCell : undefined}
+                        >
                           {formatCell(cell)}
                         </Text>
                       </Table.Td>
@@ -342,18 +349,19 @@ function SavedQueryDataPage() {
                 ))}
               </Table.Tbody>
             </Table>
-          </ScrollArea>
-          {totalPages > 1 && (
-            <Group justify="center">
-              <ListPagination
-                totalPages={totalPages}
-                page={search.page}
-                onChange={(page) => void navigate({ search: (prev) => ({ ...prev, page }) })}
-              />
-            </Group>
-          )}
-        </>
-      )}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <footer className={classes.panelFoot}>
+            <ListPagination
+              totalPages={totalPages}
+              page={search.page}
+              onChange={(page) => void navigate({ search: (prev) => ({ ...prev, page }) })}
+            />
+          </footer>
+        )}
+      </section>
 
       <Modal
         opened={editOpen}
