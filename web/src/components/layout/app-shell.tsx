@@ -392,7 +392,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/** 滚动驱动的顶栏毛玻璃: 任意滚动容器 (含钉高页面的内部滚动区) 都能触发, 回到顶部即淡出. */
+/**
+ * 滚动驱动的顶栏毛玻璃: 只跟随页面本身的滚动.
+ *
+ * 钉高页面 (任务 / 日志 / 智能体等) 的滚动发生在内容区内部, 内容是整块上下移动而非从栏下穿过,
+ * 顶栏背后始终是页面标头; 跟内部滚动会让静止的标头凭空变模糊, 因此不接入这些容器.
+ */
 function useTopbarFade(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     let frame = 0;
@@ -402,21 +407,16 @@ function useTopbarFade(ref: React.RefObject<HTMLElement | null>) {
       last = value;
       ref.current?.style.setProperty("--tb", value.toFixed(3));
     };
-    const measure = (target: EventTarget | null) => {
-      const depth =
-        target instanceof HTMLElement && target !== document.documentElement
-          ? target.scrollTop
-          : window.scrollY;
-      publish(Math.max(0, Math.min(1, depth / 140)));
-    };
-    const onScroll = (event: Event) => {
+    const measure = () => publish(Math.max(0, Math.min(1, window.scrollY / 140)));
+    const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => measure(event.target));
+      frame = requestAnimationFrame(measure);
     };
-    document.addEventListener("scroll", onScroll, true);
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [ref]);
 }

@@ -264,7 +264,8 @@
   will-change: opacity;
 }
 
-.topbar > * {
+/* 排除毛玻璃层: 它必须保持绝对定位并铺满栏宽与下方渐隐区. */
+.topbar > :not(.topbarFade) {
   position: relative;
   z-index: 1;
 }
