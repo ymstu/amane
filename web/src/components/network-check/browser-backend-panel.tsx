@@ -79,8 +79,8 @@ export function BrowserBackendPanel() {
 
   return (
     <Paper withBorder p="md">
-      <Group justify="space-between" mb="xs">
-        <Stack gap={0}>
+      <Group justify="space-between" mb="xs" wrap="nowrap" align="flex-start">
+        <Stack gap={0} style={{ minWidth: 0 }}>
           <Text fw={600}>{t("backend.title")}</Text>
           <Text size="xs" c="dimmed">
             {t("backend.description")}

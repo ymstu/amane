@@ -9,108 +9,103 @@
  * 而不是各写一份深色覆盖。
  */
 
-/* ------------------------------------------------------------------ 汇总区 */
+/* ------------------------------------------------------------------ 统计条 */
 
-.summary {
-  /* 圆环与数字块之间的视觉分隔靠留白与背景差, 不画第三条分隔线。 */
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
-  transition: background-color 200ms ease;
-}
-
-.summaryBody {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--mantine-spacing-lg);
-}
-
-/* 数字块始终三列: 每块只有图标 + 两个短标签, 窄屏也不需要换行。 */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--mantine-spacing-sm);
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-
-.ring {
-  /* 进行中才呼吸: 静态结论的圆环必须完全不动。 */
-  flex: 0 0 auto;
-}
-
-.ring[data-checking="true"] {
-  animation: ringBreathe 1.8s ease-in-out infinite;
-}
-
-.ratioValue {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 数字块: 可点击的筛选入口, 选中态靠背景 / 边框 / 抬升三重表达, 不只换颜色。 */
-.stat {
-  --stat-accent: var(--mantine-color-gray-6);
+.statArea {
   display: flex;
   flex-direction: column;
+}
+
+/* 四等分卡片: 9.5px mono 标签 + 24px display 数字 + 10.5px 说明, 与媒体库统计条同规格. */
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  padding: 14px 16px;
+  border: 1px solid var(--am-border);
+  border-radius: 12px;
+  background: var(--am-surface);
   text-align: start;
-  cursor: pointer;
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
-.stat[data-status="ok"] {
-  --stat-accent: light-dark(var(--mantine-color-teal-8), var(--mantine-color-teal-3));
+button.statCard {
+  cursor: pointer;
 }
 
-.stat[data-status="failed"] {
-  --stat-accent: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-3));
+button.statCard:hover {
+  border-color: var(--am-border-strong);
 }
 
-.stat[data-status="skipped"] {
-  --stat-accent: light-dark(var(--mantine-color-gray-7), var(--mantine-color-gray-4));
+.statCard[data-active] {
+  border-color: rgba(79, 141, 255, 0.35);
+  background: rgba(79, 141, 255, 0.07);
 }
 
-.stat:hover {
-  border-color: var(--stat-accent);
-  transform: translateY(-1px);
-  box-shadow: var(--mantine-shadow-sm);
-}
-
-.stat[data-active="true"] {
-  border-color: var(--stat-accent);
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
-  box-shadow: inset 0 0 0 1px var(--stat-accent);
-}
-
-.stat:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-5);
+.statCard:focus-visible {
+  outline: 2px solid var(--am-blue);
   outline-offset: 2px;
 }
 
-.statHead {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--stat-accent);
+.statLabel {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
 }
 
-.statValue {
-  font-size: 1.5rem;
+.statNumber {
+  font-family: var(--am-font-display);
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  color: var(--am-text);
 }
 
-.statValue[data-zero="true"] {
-  color: var(--mantine-color-dimmed);
+.statCard[data-status="ok"] .statNumber {
+  color: var(--am-green);
+}
+
+.statCard[data-status="failed"] .statNumber {
+  color: var(--am-red);
+}
+
+.statCard[data-status="latency"] .statNumber {
+  color: var(--am-text);
+}
+
+.statOf {
+  margin-left: 2px;
+  font-size: 14px;
   font-weight: 500;
+  color: var(--am-text-3);
+}
+
+.statNote {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--am-text-3);
+}
+
+.statMeta {
+  margin-top: 10px;
+}
+
+@media (max-width: 48em) {
+  .statStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ------------------------------------------------------------------ 结果区 */
@@ -314,8 +309,6 @@
  * 否则错峰延迟会让行在动画被禁用的机器上反而多等一会儿才出现。
  */
 @media (prefers-reduced-motion: reduce) {
-  .ring,
-  .ring[data-checking="true"],
   .row,
   .card,
   .placeholder,
@@ -326,17 +319,15 @@
     animation: none;
   }
 
-  .stat,
+  .statCard,
   .row,
   .card,
   .statusBadge,
   .retry,
-  .summary,
   .row .cellSource::before {
     transition: none;
   }
 
-  .stat:hover,
   .card:hover,
   .retry:active {
     transform: none;

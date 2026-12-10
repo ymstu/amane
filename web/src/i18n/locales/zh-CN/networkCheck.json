@@ -19,6 +19,22 @@
     "ratioAria": "可访问占比 {{value}}%",
     "total": "共 {{total}} 个来源"
   },
+  "stats": {
+    "online": "在线",
+    "onlineNote": "{{total}} 个来源中 {{value}}% 可访问",
+    "noProbe": "本次没有探测到来源",
+    "latency": "平均延迟",
+    "latencyNote": "仅统计可访问来源",
+    "failed": "不可达",
+    "failedNote": "点击只看失败",
+    "skipped": "未探测",
+    "skippedNote": "点击只看未探测"
+  },
+  "related": {
+    "title": "关联",
+    "sources": "订阅源",
+    "logs": "网络日志"
+  },
   "columns": {
     "source": "来源",
     "status": "结果",

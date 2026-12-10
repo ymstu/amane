@@ -19,6 +19,22 @@
     "ratioAria": "{{value}}% of sources reachable",
     "total": "{{total}} sources in total"
   },
+  "stats": {
+    "online": "Online",
+    "onlineNote": "{{value}}% of {{total}} sources reachable",
+    "noProbe": "Nothing was probed this run",
+    "latency": "Avg latency",
+    "latencyNote": "Reachable sources only",
+    "failed": "Unreachable",
+    "failedNote": "Click to show failures",
+    "skipped": "Not probed",
+    "skippedNote": "Click to show skipped"
+  },
+  "related": {
+    "title": "Related",
+    "sources": "Feed sources",
+    "logs": "Network logs"
+  },
   "columns": {
     "source": "Source",
     "status": "Result",

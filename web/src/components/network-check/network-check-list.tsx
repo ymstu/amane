@@ -95,7 +95,7 @@ export function NetworkCheckList({
             <Table.Th w="34%">{t("columns.source")}</Table.Th>
             <Table.Th w={110}>{t("columns.status")}</Table.Th>
             <Table.Th>{t("columns.reason")}</Table.Th>
-            <Table.Th w={90} ta="right">
+            <Table.Th w={104} ta="right">
               {t("columns.elapsed")}
             </Table.Th>
             <Table.Th w={80} ta="right">
@@ -146,7 +146,7 @@ function NetworkCheckRow({ item, index, busy, retrying, onRetry }: NetworkCheckR
         <ReasonCell item={item} />
       </Table.Td>
       <Table.Td ta="right">
-        <Text size="sm" c="dimmed">
+        <Text size="sm" c="dimmed" style={{ whiteSpace: "nowrap" }}>
           <ElapsedLabel item={item} />
         </Text>
       </Table.Td>

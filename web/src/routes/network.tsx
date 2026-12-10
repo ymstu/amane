@@ -1,24 +1,25 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Stack } from "@mantine/core";
-import { createFileRoute } from "@tanstack/react-router";
+import { Button, Loader, Stack } from "@mantine/core";
+import { IconListSearch, IconRefresh, IconRss } from "@tabler/icons-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserBackendPanel } from "@/components/network-check/browser-backend-panel";
 import { NetworkCheckPanel } from "@/components/network-check/network-check-panel";
 import { useNetworkCheck } from "@/hooks/use-network-check";
+import classes from "@/routes/network.module.css";
 
 export const Route = createFileRoute("/network")({
   component: NetworkCheckPage,
 });
 
-/** 检测页的信息量小于片库类页面, 宽屏下限制内容宽度并居中; 与插件页同宽, 同类页面共用版心. */
-const PAGE_MAX_WIDTH = 1120;
+/** 结论列表与右栏并排后需要的宽度; 窄于此值时右栏落到列表下方. */
+const PAGE_MAX_WIDTH = 1240;
 
 /**
  * 网络检测.
  * 进入即检测: 没有结论时首屏直接是检测中 (圈 + 骨架行), 不留一个只有按钮、不承载信息的屏.
- * 页头只有标题, 页面自己说明自己是什么; 检测入口跟随结果 —— 有结果时在汇总里挨着「上次检测」,
- * 只有请求本身失败 (端点 4xx/5xx) 时才回到正中那个按钮, 同屏只有一个.
+ * 检测入口在页头: 有结论时再跑一次总是相对上一次结论说的; 请求本身失败时占位里另有一个重试入口.
  */
 function NetworkCheckPage() {
   const { t } = useTranslation("networkCheck");
@@ -38,19 +39,51 @@ function NetworkCheckPage() {
 
   return (
     <Stack gap="lg" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
-      <PageHead group="ops" title={t("title")} />
-
-      <BrowserBackendPanel />
-
-      <NetworkCheckPanel
-        report={report}
-        checking={checking}
-        busy={busy}
-        failed={failed}
-        retryingSourceId={retryingSourceId}
-        onCheck={check}
-        onRetry={retry}
+      <PageHead
+        group="ops"
+        title={t("title")}
+        actions={
+          <Button
+            size="sm"
+            leftSection={
+              checking ? <Loader size={14} color="var(--mantine-color-white)" /> : <IconRefresh size={16} />
+            }
+            disabled={busy}
+            onClick={check}
+          >
+            {checking ? t("running") : t("rerun")}
+          </Button>
+        }
       />
+
+      <div className={classes.layout}>
+        <div className={classes.main}>
+          <NetworkCheckPanel
+            report={report}
+            checking={checking}
+            busy={busy}
+            failed={failed}
+            retryingSourceId={retryingSourceId}
+            onCheck={check}
+            onRetry={retry}
+          />
+        </div>
+
+        <aside className={classes.rail}>
+          <BrowserBackendPanel />
+          <section className={classes.related}>
+            <div className={classes.railTitle}>{t("related.title")}</div>
+            <Link to="/feeds/sources" className={classes.relatedLink}>
+              <IconRss size={15} />
+              <span>{t("related.sources")}</span>
+            </Link>
+            <Link to="/logs" className={classes.relatedLink}>
+              <IconListSearch size={15} />
+              <span>{t("related.logs")}</span>
+            </Link>
+          </section>
+        </aside>
+      </div>
     </Stack>
   );
 }

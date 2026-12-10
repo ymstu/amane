@@ -47,6 +47,13 @@ export function NetworkCheckPanel({
   const [filter, setFilter] = useState<StatusFilter | null>(null);
 
   const counts = useMemo(() => countStatuses(report?.items ?? []), [report]);
+  const avgElapsed = useMemo(() => {
+    const values = (report?.items ?? []).flatMap((item) =>
+      item.status === "ok" && item.elapsed_ms != null ? [item.elapsed_ms] : [],
+    );
+    if (values.length === 0) return null;
+    return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  }, [report]);
   const sorted = useMemo(
     () =>
       report?.items.toSorted(
@@ -89,10 +96,9 @@ export function NetworkCheckPanel({
     <>
       <NetworkCheckSummary
         counts={counts}
+        avgElapsed={avgElapsed}
         checkedAt={report.checkedAt}
         checking={checking}
-        busy={busy}
-        onCheck={onCheck}
         filter={filter}
         onFilterChange={(status) => setFilter((current) => (current === status ? null : status))}
       />
