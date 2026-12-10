@@ -124,7 +124,14 @@ function LibraryCard({
           </div>
         </div>
 
-        <div className={classes.bar} role="presentation">
+        <div
+          className={classes.bar}
+          role="progressbar"
+          aria-label={t("card.recognized")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent ?? 0}
+        >
           <div className={classes.barFill} style={{ width: `${percent ?? 0}%` }} />
         </div>
 
