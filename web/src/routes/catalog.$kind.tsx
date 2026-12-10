@@ -245,7 +245,7 @@ function CatalogKindPage() {
             />
           </>
         ) : null}
-        <Group ml="auto">
+        <Group ml="auto" gap="xs" wrap="nowrap">
           <PageSizeSelect
             sizeKey={isList ? "catalogList" : "catalogKind"}
             onChanged={() => void navigate({ search: (prev) => ({ ...prev, page: 1 }) })}
