@@ -247,12 +247,12 @@ export function IconFilterOff(props: IconProps) {
   );
 }
 
-/** 裁切: 两个错开的 L 形. */
+/** 裁切: 两条 L 形交错. */
 export function IconCrop(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M6.6 1.6h2.8v15.4h13v2.8H9.4a2.8 2.8 0 0 1-2.8-2.8V1.6Z" />
-      <path d="M1.6 6.6h2.8v9.2a1 1 0 0 0 1 1h9.4v2.8H5.4a2.8 2.8 0 0 1-2.8-2.8V6.6Z" />
+      <path d="M6.7 1.4h2.6v15.9h13.3v2.6H6.7V1.4Z" />
+      <path d="M1.4 6.7h15.9v13.3h-2.6V9.3H1.4V6.7Z" />
     </svg>
   );
 }
