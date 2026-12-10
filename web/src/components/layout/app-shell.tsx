@@ -19,7 +19,6 @@ import {
   IconDeviceMobileFilled,
   IconFileTextFilled,
   IconFoldersFilled,
-  IconLanguage,
   IconListDetailsFilled,
   IconMoonFilled,
   IconMovieFilled,
@@ -230,13 +229,15 @@ function NavItemLink({
   );
 }
 
-function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
+/** 顶栏右侧: 主题 + 设置菜单. 语言、客户端设置与仓库入口收进菜单, 不给顶栏堆一排图标. */
+function TopRightActions({ shellAvailable }: { shellAvailable: boolean }) {
+  const { t, i18n } = useTranslation("common");
   const theme = useUIStore((s) => s.theme);
   const setTheme = useUIStore((s) => s.setTheme);
-  const { t } = useTranslation("common");
-
-  const next = theme === "light" ? "dark" : theme === "dark" ? "auto" : "light";
-  const icon =
+  const setLanguage = useUIStore((s) => s.setLanguage);
+  const navigate = useNavigate();
+  const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "auto" : "light";
+  const themeIcon =
     theme === "light" ? (
       <IconSunFilled size={17} />
     ) : theme === "dark" ? (
@@ -246,72 +247,70 @@ function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
     );
 
   return (
-    <Tooltip label={t(`theme.${theme}`)}>
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        size={32}
-        onClick={() => setTheme(next)}
-        aria-label={t(`theme.${theme}`)}
-        hidden={iconOnly ? false : undefined}
-      >
-        {icon}
-      </ActionIcon>
-    </Tooltip>
-  );
-}
-
-function LanguageMenu() {
-  const { t, i18n } = useTranslation("common");
-  const setLanguage = useUIStore((s) => s.setLanguage);
-
-  return (
-    <Menu position="bottom-end" shadow="md">
-      <Menu.Target>
-        <ActionIcon variant="subtle" color="gray" size={32} aria-label="language">
-          <IconLanguage size={17} />
+    <>
+      <Tooltip label={t(`theme.${theme}`)}>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          size={32}
+          onClick={() => setTheme(nextTheme)}
+          aria-label={t(`theme.${theme}`)}
+        >
+          {themeIcon}
         </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item
-          onClick={() => {
-            setLanguage("zh-CN");
-            void i18n.changeLanguage("zh-CN");
-          }}
-        >
-          {t("language.zh-CN")}
-        </Menu.Item>
-        <Menu.Item
-          onClick={() => {
-            setLanguage("en");
-            void i18n.changeLanguage("en");
-          }}
-        >
-          {t("language.en")}
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
-  );
-}
-
-/** 客户端设置入口: 服务器与登录态属于客户端, 不并入服务端配置. 只在壳内渲染 (判据见 lib/shell.ts). */
-function ClientSettingsLink({ available }: { available: boolean }) {
-  const { t } = useTranslation("common");
-  const navigate = useNavigate();
-  if (!available) return null;
-
-  return (
-    <Tooltip label={t("nav.client")}>
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        size={32}
-        onClick={() => void navigate({ to: "/client" })}
-        aria-label={t("nav.client")}
-      >
-        <IconDeviceMobileFilled size={17} />
-      </ActionIcon>
-    </Tooltip>
+      </Tooltip>
+      <Menu position="bottom-end" shadow="md" width={200}>
+        <Menu.Target>
+          <ActionIcon variant="subtle" color="gray" size={32} aria-label={t("nav.settings")}>
+            <IconSettingsFilled size={17} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<IconSettingsFilled size={15} />}
+            onClick={() => void navigate({ to: "/settings" })}
+          >
+            {t("nav.settings")}
+          </Menu.Item>
+          {shellAvailable && (
+            <Menu.Item
+              leftSection={<IconDeviceMobileFilled size={15} />}
+              onClick={() => void navigate({ to: "/client" })}
+            >
+              {t("nav.client")}
+            </Menu.Item>
+          )}
+          <Menu.Divider />
+          <Menu.Label>{t("language.label")}</Menu.Label>
+          <Menu.Item
+            onClick={() => {
+              setLanguage("zh-CN");
+              void i18n.changeLanguage("zh-CN");
+            }}
+          >
+            {t("language.zh-CN")}
+          </Menu.Item>
+          <Menu.Item
+            onClick={() => {
+              setLanguage("en");
+              void i18n.changeLanguage("en");
+            }}
+          >
+            {t("language.en")}
+          </Menu.Item>
+          <Menu.Divider />
+          <Menu.Item
+            component="a"
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            leftSection={<IconBrandGithubFilled size={15} />}
+          >
+            {t("about.github")}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </>
   );
 }
 
@@ -523,37 +522,19 @@ export function AppShellLayout(): ReactNode {
             </Link>
             <HeaderSearch />
             <div className={classes.topRight}>
-              <ActionIcon
-                component={Link}
-                to="/meta"
-                variant="subtle"
-                color="gray"
-                size={32}
-                className={classes.mobileSearch}
-                aria-label={t("nav.meta")}
-              >
-                <IconSearchFilled size={17} />
-              </ActionIcon>
-              <span className={classes.actionLanguage}>
-                <LanguageMenu />
-              </span>
-              <ThemeToggle iconOnly />
-              <span className={classes.actionGithub}>
-                <GithubLink />
-              </span>
-              <ClientSettingsLink available={shell != null} />
-              <Tooltip label={t("nav.settings")}>
+              <span className={classes.mobileSearch}>
                 <ActionIcon
                   component={Link}
-                  to="/settings"
+                  to="/meta"
                   variant="subtle"
                   color="gray"
                   size={32}
-                  aria-label={t("nav.settings")}
+                  aria-label={t("nav.meta")}
                 >
-                  <IconSettingsFilled size={17} />
+                  <IconSearchFilled size={17} />
                 </ActionIcon>
-              </Tooltip>
+              </span>
+              <TopRightActions shellAvailable={shell != null} />
             </div>
           </header>
 
