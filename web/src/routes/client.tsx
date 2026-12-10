@@ -1,7 +1,8 @@
-import { Stack, Text, Title } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
+import { PageHead } from "@/components/layout/page-head";
 import { ClientSettings } from "@/components/shell/client-settings";
 import { shellEnvironment } from "@/lib/shell";
 
@@ -12,7 +13,7 @@ function ClientSettingsPage() {
   const { t } = useTranslation("settings");
   return (
     <Stack gap="md" pb={160}>
-      <Title order={2}>{t("client.title")}</Title>
+      <PageHead group="settings" title={t("client.title")} />
       {shellEnvironment() ? (
         <ClientSettings />
       ) : (
