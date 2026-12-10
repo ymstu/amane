@@ -1,30 +1,19 @@
 import { PageHead } from "@/components/layout/page-head";
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Group,
-  Loader,
-  Modal,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import { Button, Checkbox, Group, Modal, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { IconBookmark, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   batchSavedQueriesMutation,
   createSavedQueryMutation,
+  getSavedQueryResultOptions,
   listSavedQueriesOptions,
   updateSavedQueryMutation,
 } from "@/client/@tanstack/react-query.gen";
 import type { SavedQueryEntity, SavedQueryResponse } from "@/client/types.gen";
-import { EnumToggle } from "@/components/common/enum-toggle";
 import { SavedQueryCard } from "@/components/saved-query/saved-query-card";
 import {
   emptySavedQueryForm,
@@ -43,9 +32,7 @@ import { confirm } from "@/lib/confirm";
 import { SAVED_QUERY_ENTITIES } from "@/lib/exhaustive-maps";
 import { SAVED_QUERY_ENTITY_LABEL_KEY } from "@/lib/saved-query/display";
 import { downloadSavedQueryResult } from "@/lib/saved-query/download";
-
-/** 与插件页 / 网络检测页同宽. */
-const PAGE_MAX_WIDTH = 1120;
+import classes from "./saved-queries.module.css";
 
 type EntityFilter = SavedQueryEntity | "all";
 
@@ -68,18 +55,42 @@ function SavedQueriesPage() {
 
   // 本页只管理已保留的预设; 会话内的临时预设留在会话页查看.
   const listQuery = useQuery(listSavedQueriesOptions({ query: { persisted_only: true } }));
-  const items = listQuery.data?.items ?? [];
+  const items = useMemo(() => listQuery.data?.items ?? [], [listQuery.data]);
 
   const needle = search.trim().toLowerCase();
-  const visible = items.filter((query) => {
-    if (entityFilter !== "all" && query.entity !== entityFilter) return false;
-    if (needle === "") return true;
-    return (
-      query.name.toLowerCase().includes(needle) || query.description.toLowerCase().includes(needle)
-    );
-  });
+  const visible = useMemo(
+    () =>
+      items.filter((query) => {
+        if (entityFilter !== "all" && query.entity !== entityFilter) return false;
+        if (needle === "") return true;
+        return (
+          query.name.toLowerCase().includes(needle) ||
+          query.description.toLowerCase().includes(needle)
+        );
+      }),
+    [entityFilter, items, needle],
+  );
   const visibleIds = visible.map((query) => query.id);
   const allVisibleSelected = selection.isAllSelected(visibleIds);
+
+  // 结果数是真实查询的 total; 每个可见预设各取一页 (limit 1) 用于列表展示.
+  const countQueries = useQueries({
+    queries: visible.map((query) => ({
+      ...getSavedQueryResultOptions({ path: { query_id: query.id }, query: { limit: 1 } }),
+      staleTime: 60_000,
+      retry: false,
+    })),
+  });
+  const hitCounts = new Map(
+    visible.map((query, index) => [query.id, countQueries[index]?.data?.total] as const),
+  );
+
+  function entityCount(entity: EntityFilter): number {
+    if (entity === "all") {
+      return items.length;
+    }
+    return items.filter((query) => query.entity === entity).length;
+  }
 
   function invalidateLists() {
     void queryClient.invalidateQueries({ queryKey: [{ _id: "listSavedQueries" }] });
@@ -180,33 +191,41 @@ function SavedQueriesPage() {
   const editDisabled = !editDirty || !isSavedQueryFormSubmittable(editForm);
 
   return (
-    <Stack gap="md" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
-      <Group justify="space-between" align="center" wrap="wrap">
-        <PageHead group="browse" title={t("title")} />
-        <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
-          {t("newPreset")}
-        </Button>
-      </Group>
-
-      <TextInput
-        value={search}
-        onChange={(e) => setSearch(e.currentTarget.value)}
-        placeholder={t("searchPlaceholder")}
-        leftSection={<IconSearch size={16} />}
+    <Stack gap="md" className={classes.page} w="100%">
+      <PageHead
+        group="browse"
+        title={t("title")}
+        count={t("pageCount", { count: items.length })}
+        description={t("pageDescription")}
+        actions={
+          <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
+            {t("newPreset")}
+          </Button>
+        }
       />
 
-      <Group gap="xs" wrap="wrap">
-        <EnumToggle
-          options={ENTITY_FILTERS}
-          value={entityFilter}
-          onChange={setEntityFilter}
-          getLabel={(entity) =>
-            entity === "all" ? t("filterAll") : t(SAVED_QUERY_ENTITY_LABEL_KEY[entity])
-          }
+      <div className={classes.toolbar}>
+        <TextInput
+          className={classes.search}
+          value={search}
+          onChange={(e) => setSearch(e.currentTarget.value)}
+          placeholder={t("searchPlaceholder")}
+          leftSection={<IconSearch size={16} />}
         />
-      </Group>
-
-      <Group gap="sm" wrap="wrap" align="center">
+        {ENTITY_FILTERS.map((entity) => (
+          <Button
+            key={entity}
+            className={classes.chip}
+            variant="default"
+            radius="xl"
+            data-active={entityFilter === entity}
+            onClick={() => setEntityFilter(entity)}
+          >
+            {entity === "all" ? t("filterAll") : t(SAVED_QUERY_ENTITY_LABEL_KEY[entity])}
+            <span className={classes.chipCount}>{entityCount(entity)}</span>
+          </Button>
+        ))}
+        <span className={classes.grow} />
         <Checkbox
           size="sm"
           checked={allVisibleSelected}
@@ -227,57 +246,96 @@ function SavedQueriesPage() {
             >
               {t("batchDelete")}
             </Button>
-            <Badge size="sm" variant="light" tt="none">
+            <span className={classes.selectedCount}>
               {t("common:batch.selected", { count: selection.selectedIds.length })}
-            </Badge>
+            </span>
           </>
         )}
-      </Group>
+      </div>
 
-      {listQuery.isPending && (
-        <Group justify="center" py="xl">
-          <Loader size="sm" />
-        </Group>
-      )}
+      <div className={classes.panel}>
+        <div className={classes.head}>
+          <span />
+          <span>{t("columns.preset")}</span>
+          <span>{t("columns.entity")}</span>
+          <span className={classes.count}>{t("columns.results")}</span>
+          <span className={classes.updated}>{t("columns.updated")}</span>
+          <span className={classes.end}>{t("columns.actions")}</span>
+        </div>
 
-      {listQuery.isError && (
-        <Text c="red" size="sm">
-          {t("loadFailed")}
-        </Text>
-      )}
+        {listQuery.isPending && (
+          <Stack gap={0}>
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className={classes.skeletonRow}>
+                <Skeleton h={18} />
+              </div>
+            ))}
+          </Stack>
+        )}
 
-      {!listQuery.isPending && !listQuery.isError && items.length === 0 && (
-        <Text c="dimmed" size="sm" ta="center" py="xl">
-          {t("empty")}
-        </Text>
-      )}
+        {listQuery.isError && (
+          <div className={classes.empty}>
+            <Text c="red" size="sm">
+              {t("loadFailed")}
+            </Text>
+          </div>
+        )}
 
-      {!listQuery.isPending && !listQuery.isError && items.length > 0 && visible.length === 0 && (
-        <Text c="dimmed" size="sm" ta="center" py="xl">
-          {t("emptyFiltered")}
-        </Text>
-      )}
+        {!listQuery.isPending && !listQuery.isError && items.length === 0 && (
+          <div className={classes.empty}>
+            <span className={classes.emptyIcon}>
+              <IconBookmark size={18} />
+            </span>
+            <span className={classes.emptyTitle}>{t("empty")}</span>
+            <span className={classes.emptyHint}>{t("emptyHint")}</span>
+            <Button
+              size="sm"
+              leftSection={<IconPlus size={14} />}
+              onClick={() => setCreateOpen(true)}
+            >
+              {t("newPreset")}
+            </Button>
+          </div>
+        )}
 
-      {visible.length > 0 && (
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-          {visible.map((query) => (
-            <SavedQueryCard
-              key={query.id}
-              query={query}
-              selected={selection.selected.has(query.id)}
-              onToggleSelect={() => selection.toggleOne(query.id)}
-              onDownload={() =>
-                void downloadSavedQueryResult(query.id, t("common:toast.operationFailed"))
-              }
-              onEdit={() => {
-                setEditing(query);
-                setEditForm(savedQueryFormFromResponse(query));
+        {!listQuery.isPending && !listQuery.isError && items.length > 0 && visible.length === 0 && (
+          <div className={classes.empty}>
+            <span className={classes.emptyIcon}>
+              <IconSearch size={18} />
+            </span>
+            <span className={classes.emptyTitle}>{t("emptyFiltered")}</span>
+            <span className={classes.emptyHint}>{t("emptyFilteredHint")}</span>
+            <Button
+              size="sm"
+              variant="default"
+              onClick={() => {
+                setSearch("");
+                setEntityFilter("all");
               }}
-              onDelete={() => void handleDelete(query)}
-            />
-          ))}
-        </SimpleGrid>
-      )}
+            >
+              {t("clearFilters")}
+            </Button>
+          </div>
+        )}
+
+        {visible.map((query) => (
+          <SavedQueryCard
+            key={query.id}
+            query={query}
+            hitCount={hitCounts.get(query.id)}
+            selected={selection.selected.has(query.id)}
+            onToggleSelect={() => selection.toggleOne(query.id)}
+            onDownload={() =>
+              void downloadSavedQueryResult(query.id, t("common:toast.operationFailed"))
+            }
+            onEdit={() => {
+              setEditing(query);
+              setEditForm(savedQueryFormFromResponse(query));
+            }}
+            onDelete={() => void handleDelete(query)}
+          />
+        ))}
+      </div>
 
       <Modal
         opened={createOpen}

@@ -1,13 +1,25 @@
 {
   "title": "Saved queries",
+  "pageDescription": "Save frequent filters as presets; the library and agent share the same conditions.",
+  "pageCount": "{{count}} presets",
   "newPreset": "New preset",
   "editPreset": "Edit preset",
   "searchPlaceholder": "Search name or description",
   "filterAll": "All",
   "selectAll": "Select all",
   "empty": "No presets yet. Chat with Amane and choose “Keep preset”",
+  "emptyHint": "Create a preset to pin the filters you use most.",
   "emptyFiltered": "No saved queries match the filters",
+  "emptyFilteredHint": "Try another search term or entity type.",
+  "clearFilters": "Clear filters",
   "loadFailed": "Failed to load saved queries",
+  "columns": {
+    "preset": "Preset",
+    "entity": "Type",
+    "results": "Results",
+    "updated": "Updated",
+    "actions": "Actions"
+  },
   "fieldName": "Name",
   "fieldNamePlaceholder": "e.g. High-rated unsorted",
   "fieldDescription": "Description",
@@ -45,5 +57,7 @@
   "dataPageFailed": "Failed to load result rows",
   "dataPageEmpty": "Query returned no rows",
   "updatedAt": "Updated {{time}}",
-  "justNow": "just now"
+  "justNow": "just now",
+  "pageCount_one": "{{count}} preset",
+  "pageCount_other": "{{count}} presets"
 }
