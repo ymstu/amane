@@ -67,7 +67,7 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 `style` 与 `mx="auto"` 并用时必须同时给 `w="100%"`: 外层是 flex 列容器时, `margin-inline: auto` 会取消拉伸, 元素宽度塌缩为内容宽.
 
-导航栏在 `sm` (768px) 折叠, 页面内部布局 (三列标题行、并排分栏、内容侧栏) 一律用 `md` (992px): 768px 上导航栏刚展开, 内容宽度反而收窄. 新增断点只允许落在 `base` 至 `md`, `lg` 以上是已验收的宽屏基线, 不得改动.
+壳是自绘布局 (`components/layout/app-shell.tsx`), 不用 `AppShell`: 侧栏悬浮于窗口左缘 12px, 顶栏透明, 滚动后由单层 `backdrop-filter` 渐隐出毛玻璃. 内容区高度写进 `--am-shell-main-height`, `APP_SHELL_MAIN_HEIGHT` 只转发该变量. 侧栏在 1200px 收为图标栏, 768px 换成抽屉 + 底部 tab bar; 页面内部布局 (三列标题行、并排分栏、内容侧栏) 一律用 `md` (992px), `lg` 以上是已验收的宽屏基线. 页面不得新增断点.
 
 显隐用 `visibleFrom` / `hiddenFrom`; 必须更换控件形态时用 `useNarrowViewport()` (`hooks/use-narrow-viewport.ts`), 其断点参数必须与同一处显隐用的 `hiddenFrom` 一致 — 不一致会在中间区间同时渲染两套控件. 钉高页面必须让顶栏 chrome 可折叠: 筛选与批量操作在窄屏收进 `Menu` / `Drawer`, 滚动区给出下界, 外层容器纵向可滚动 — 否则表体被压成 0 高且分页被裁掉. 窄屏侧栏统一采用 `routes/feeds.index.tsx` 的 Drawer 范式: 内容侧 `hiddenFrom`, 抽屉与触发按钮取同一断点. HTML5 拖拽排序在触屏设备不可用, 有序列表必须在窄屏提供等价入口.
 
