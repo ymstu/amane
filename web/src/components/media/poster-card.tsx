@@ -1,4 +1,4 @@
-import { AspectRatio, Box, Card, Center, Group, Stack, Text } from "@mantine/core";
+import { AspectRatio, Box, Card, Center, Text } from "@mantine/core";
 import { IconCalendar, IconStar, IconUser } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { memo, useState } from "react";
@@ -11,6 +11,7 @@ import { VrOverlayChip } from "@/components/media/vr-badge";
 import { ageAtRelease } from "@/lib/format-birthday";
 import { formatReleaseYearMonth } from "@/lib/format-release";
 import { DEFAULT_POSTER_RATIO, posterImageUrl, rememberImageRatio } from "@/lib/media/poster-image";
+import classes from "@/components/media/poster-card.module.css";
 
 interface PosterCardProps {
   item: MetadataListItem;
@@ -72,7 +73,13 @@ export const PosterCard = memo(function PosterCard({
       params={{ metadataId: String(item.id) }}
       style={{ textDecoration: "none", color: "inherit", display: "block" }}
     >
-      <Card padding={0} radius="md" withBorder style={{ overflow: "hidden" }}>
+      <Card
+        padding={0}
+        radius="md"
+        withBorder
+        className={classes.card}
+        style={{ overflow: "hidden" }}
+      >
         <Box pos="relative">
           <AspectRatio ratio={imageRatio}>{media}</AspectRatio>
           <FilePhaseOverlay
@@ -85,71 +92,40 @@ export const PosterCard = memo(function PosterCard({
                 </OverlayChip>
               ) : undefined
             }
-            topRight={
-              item.vr || item.score != null ? (
-                <>
-                  {item.vr && <VrOverlayChip />}
-                  {item.score != null && (
-                    <OverlayChip>
-                      <IconStar
-                        size={11}
-                        color="var(--mantine-color-yellow-4)"
-                        fill="var(--mantine-color-yellow-4)"
-                      />
-                      <OverlayChipLabel>{item.score.toFixed(2)}</OverlayChipLabel>
-                    </OverlayChip>
-                  )}
-                </>
-              ) : undefined
-            }
+            topRight={item.vr ? <VrOverlayChip /> : undefined}
             bottomRight={
-              releaseLabel ? (
+              item.score != null ? (
                 <OverlayChip>
-                  <IconCalendar size={12} color="var(--mantine-color-cyan-3)" />
-                  <OverlayChipLabel ff="monospace" lts={0.3}>
-                    {releaseLabel}
-                  </OverlayChipLabel>
+                  <IconStar size={11} color="var(--am-gold)" fill="var(--am-gold)" />
+                  <OverlayChipLabel>{item.score.toFixed(2)}</OverlayChipLabel>
                 </OverlayChip>
               ) : undefined
             }
           />
         </Box>
-        <Stack gap={4} p="xs">
-          <Text size="sm" fw={600} ff="monospace" lineClamp={1}>
+        <Box px="xs" py={8}>
+          <Text className={classes.number} fw={600} ff="monospace" lineClamp={1}>
             {item.number}
           </Text>
           {actorsLabel && (
-            <Group gap={5} wrap="nowrap" align="center" title={actorsLabel}>
-              <Box
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                  width: 18,
-                  height: 18,
-                  borderRadius: "var(--mantine-radius-sm)",
-                  background: "var(--mantine-color-grape-filled)",
-                  color: "var(--mantine-color-white)",
-                }}
-              >
-                <IconUser size={11} stroke={2.2} />
-              </Box>
-              <Text
-                size="xs"
-                fw={600}
-                lineClamp={1}
-                style={{
-                  minWidth: 0,
-                  flex: 1,
-                  color: "light-dark(var(--mantine-color-grape-7), var(--mantine-color-grape-3))",
-                }}
-              >
+            <div className={classes.actors} title={actorsLabel}>
+              <IconUser size={11} stroke={2} style={{ flexShrink: 0 }} />
+              <Text component="span" className={classes.actorsText} lineClamp={1}>
                 {actorsLabel}
               </Text>
-            </Group>
+            </div>
           )}
-        </Stack>
+          {releaseLabel && (
+            <Text component="div" className={classes.meta} mt={3}>
+              <IconCalendar
+                size={11}
+                style={{ verticalAlign: "-1px", marginRight: 4 }}
+                aria-hidden
+              />
+              {releaseLabel}
+            </Text>
+          )}
+        </Box>
       </Card>
     </Link>
   );
