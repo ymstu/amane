@@ -11,7 +11,7 @@
   gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
 }
 
-@media (max-width: 50em) {
+@media (max-width: 61.99em) {
   .facetGrid {
     grid-template-columns: repeat(2, minmax(0, 10rem));
     column-gap: var(--mantine-spacing-sm);

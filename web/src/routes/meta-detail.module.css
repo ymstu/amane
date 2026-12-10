@@ -581,7 +581,7 @@ a.castItem:hover {
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 61.99em) {
   .heroInner {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
@@ -598,7 +598,7 @@ a.castItem:hover {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.99em) {
   .hero {
     margin: -72px -14px 0;
     padding: 72px 14px 20px;

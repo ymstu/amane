@@ -181,7 +181,7 @@
   margin-bottom: 6px;
 }
 
-@media (max-width: 56.24em) {
+@media (max-width: 61.99em) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
