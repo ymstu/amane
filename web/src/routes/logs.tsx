@@ -2,13 +2,11 @@ import { PageHead } from "@/components/layout/page-head";
 import { Badge, Button, Group, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconAlertCircle, IconInfoCircle, IconSearch, IconTrash } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
-import type { ParseKeys } from "i18next";
 import { filter, LiqeError, parse } from "liqe";
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
-import { exhaustiveRecord } from "@/lib/exhaustive";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { LogKvPairs } from "@/components/log/log-kv";
 import { LogRowBreak } from "@/components/log/log-row-break";
@@ -21,6 +19,7 @@ import {
   useLogStore,
 } from "@/stores/logs";
 import { useUIStore } from "@/stores/ui";
+import classes from "@/routes/logs.module.css";
 
 export const Route = createFileRoute("/logs")({ component: LogsPage });
 
@@ -34,14 +33,6 @@ function LogListFooter() {
 }
 
 const LOG_VIRTUOSO_COMPONENTS = { Footer: LogListFooter };
-
-const LEVEL_I18N_KEY = exhaustiveRecord<LogLevel>()({
-  DEBUG: "logs:levels.debug",
-  INFO: "logs:levels.info",
-  WARNING: "logs:levels.warn",
-  ERROR: "logs:levels.error",
-  CRITICAL: "logs:levels.critical",
-} as const satisfies Record<LogLevel, ParseKeys<["logs", "common"]>>);
 
 function matchesText(entry: LogEntry, query: string): boolean {
   try {
@@ -182,31 +173,83 @@ function LogsPage() {
     if (checked) pinLogList(virtuosoRef);
   }
 
+  // 芯片与右栏都读同一份缓冲, 计数与实际可筛出的条数一致; 不另外请求后端.
+  const levelCounts = useMemo(() => {
+    const counts = new Map<LogLevel, number>();
+    for (const entry of entries) {
+      counts.set(entry.level, (counts.get(entry.level) ?? 0) + 1);
+    }
+    return counts;
+  }, [entries]);
+
+  const sources = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of entries) {
+      counts.set(entry.source, (counts.get(entry.source) ?? 0) + 1);
+    }
+    return [...counts.entries()].toSorted((left, right) => right[1] - left[1]).slice(0, 8);
+  }, [entries]);
+
+  function filterBySource(source: string) {
+    setQuery(`source:"${source}"`);
+  }
+
   return (
     <Stack gap="md" style={{ height: APP_SHELL_MAIN_HEIGHT, overflow: "hidden" }}>
-      <Group justify="space-between" wrap="wrap" style={{ flexShrink: 0 }}>
-        <PageHead group="ops" title={t("title")} />
-        <Group gap="xs">
-          <Switch
-            label={t("actions.autoScroll")}
-            checked={autoScroll}
-            onChange={(e) => handleAutoScrollChange(e.currentTarget.checked)}
-          />
-          <Button
-            size="xs"
-            variant="light"
-            color="red"
-            leftSection={<IconTrash size={14} />}
-            onClick={clear}
-          >
-            {t("actions.clear")}
-          </Button>
-        </Group>
-      </Group>
+      <PageHead
+        group="ops"
+        title={t("title")}
+        count={t("lineCount", { count: entries.length })}
+        description={t("description")}
+        actions={
+          <Group gap="xs">
+            <Switch
+              label={t("actions.autoScroll")}
+              checked={autoScroll}
+              onChange={(e) => handleAutoScrollChange(e.currentTarget.checked)}
+            />
+            <Button
+              size="xs"
+              variant="light"
+              color="red"
+              leftSection={<IconTrash size={14} />}
+              onClick={clear}
+            >
+              {t("actions.clear")}
+            </Button>
+          </Group>
+        }
+      />
 
-      <Group gap="xs" style={{ flexShrink: 0 }}>
+      <div className={classes.toolbar}>
+        <button
+          type="button"
+          className={classes.chip}
+          data-active={levelFilter.length === 0 || undefined}
+          aria-pressed={levelFilter.length === 0}
+          onClick={() => setLevelFilter([])}
+        >
+          {t("all")}
+          <span className={classes.chipCount}>{entries.length}</span>
+        </button>
+        {LOG_LEVELS.map((level) => {
+          const active = levelFilter.includes(level);
+          return (
+            <button
+              key={level}
+              type="button"
+              className={classes.chip}
+              data-active={active || undefined}
+              aria-pressed={active}
+              onClick={() => toggleLevel(level)}
+            >
+              {level}
+              <span className={classes.chipCount}>{levelCounts.get(level) ?? 0}</span>
+            </button>
+          );
+        })}
         <TextInput
-          flex={1}
+          className={classes.search}
           leftSection={<IconSearch size={16} />}
           placeholder={t("searchPlaceholder")}
           value={query}
@@ -218,40 +261,64 @@ function LogsPage() {
             </Tooltip>
           }
         />
-      </Group>
+      </div>
 
-      <Group gap="xs" style={{ flexShrink: 0 }}>
-        {LOG_LEVELS.map((level) => (
-          <Button
-            key={level}
-            size="xs"
-            variant={levelFilter.includes(level) ? "filled" : "light"}
-            color={logLevelMantineColor(level)}
-            onClick={() => toggleLevel(level)}
-          >
-            {t(LEVEL_I18N_KEY[level])}
-          </Button>
-        ))}
-      </Group>
+      <div className={classes.body}>
+        <div className={classes.panel}>
+          <div className={classes.panelHead}>
+            <span className={classes.live} aria-hidden />
+            <span className={classes.panelTitle}>{t("live")}</span>
+            <span className={classes.panelMeta}>{t("lineCount", { count: filtered.length })}</span>
+          </div>
+          {filtered.length === 0 ? (
+            <div className={classes.empty}>
+              <IconAlertCircle size={16} style={{ opacity: 0.5 }} />
+              <Text c="dimmed" size="sm">
+                {entries.length === 0 ? t("empty") : t("noMatch")}
+              </Text>
+            </div>
+          ) : (
+            <LogVirtuoso data={filtered} autoScroll={autoScroll} virtuosoRef={virtuosoRef} />
+          )}
+        </div>
 
-      <div
-        style={{
-          flex: 1,
-          minHeight: 0,
-          border: "1px solid var(--mantine-color-default-border)",
-          borderRadius: "var(--mantine-radius-md)",
-        }}
-      >
-        {filtered.length === 0 ? (
-          <Group justify="center" py="xl">
-            <IconAlertCircle size={16} style={{ opacity: 0.5 }} />
-            <Text c="dimmed" size="sm">
-              {entries.length === 0 ? t("empty") : t("noMatch")}
-            </Text>
-          </Group>
-        ) : (
-          <LogVirtuoso data={filtered} autoScroll={autoScroll} virtuosoRef={virtuosoRef} />
-        )}
+        <aside className={classes.rail}>
+          <div className={classes.railCard}>
+            <div className={classes.railTitle}>
+              <span>{t("sources.title")}</span>
+              <span>{t("sources.current")}</span>
+            </div>
+            {sources.length === 0 ? (
+              <Text size="xs" c="dimmed" py={6}>
+                {t("sources.empty")}
+              </Text>
+            ) : (
+              sources.map(([source, count]) => (
+                <button
+                  key={source}
+                  type="button"
+                  className={classes.sourceRow}
+                  onClick={() => filterBySource(source)}
+                >
+                  <span className={classes.sourceName}>{source}</span>
+                  <span className={classes.sourceCount}>{count}</span>
+                </button>
+              ))
+            )}
+          </div>
+
+          <div className={classes.railCard}>
+            <div className={classes.railTitle}>
+              <span>{t("syntax.title")}</span>
+            </div>
+            {(["byLevel", "bySource", "fullText", "exclude"] as const).map((key) => (
+              <div key={key} className={classes.syntaxRow}>
+                <code className={classes.syntaxCode}>{t(`syntax.${key}.code`)}</code>
+                <span className={classes.syntaxLabel}>{t(`syntax.${key}.label`)}</span>
+              </div>
+            ))}
+          </div>
+        </aside>
       </div>
     </Stack>
   );

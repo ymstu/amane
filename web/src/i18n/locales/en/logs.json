@@ -1,5 +1,11 @@
 {
   "title": "Logs",
+  "description": "Filter live logs by level, source and keyword",
+  "all": "All",
+  "lineCount": "{{count}} lines",
+  "lineCount_one": "{{count}} line",
+  "lineCount_other": "{{count}} lines",
+  "live": "Live",
   "empty": "No logs",
   "noMatch": "No matching log entries",
   "searchPlaceholder": "level:ERROR AND source:worker",
@@ -9,6 +15,30 @@
     "warn": "Warning",
     "error": "Error",
     "critical": "Critical"
+  },
+  "sources": {
+    "title": "Sources",
+    "current": "Current buffer",
+    "empty": "No sources yet"
+  },
+  "syntax": {
+    "title": "Query syntax",
+    "byLevel": {
+      "code": "level:error",
+      "label": "By level"
+    },
+    "bySource": {
+      "code": "source:feeds",
+      "label": "By source"
+    },
+    "fullText": {
+      "code": "\"timeout\"",
+      "label": "Full text"
+    },
+    "exclude": {
+      "code": "-level:debug",
+      "label": "Exclude"
+    }
   },
   "actions": {
     "autoScroll": "Auto Scroll",

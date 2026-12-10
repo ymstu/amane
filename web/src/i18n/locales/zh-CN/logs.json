@@ -1,5 +1,9 @@
 {
   "title": "日志",
+  "description": "按级别、来源与关键词过滤实时日志",
+  "all": "全部",
+  "lineCount": "{{count}} 行",
+  "live": "实时",
   "empty": "暂无日志",
   "noMatch": "没有匹配的日志条目",
   "searchPlaceholder": "level:ERROR AND source:worker",
@@ -9,6 +13,30 @@
     "warn": "警告",
     "error": "错误",
     "critical": "严重"
+  },
+  "sources": {
+    "title": "来源",
+    "current": "当前缓冲",
+    "empty": "暂无来源"
+  },
+  "syntax": {
+    "title": "查询语法",
+    "byLevel": {
+      "code": "level:error",
+      "label": "按级别"
+    },
+    "bySource": {
+      "code": "source:feeds",
+      "label": "按来源"
+    },
+    "fullText": {
+      "code": "\"timeout\"",
+      "label": "全文匹配"
+    },
+    "exclude": {
+      "code": "-level:debug",
+      "label": "排除"
+    }
   },
   "actions": {
     "autoScroll": "自动滚动",
