@@ -1,52 +1,46 @@
 import {
   ActionIcon,
-  AppShell,
   Box,
   Burger,
-  Divider,
+  Drawer,
   Group,
   Menu,
-  NavLink,
-  ScrollArea,
-  Text,
+  Stack,
   TextInput,
-  Title,
   Tooltip,
+  UnstyledButton,
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
-  IconBook,
-  IconBookmark,
+  IconArticleFilled,
+  IconBookFilled,
+  IconBookmarkFilled,
   IconBrandGithub,
-  IconCategory,
-  IconClock,
-  IconDeviceMobile,
-  IconFileText,
-  IconFolders,
+  IconCategoryFilled,
+  IconClockFilled,
+  IconDeviceMobileFilled,
+  IconFileTextFilled,
+  IconFoldersFilled,
   IconLanguage,
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarLeftExpand,
-  IconListDetails,
-  IconListTree,
-  IconMessageChatbot,
-  IconMoonStars,
-  IconMovie,
-  IconPuzzle,
-  IconRss,
+  IconListDetailsFilled,
+  IconMessageChatbotFilled,
+  IconMoonFilled,
+  IconMovieFilled,
+  IconPuzzleFilled,
   IconSearch,
-  IconSettings,
-  IconSun,
+  IconSettingsFilled,
+  IconSitemapFilled,
+  IconSunFilled,
   IconSunMoon,
-  IconUsers,
-  IconWorldSearch,
+  IconUserFilled,
+  IconWorldFilled,
   type Icon,
 } from "@tabler/icons-react";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_SHELL_HEADER_HEIGHT } from "@/components/layout/app-shell-metrics";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
+import classes from "@/components/layout/app-shell.module.css";
 import { VersionMenu } from "@/components/layout/version-menu";
 import { APP_NAME, GITHUB_URL } from "@/lib/app";
 import { navItemClick } from "@/lib/nav-defaults";
@@ -56,8 +50,25 @@ import { useUIStore } from "@/stores/ui";
 
 type CommonKey = ParseKeys<"common">;
 
+/** 侧栏条目的字面量目标: 交给 Link 的类型收窄, 不把路径退化成 string. */
+type NavTo =
+  | "/"
+  | "/meta"
+  | "/actors"
+  | "/catalog"
+  | "/feeds"
+  | "/saved-queries"
+  | "/libraries"
+  | "/plugins"
+  | "/feeds/sources"
+  | "/manual"
+  | "/tasks"
+  | "/schedules"
+  | "/logs"
+  | "/network";
+
 interface NavItem {
-  to: string;
+  to: NavTo;
   labelKey: CommonKey;
   icon: Icon;
   end?: boolean;
@@ -74,32 +85,32 @@ const NAV_GROUPS: NavGroup[] = [
     key: "browse",
     labelKey: "nav.groups.browse",
     items: [
-      { to: "/", labelKey: "nav.agent", icon: IconMessageChatbot },
-      { to: "/meta", labelKey: "nav.meta", icon: IconMovie },
-      { to: "/actors", labelKey: "nav.actors", icon: IconUsers },
-      { to: "/catalog", labelKey: "nav.catalog", icon: IconCategory },
-      { to: "/feeds", labelKey: "nav.feeds", icon: IconRss, end: true },
-      { to: "/saved-queries", labelKey: "nav.savedQueries", icon: IconBookmark },
+      { to: "/", labelKey: "nav.agent", icon: IconMessageChatbotFilled },
+      { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
+      { to: "/actors", labelKey: "nav.actors", icon: IconUserFilled },
+      { to: "/catalog", labelKey: "nav.catalog", icon: IconCategoryFilled },
+      { to: "/feeds", labelKey: "nav.feeds", icon: IconArticleFilled, end: true },
+      { to: "/saved-queries", labelKey: "nav.savedQueries", icon: IconBookmarkFilled },
     ],
   },
   {
     key: "manage",
     labelKey: "nav.groups.manage",
     items: [
-      { to: "/libraries", labelKey: "nav.libraries", icon: IconFolders },
-      { to: "/plugins", labelKey: "nav.plugins", icon: IconPuzzle },
-      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconListTree },
-      { to: "/manual", labelKey: "nav.manual", icon: IconBook },
+      { to: "/libraries", labelKey: "nav.libraries", icon: IconFoldersFilled },
+      { to: "/plugins", labelKey: "nav.plugins", icon: IconPuzzleFilled },
+      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconSitemapFilled },
+      { to: "/manual", labelKey: "nav.manual", icon: IconBookFilled },
     ],
   },
   {
     key: "ops",
     labelKey: "nav.groups.ops",
     items: [
-      { to: "/tasks", labelKey: "nav.tasks", icon: IconListDetails },
-      { to: "/schedules", labelKey: "nav.schedules", icon: IconClock },
-      { to: "/logs", labelKey: "nav.logs", icon: IconFileText },
-      { to: "/network", labelKey: "nav.networkCheck", icon: IconWorldSearch },
+      { to: "/tasks", labelKey: "nav.tasks", icon: IconListDetailsFilled },
+      { to: "/schedules", labelKey: "nav.schedules", icon: IconClockFilled },
+      { to: "/logs", labelKey: "nav.logs", icon: IconFileTextFilled },
+      { to: "/network", labelKey: "nav.networkCheck", icon: IconWorldFilled },
     ],
   },
 ];
@@ -110,26 +121,54 @@ function isNavActive(pathname: string, to: string, end = false): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-function NavItemLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+/**
+ * 侧栏 / 抽屉 / 底部 tab 共用的导航条目.
+ *
+ * 列表条目携带该页的默认参数: 入口地址不残留搜索词、页码与 agent 深链 (理由见 lib/nav-defaults.ts).
+ * 路由参数类型各不相同, 因此按 `to` 分支给字面量目标.
+ */
+function NavItemLink({
+  item,
+  onNavigate,
+  compact = false,
+}: {
+  item: NavItem;
+  onNavigate?: () => void;
+  compact?: boolean;
+}) {
   const { t } = useTranslation("common");
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const listDefaults = useUIStore((state) => state.listDefaults);
   const Icon = item.icon;
-  const shell = {
-    label: t(item.labelKey),
-    leftSection: <Icon size={18} stroke={1.6} />,
-    active: isNavActive(pathname, item.to, item.end),
-    variant: "filled" as const,
-    style: { borderRadius: "var(--mantine-radius-md)" },
+  const label = t(item.labelKey);
+  const active = isNavActive(pathname, item.to, item.end);
+
+  const shared = {
+    className: classes.navItem,
+    "data-active": active || undefined,
+    "data-label": label,
+    "aria-label": label,
+    onClick: onNavigate,
   };
-  // 列表条目携带该页的默认参数: 入口地址不残留搜索词、页码与 agent 深链.
-  // 路由的参数类型各不相同, 因此按 `to` 分支给字面量目标. 分类入口是种类索引页, 没有可承载的参数.
+
+  if (compact) {
+    return (
+      <Link
+        to={item.to}
+        {...shared}
+        activeOptions={item.end ? { exact: true, includeSearch: false } : undefined}
+      >
+        <Icon size={17} />
+      </Link>
+    );
+  }
+
   if (item.to === "/meta") {
     return (
-      <NavLink
-        component={Link}
+      <Link
         to="/meta"
+        {...shared}
         onClick={(event) =>
           navItemClick(
             event,
@@ -137,15 +176,17 @@ function NavItemLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => v
             () => void navigate({ to: "/meta", search: listDefaults.meta ?? {} }),
           )
         }
-        {...shell}
-      />
+      >
+        <Icon size={17} />
+        <span>{label}</span>
+      </Link>
     );
   }
   if (item.to === "/actors") {
     return (
-      <NavLink
-        component={Link}
+      <Link
         to="/actors"
+        {...shared}
         onClick={(event) =>
           navItemClick(
             event,
@@ -153,15 +194,17 @@ function NavItemLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => v
             () => void navigate({ to: "/actors", search: listDefaults.actors ?? {} }),
           )
         }
-        {...shell}
-      />
+      >
+        <Icon size={17} />
+        <span>{label}</span>
+      </Link>
     );
   }
   if (item.to === "/feeds") {
     return (
-      <NavLink
-        component={Link}
+      <Link
         to="/feeds"
+        {...shared}
         onClick={(event) =>
           navItemClick(
             event,
@@ -169,23 +212,26 @@ function NavItemLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => v
             () => void navigate({ to: "/feeds", search: listDefaults.feeds ?? {} }),
           )
         }
-        {...shell}
         activeOptions={{ exact: true, includeSearch: false }}
-      />
+      >
+        <Icon size={17} />
+        <span>{label}</span>
+      </Link>
     );
   }
   return (
-    <NavLink
-      component={Link}
+    <Link
       to={item.to}
-      onClick={onNavigate}
-      {...shell}
+      {...shared}
       activeOptions={item.end ? { exact: true, includeSearch: false } : undefined}
-    />
+    >
+      <Icon size={17} />
+      <span>{label}</span>
+    </Link>
   );
 }
 
-function ThemeToggle() {
+function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
   const theme = useUIStore((s) => s.theme);
   const setTheme = useUIStore((s) => s.setTheme);
   const { t } = useTranslation("common");
@@ -193,23 +239,26 @@ function ThemeToggle() {
   const next = theme === "light" ? "dark" : theme === "dark" ? "auto" : "light";
   const icon =
     theme === "light" ? (
-      <IconSun size={18} />
+      <IconSunFilled size={17} />
     ) : theme === "dark" ? (
-      <IconMoonStars size={18} />
+      <IconMoonFilled size={17} />
     ) : (
-      <IconSunMoon size={18} />
+      <IconSunMoon size={17} />
     );
 
   return (
-    <HintedActionIcon
-      variant="subtle"
-      color="gray"
-      size="lg"
-      onClick={() => setTheme(next)}
-      label={t(`theme.${theme}`)}
-    >
-      {icon}
-    </HintedActionIcon>
+    <Tooltip label={t(`theme.${theme}`)}>
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size={32}
+        onClick={() => setTheme(next)}
+        aria-label={t(`theme.${theme}`)}
+        hidden={iconOnly ? false : undefined}
+      >
+        {icon}
+      </ActionIcon>
+    </Tooltip>
   );
 }
 
@@ -220,8 +269,8 @@ function LanguageMenu() {
   return (
     <Menu position="bottom-end" shadow="md">
       <Menu.Target>
-        <ActionIcon variant="subtle" color="gray" size="lg" aria-label="language">
-          <IconLanguage size={18} />
+        <ActionIcon variant="subtle" color="gray" size={32} aria-label="language">
+          <IconLanguage size={17} />
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
@@ -246,113 +295,28 @@ function LanguageMenu() {
   );
 }
 
-/**
- * 客户端设置入口: 服务器与登录态属于客户端, 不并入服务端配置. 只在壳内渲染 (判据见 lib/shell.ts).
- */
+/** 客户端设置入口: 服务器与登录态属于客户端, 不并入服务端配置. 只在壳内渲染 (判据见 lib/shell.ts). */
 function ClientSettingsLink({ available }: { available: boolean }) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   if (!available) return null;
 
   return (
-    <HintedActionIcon
-      variant="subtle"
-      color={isNavActive(pathname, "/client") ? "brand" : "gray"}
-      size="lg"
-      onClick={() => void navigate({ to: "/client" })}
-      label={t("nav.client")}
-    >
-      <IconDeviceMobile size={18} />
-    </HintedActionIcon>
+    <Tooltip label={t("nav.client")}>
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size={32}
+        onClick={() => void navigate({ to: "/client" })}
+        aria-label={t("nav.client")}
+      >
+        <IconDeviceMobileFilled size={17} />
+      </ActionIcon>
+    </Tooltip>
   );
 }
 
-function ConnectionIndicator() {
-  const status = useConnectionStore((s) => s.status);
-  const { t } = useTranslation("common");
-  const color = status === "connected" ? "teal" : status === "reconnecting" ? "yellow" : "red";
-  const labelKey =
-    status === "connected"
-      ? "status.connected"
-      : status === "reconnecting"
-        ? "status.reconnecting"
-        : "status.disconnected";
-
-  return (
-    <HintedActionIcon variant="subtle" color="gray" size="lg" label={t(labelKey)}>
-      <Box
-        w={10}
-        h={10}
-        bg={`${color}.5`}
-        style={{
-          borderRadius: "50%",
-          boxShadow:
-            status === "reconnecting" ? `0 0 0 3px var(--mantine-color-${color}-2)` : undefined,
-        }}
-      />
-    </HintedActionIcon>
-  );
-}
-
-function HeaderSearch() {
-  const { t } = useTranslation("metadata");
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [value, setValue] = useState("");
-
-  // 快捷入口: 已在片库页时隐藏, 避免与页内搜索重复
-  if (location.pathname === "/meta" || location.pathname.startsWith("/meta/")) {
-    return <div style={{ flex: 1, minWidth: 0 }} />;
-  }
-
-  return (
-    // 窄屏顶栏放不下搜索框, 入口回退到片库页内搜索.
-    <Box
-      component="form"
-      visibleFrom="sm"
-      style={{ flex: 1, minWidth: 0, maxWidth: 480, marginLeft: 24 }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const q = value.trim();
-        setValue("");
-        void navigate({ to: "/meta", search: { q: q || undefined } });
-      }}
-    >
-      <TextInput
-        value={value}
-        onChange={(e) => setValue(e.currentTarget.value)}
-        placeholder={t("search.placeholder")}
-        leftSection={<IconSearch size={16} />}
-        radius="md"
-      />
-    </Box>
-  );
-}
-
-function HeaderBrand() {
-  return (
-    <Group gap={8} wrap="nowrap" align="center">
-      <Link to="/" style={{ textDecoration: "none", color: "inherit", whiteSpace: "nowrap" }}>
-        <Group gap={8} wrap="nowrap" align="center">
-          <img
-            src="/favicon.svg"
-            width={22}
-            height={22}
-            alt=""
-            aria-hidden
-            style={{ display: "block" }}
-          />
-          <Title order={4}>{APP_NAME}</Title>
-        </Group>
-      </Link>
-      {/* 窄屏顶栏只保留品牌与图标动作, 版本号在侧栏内呈现; 不加包装元素, 避免改变宽屏下的行内基线. */}
-      <VersionMenu visibleFrom="sm" />
-    </Group>
-  );
-}
-
-function GithubLink({ visibleFrom }: { visibleFrom?: "sm" }) {
+function GithubLink({ className }: { className?: string }) {
   const { t } = useTranslation("common");
 
   return (
@@ -364,105 +328,285 @@ function GithubLink({ visibleFrom }: { visibleFrom?: "sm" }) {
         rel="noreferrer"
         variant="subtle"
         color="gray"
-        size="lg"
-        visibleFrom={visibleFrom}
+        size={32}
+        className={className}
         aria-label={t("about.github")}
       >
-        <IconBrandGithub size={18} />
+        <IconBrandGithub size={17} />
       </ActionIcon>
     </Tooltip>
+  );
+}
+
+function SidebarStatus() {
+  const status = useConnectionStore((s) => s.status);
+  const { t } = useTranslation("common");
+  const label =
+    status === "connected"
+      ? t("status.connected")
+      : status === "reconnecting"
+        ? t("status.reconnecting")
+        : t("status.disconnected");
+
+  return (
+    <div className={classes.statusCard}>
+      <div className={classes.statusLine}>
+        <span className={classes.dot} data-status={status} />
+        <b>{label}</b>
+      </div>
+      <div className={classes.statusSub}>
+        <span>{t("nav.groups.ops")}</span>
+        <span>WebSocket</span>
+      </div>
+    </div>
+  );
+}
+
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation("common");
+  return (
+    <>
+      <div className={classes.brand}>
+        <img className={classes.brandMark} src="/favicon.svg" alt="" aria-hidden />
+        <Link to="/" className={classes.brandName} onClick={onNavigate}>
+          {APP_NAME}
+        </Link>
+        <span className={classes.brandVersion}>
+          <VersionMenu />
+        </span>
+      </div>
+      <nav className={classes.nav}>
+        {NAV_GROUPS.map((group) => (
+          <div key={group.key} className={classes.navGroup}>
+            <div className={classes.navLabel}>{t(group.labelKey)}</div>
+            {group.items.map((item) => (
+              <NavItemLink key={item.to} item={item} onNavigate={onNavigate} />
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className={classes.sidebarFoot}>
+        <SidebarStatus />
+      </div>
+    </>
+  );
+}
+
+/** 滚动驱动的顶栏毛玻璃: 任意滚动容器 (含钉高页面的内部滚动区) 都能触发, 回到顶部即淡出. */
+function useTopbarFade(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let frame = 0;
+    let last = -1;
+    const publish = (value: number) => {
+      if (value === last) return;
+      last = value;
+      ref.current?.style.setProperty("--tb", value.toFixed(3));
+    };
+    const measure = (target: EventTarget | null) => {
+      const depth =
+        target instanceof HTMLElement && target !== document.documentElement
+          ? target.scrollTop
+          : window.scrollY;
+      publish(Math.max(0, Math.min(1, depth / 140)));
+    };
+    const onScroll = (event: Event) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => measure(event.target));
+    };
+    document.addEventListener("scroll", onScroll, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", onScroll, true);
+    };
+  }, [ref]);
+}
+
+function HeaderSearch() {
+  const { t } = useTranslation("metadata");
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+
+  return (
+    <Box
+      component="form"
+      className={classes.searchForm}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = value.trim();
+        setValue("");
+        void navigate({ to: "/meta", search: { q: q || undefined } });
+      }}
+    >
+      <TextInput
+        value={value}
+        onChange={(e) => setValue(e.currentTarget.value)}
+        placeholder={t("search.placeholder")}
+        leftSection={<IconSearch size={15} />}
+        rightSection={<span className={classes.searchKbd}>⌘ K</span>}
+        rightSectionWidth={46}
+        classNames={{ input: classes.searchInput }}
+        aria-label={t("search.placeholder")}
+      />
+    </Box>
+  );
+}
+
+function BottomTabs({ onMore }: { onMore: () => void }) {
+  const { pathname } = useLocation();
+  const { t } = useTranslation("common");
+  const items: { to: NavTo; labelKey: CommonKey; icon: Icon }[] = [
+    { to: "/", labelKey: "nav.agent", icon: IconMessageChatbotFilled },
+    { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
+    { to: "/actors", labelKey: "nav.actors", icon: IconUserFilled },
+  ];
+
+  return (
+    <nav className={classes.tabbar} aria-label={t("nav.groups.browse")}>
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = isNavActive(pathname, item.to);
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={classes.tabItem}
+            data-active={active || undefined}
+            aria-label={t(item.labelKey)}
+          >
+            <Icon size={19} />
+            <span>{t(item.labelKey)}</span>
+          </Link>
+        );
+      })}
+      <UnstyledButton className={classes.tabItem} onClick={onMore}>
+        <IconCategoryFilled size={19} />
+        <span>{t("nav.groups.manage")}</span>
+      </UnstyledButton>
+    </nav>
   );
 }
 
 export function AppShellLayout(): ReactNode {
   const { t } = useTranslation("common");
   const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] = useDisclosure(false);
-  const desktopCollapsed = useUIStore((s) => s.navbarCollapsed);
-  const toggleDesktop = useUIStore((s) => s.toggleNavbar);
+  const drawerOpen = useDisclosure(false);
+  const rail = useMediaQuery("(max-width: 1200px)");
+  const mobile = useMediaQuery("(max-width: 767px)");
   const shell = shellEnvironment();
+  const topbarRef = useRef<HTMLElement>(null);
+  useTopbarFade(topbarRef);
+
+  // 图标栏模式下条目只留图标, 文字浮层由 CSS (data-label) 渲染, 不给每个条目挂一份 Tooltip.
+  const compact = rail && !mobile;
 
   return (
-    <AppShell
-      header={{ height: APP_SHELL_HEADER_HEIGHT }}
-      navbar={{
-        width: 260,
-        breakpoint: "sm",
-        collapsed: { mobile: !mobileOpened, desktop: desktopCollapsed },
-      }}
-      padding="md"
-    >
-      <AppShell.Header>
-        <Group h="100%" px="md" gap="sm" wrap="nowrap">
-          <Burger opened={mobileOpened} onClick={toggleMobile} hiddenFrom="sm" size="sm" />
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            visibleFrom="sm"
-            onClick={toggleDesktop}
-            aria-label="toggle navbar"
-          >
-            {desktopCollapsed ? (
-              <IconLayoutSidebarLeftExpand size={18} />
-            ) : (
-              <IconLayoutSidebarLeftCollapse size={18} />
-            )}
-          </ActionIcon>
-          <HeaderBrand />
-          <HeaderSearch />
-          <Group ml="auto" gap="xs" wrap="nowrap">
-            <ConnectionIndicator />
-            <ThemeToggle />
-            <LanguageMenu />
-            <ClientSettingsLink available={shell != null} />
-            {/* 窄屏顶栏放不下外链, 该入口收进侧栏底部. */}
-            <GithubLink visibleFrom="sm" />
-          </Group>
-        </Group>
-      </AppShell.Header>
+    <>
+      <div className={classes.shell} style={{ "--tb": 0 } as CSSProperties}>
+        <aside className={classes.sidebar}>
+          <div className={classes.sidebarPanel}>
+            <SidebarContent />
+          </div>
+        </aside>
 
-      <AppShell.Navbar p="sm">
-        <ScrollArea
-          style={{ flex: 1 }}
-          offsetScrollbars
-          // 侧栏滚到尽头时不许把滚动传给底下的页面 (触屏上尤其明显).
-          viewportProps={{ style: { overscrollBehavior: "contain" } }}
-        >
-          {NAV_GROUPS.map((group) => (
-            <div key={group.key} style={{ marginBottom: 16 }}>
-              <Text
-                size="xs"
-                fw={700}
-                c="dimmed"
-                px="xs"
-                mb={4}
-                style={{ textTransform: "uppercase", letterSpacing: 0.5 }}
+        <div className={classes.stage}>
+          <header ref={topbarRef} className={classes.topbar}>
+            <span className={classes.topbarFade} aria-hidden />
+            <Burger
+              opened={mobileOpened}
+              onClick={() => (mobile ? toggleMobile() : drawerOpen[1].open())}
+              className={classes.burger}
+              size="sm"
+              aria-label={t("nav.groups.browse")}
+            />
+            <Link to="/" className={classes.mobileBrand}>
+              <img src="/favicon.svg" alt="" aria-hidden />
+              {APP_NAME}
+            </Link>
+            <HeaderSearch />
+            <div className={classes.topRight}>
+              <ActionIcon
+                component={Link}
+                to="/meta"
+                variant="subtle"
+                color="gray"
+                size={32}
+                className={classes.mobileSearch}
+                aria-label={t("nav.meta")}
               >
-                {t(group.labelKey)}
-              </Text>
-              {group.items.map((item) => (
-                <NavItemLink key={item.to} item={item} onNavigate={closeMobile} />
-              ))}
+                <IconSearch size={17} />
+              </ActionIcon>
+              <span className={classes.actionLanguage}>
+                <LanguageMenu />
+              </span>
+              <ThemeToggle iconOnly />
+              <span className={classes.actionGithub}>
+                <GithubLink />
+              </span>
+              <ClientSettingsLink available={shell != null} />
+              <Tooltip label={t("nav.settings")}>
+                <ActionIcon
+                  component={Link}
+                  to="/settings"
+                  variant="subtle"
+                  color="gray"
+                  size={32}
+                  aria-label={t("nav.settings")}
+                >
+                  <IconSettingsFilled size={17} />
+                </ActionIcon>
+              </Tooltip>
             </div>
-          ))}
-        </ScrollArea>
-        <Divider mb="sm" />
-        <NavItemLink
-          item={{ to: "/settings", labelKey: "nav.settings", icon: IconSettings }}
-          onNavigate={closeMobile}
-        />
-        {/* 窄屏顶栏放不下版本与外链, 收进侧栏底部. */}
-        <Group hiddenFrom="sm" gap="xs" px="xs" pt="sm" wrap="nowrap">
-          <VersionMenu />
-          <Box ml="auto">
-            <GithubLink />
-          </Box>
-        </Group>
-      </AppShell.Navbar>
+          </header>
 
-      <AppShell.Main>
-        <Outlet />
-      </AppShell.Main>
-    </AppShell>
+          <main className={classes.main}>
+            <Outlet />
+          </main>
+        </div>
+      </div>
+
+      <Drawer
+        opened={mobileOpened}
+        onClose={closeMobile}
+        position="left"
+        size={280}
+        title={APP_NAME}
+        hiddenFrom="md"
+      >
+        <Stack gap={0} h="100%">
+          <nav className={classes.nav} style={{ flex: 1 }}>
+            {NAV_GROUPS.map((group) => (
+              <div key={group.key} className={classes.navGroup}>
+                <div className={classes.navLabel}>{t(group.labelKey)}</div>
+                {group.items.map((item) => (
+                  <NavItemLink
+                    key={item.to}
+                    item={item}
+                    onNavigate={closeMobile}
+                    compact={compact}
+                  />
+                ))}
+              </div>
+            ))}
+          </nav>
+          <Group gap="xs" pt="sm">
+            <VersionMenu />
+            <Box ml="auto">
+              <GithubLink />
+            </Box>
+          </Group>
+        </Stack>
+      </Drawer>
+
+      <BottomTabs onMore={drawerOpen[1].open} />
+      <Drawer
+        opened={drawerOpen[0]}
+        onClose={drawerOpen[1].close}
+        position="left"
+        size={280}
+        title={APP_NAME}
+      >
+        <SidebarContent onNavigate={drawerOpen[1].close} />
+      </Drawer>
+    </>
   );
 }

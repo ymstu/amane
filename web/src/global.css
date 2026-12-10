@@ -11,6 +11,192 @@
 }
 
 /*
+  Midnight Screening 的界面 token. Mantine 的组件变量由 theme.ts 映射到同一组取值,
+  这里只放页面级布局与组件之外的配色, 供路由与全局类使用.
+*/
+:root {
+  --am-bg: #0a0a0b;
+  --am-bg-elev: #101012;
+  --am-surface: #141416;
+  --am-surface-2: #1a1a1d;
+  --am-surface-3: #212125;
+  --am-border: #2a2a2e;
+  --am-border-soft: #1e1e21;
+  --am-border-strong: #38383d;
+  --am-text: #f0f0f2;
+  --am-text-2: #a9a9b0;
+  --am-text-3: #6f6f77;
+  --am-blue: #4f8dff;
+  --am-blue-deep: #2f6bdd;
+  --am-blue-glow: rgba(79, 141, 255, 0.32);
+  --am-gold: #e9b86a;
+  --am-green: #4ecb9b;
+  --am-red: #ff6f6f;
+  --am-violet: #a78bfa;
+
+  --mantine-h1-font-size: 1.75rem;
+  --mantine-h1-line-height: 1.15;
+  --mantine-h2-font-size: 1.3125rem;
+  --mantine-h2-line-height: 1.25;
+  --mantine-h3-font-size: 1.125rem;
+  --mantine-h4-font-size: 0.9375rem;
+
+  /* 内容区高度: 视口 - 顶栏 - 上下留白. 断点见下方媒体查询, 统一由 app-shell-metrics.ts 消费. */
+  --am-shell-main-height: calc(var(--amane-vh) - 64px - 62px);
+}
+
+@media (max-width: 1200px) {
+  :root {
+    --am-shell-main-height: calc(var(--amane-vh) - 64px - 56px);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --am-shell-main-height: calc(var(--amane-vh) - 56px - 100px);
+  }
+}
+
+html {
+  background: var(--am-bg);
+}
+
+body {
+  background: var(--am-bg);
+  color: var(--am-text);
+  font-size: 13px;
+  line-height: 1.55;
+  font-feature-settings: "tnum";
+}
+
+::selection {
+  background: rgba(79, 141, 255, 0.3);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2e transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #38383d;
+  background-clip: content-box;
+}
+
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(79, 141, 255, 0.3);
+}
+
+a {
+  color: var(--am-blue);
+}
+
+/* ---------------- 页面标头 ---------------- */
+
+.am-eyebrow {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--am-blue);
+  margin-bottom: 7px;
+}
+
+.am-page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  min-width: 0;
+}
+
+.am-page-title {
+  margin: 0;
+  font-family: var(--mantine-font-family-headings);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--am-text);
+}
+
+.am-page-count {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--am-text-3);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.am-page-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--am-text-3);
+}
+
+.am-page-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------- 面板与标签 ---------------- */
+
+.am-panel {
+  background: linear-gradient(180deg, #17171a 0%, #131315 100%);
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+}
+
+.am-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--am-border-soft);
+}
+
+.am-section-label {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
+}
+
+.am-mono {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
   壳内声明本页自己渲染深浅两套, 使内核不再叠加算法深色 (来由见 docs/dev/android.md).
   桌面浏览器没有这层叠加, 保留 Mantine 按主题给的用色方案.
 */
