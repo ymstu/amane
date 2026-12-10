@@ -47,11 +47,15 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 **播放**: 面板先取来源列表 (不调用插件因此立刻渲染), 流列表按需加载; 两级选择经 `EnumToggle` 平铺, 失败信息条给出重试入口. 来源顺序由用户在插件页 `PlaybackOrderSection` 维护, 面板按它重排, **位置 0 即默认探测的来源**. 详情页的预告片与点播经 `playback-player-lazy.ts` 共用同一份播放器声明, 播放画面只由该播放器渲染; 主机侧契约见 [plugins.md](plugins.md), 手势、全屏与浮层的约定见 `components/media/playback-panel.tsx` 与 `playback-player.tsx` 的文件注释. 画面的右键菜单可把当前进度发成一条评论, 写入入口在播放面板 (播放器不加载评论区的 chunk); 触屏没有右键, **暂停态长按**是它的替代入口, 播放态长按仍是倍速.
 
+## 主题 token
+
+深浅两套只在 `global.css` 的 `:root` 与 `[data-mantine-color-scheme="light"]` 里各定义一次, 其余样式一律取 `--am-*` 变量: 面板底 (`--am-panel`)、悬浮层 (`--am-float`)、hover 提亮方向 (`--am-hover`)、详情页 Hero 的底色与遮罩 (`--am-hero-*`)、顶栏毛玻璃渐变 (`--am-topbar-fade-*`). 在模块 CSS 里写死深色十六进制或在 `theme.ts` 里写死渐变, 会让顶栏的主题按钮切到浅色后仍显示深色面板 — 新增配色时先加变量再加浅色取值, 不要只改一处.
+
 ## 列表分页
 
 **list** 视图与订阅源、库文件表采用 `BrowsePageShell fill`: 标题 / 搜索不滚, 剩余高度交给 children; 视口高度取 `APP_SHELL_MAIN_HEIGHT` (`components/layout/app-shell-metrics.ts`), 不允许再手写一份 calc. `ListToolbar` 是表体壳, **唯一**分页固定于视口底; `grid` / `cloud` 禁止 fill. 分类详情页改用 `PageHead` + 工具栏, 列表与词云共用同一行筛选, 不再套浏览壳.
 
-窄屏 (md 以下) 的 `BrowsePageShell` 只剩一行: 标题 + 视图切换 + 筛选入口, 摘要 / 搜索 / 高级筛选面板 / 附属控件 / 右侧动作全进底部面板; 带高级筛选的列表页必须把面板经 `filterPanel` 槽传入, 不允许把 `<Collapse>` 放进 children — 否则开关与面板会分处两地. 同一批控件只渲染一处: 两个断点各一份会让搜索框在 DOM 里存在两个. `SelectionBar` 无选中时在窄屏整条不渲染; 订阅浏览页的 `FeedReader` 用同一形态.
+窄屏 (md 以下) 的 `BrowsePageShell` 只剩两行: 标题 + 视图切换 + 筛选入口, 以及搜索 + 筛选入口按钮 (搜索是浏览的主入口, 收进面板后每次搜索都要多点一步); 摘要 / 高级筛选面板 / 附属控件 / 右侧动作全进底部面板; 带高级筛选的列表页必须把面板经 `filterPanel` 槽传入, 不允许把 `<Collapse>` 放进 children — 否则开关与面板会分处两地. 同一批控件只渲染一处: 两个断点各一份会让搜索框在 DOM 里存在两个. `SelectionBar` 无选中时在窄屏整条不渲染; 订阅浏览页的 `FeedReader` 用同一形态.
 
 图标按钮的悬浮说明必须经 `HintedActionIcon` (Mantine Tooltip), 不允许 HTML `title`; disabled 控件须再包一层可接收指针事件的元素.
 
