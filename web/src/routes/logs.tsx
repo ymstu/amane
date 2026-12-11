@@ -1,5 +1,15 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Badge, Button, Group, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
+import {
+  Badge,
+  Button,
+  Group,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Tooltip,
+} from "@mantine/core";
 import { IconAlertCircleFilled, IconInfoCircleFilled, IconTrashFilled } from "@tabler/icons-react";
 import { IconDownloadFilled, IconSearchFilled } from "@/components/icons/solid";
 import { createFileRoute } from "@tanstack/react-router";
@@ -61,6 +71,14 @@ function renderLogRow(_index: number, entry: LogEntry) {
  * 宽屏行高约 40px, 200px 相当于未滑过数行仍判定在底部;
  * 窄屏行高随消息换行涨到 100px 以上, 沿用该值会使上滑阅读被 `followOutput` 重新滚到底端.
  */
+type LogRange = "all" | "1h" | "24h";
+
+const LOG_RANGE_MS: Record<LogRange, number | null> = {
+  all: null,
+  "1h": 60 * 60 * 1000,
+  "24h": 24 * 60 * 60 * 1000,
+};
+
 const AT_BOTTOM_THRESHOLD = 200;
 const NARROW_AT_BOTTOM_THRESHOLD = 40;
 
@@ -145,7 +163,30 @@ function LogsPage() {
   const setLevelFilter = useUIStore((s) => s.setLogLevelFilter);
 
   const [query, setQuery] = useState("");
+  const [range, setRange] = useState<LogRange>("all");
   const virtuosoRef = useRef<VirtuosoHandle>(null);
+
+  /**
+   * 时间范围只筛前端缓冲: 日志由 WebSocket 推入, 后端没有按时间查询的接口.
+   * 以缓冲里最新一条为基准, 不用 Date.now() —— 渲染期读时钟会让结果随重渲染漂移.
+   */
+  const ranged = useMemo(() => {
+    const span = LOG_RANGE_MS[range];
+    if (span == null) {
+      return entries;
+    }
+    let newest = 0;
+    for (const entry of entries) {
+      if (entry.timestamp > newest) {
+        newest = entry.timestamp;
+      }
+    }
+    if (newest === 0) {
+      return entries;
+    }
+    const cutoff = newest - span;
+    return entries.filter((entry) => entry.timestamp >= cutoff);
+  }, [entries, range]);
 
   function toggleLevel(level: LogLevel) {
     setLevelFilter(
@@ -157,7 +198,7 @@ function LogsPage() {
 
   const { items: filtered, error: queryError } = useMemo(() => {
     const byLevel =
-      levelFilter.length === 0 ? entries : entries.filter((e) => levelFilter.includes(e.level));
+      levelFilter.length === 0 ? ranged : ranged.filter((e) => levelFilter.includes(e.level));
     const q = query.trim();
     if (!q) return { items: byLevel, error: null };
     try {
@@ -169,7 +210,7 @@ function LogsPage() {
       };
     }
     return { items: byLevel.filter((e) => matchesText(e, q)), error: null };
-  }, [entries, levelFilter, query, t]);
+  }, [ranged, levelFilter, query, t]);
 
   function handleAutoScrollChange(checked: boolean) {
     setAutoScroll(checked);
@@ -179,19 +220,19 @@ function LogsPage() {
   // 芯片与右栏都读同一份缓冲, 计数与实际可筛出的条数一致; 不另外请求后端.
   const levelCounts = useMemo(() => {
     const counts = new Map<LogLevel, number>();
-    for (const entry of entries) {
+    for (const entry of ranged) {
       counts.set(entry.level, (counts.get(entry.level) ?? 0) + 1);
     }
     return counts;
-  }, [entries]);
+  }, [ranged]);
 
   const sources = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const entry of entries) {
+    for (const entry of ranged) {
       counts.set(entry.source, (counts.get(entry.source) ?? 0) + 1);
     }
     return [...counts.entries()].toSorted((left, right) => right[1] - left[1]).slice(0, 8);
-  }, [entries]);
+  }, [ranged]);
 
   function filterBySource(source: string) {
     setQuery(`source:"${source}"`);
@@ -202,7 +243,7 @@ function LogsPage() {
       <PageHead
         group="ops"
         title={t("title")}
-        count={t("lineCount", { count: entries.length })}
+        count={t("lineCount", { count: ranged.length })}
         description={t("description")}
         actions={
           <Group gap="xs">
@@ -236,7 +277,7 @@ function LogsPage() {
       <div className={classes.toolbar}>
         <FilterChip
           label={t("all")}
-          count={entries.length}
+          count={ranged.length}
           active={levelFilter.length === 0}
           onClick={() => setLevelFilter([])}
         />
@@ -261,6 +302,23 @@ function LogsPage() {
               <IconInfoCircleFilled size={16} style={{ opacity: 0.6 }} />
             </Tooltip>
           }
+        />
+        <Select
+          className={classes.range}
+          size="xs"
+          w={150}
+          value={range}
+          allowDeselect={false}
+          aria-label={t("range.label")}
+          data={(["all", "1h", "24h"] as const).map((value) => ({
+            value,
+            label: t(`range.${value}`),
+          }))}
+          onChange={(value) => {
+            if (value != null) {
+              setRange(value as LogRange);
+            }
+          }}
         />
       </div>
 

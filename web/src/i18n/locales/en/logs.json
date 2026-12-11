@@ -47,5 +47,11 @@
   },
   "queryHelp": {
     "fallback": "Plain text input falls back to fuzzy search"
+  },
+  "range": {
+    "label": "Time range",
+    "all": "All time",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
   }
 }

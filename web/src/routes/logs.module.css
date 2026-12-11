@@ -7,6 +7,11 @@
   flex: none;
 }
 
+.range {
+  margin-left: auto;
+  flex: none;
+}
+
 .search {
   flex: 1;
   min-width: 200px;

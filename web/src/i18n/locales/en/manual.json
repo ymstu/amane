@@ -85,5 +85,6 @@
       "language": "English descriptions may be more accurate than Chinese for the same meaning.",
       "positive": "Avoid negative phrasing such as \"not black hair\"; describe the positive, e.g. \"colored hair\"."
     }
-  }
+  },
+  "exportPdf": "Export PDF"
 }

@@ -314,7 +314,7 @@ function LibrariesPage() {
               leftSection={<IconPlusFilled size={16} />}
               onClick={() => openCreate()}
             >
-              {t("common:actions.add")}
+              {t("addLibrary")}
             </Button>
           </Group>
         }
@@ -332,7 +332,7 @@ function LibrariesPage() {
             leftSection={<IconPlusFilled size={16} />}
             onClick={() => openCreate()}
           >
-            {t("common:actions.add")}
+            {t("addLibrary")}
           </Button>
         </div>
       ) : null}

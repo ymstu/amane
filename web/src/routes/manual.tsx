@@ -17,7 +17,11 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconAlertTriangleFilled, IconCopyFilled } from "@tabler/icons-react";
-import { IconCheckFilled, IconExternalLinkFilled } from "@/components/icons/solid";
+import {
+  IconCheckFilled,
+  IconDownloadFilled,
+  IconExternalLinkFilled,
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { notifications } from "@mantine/notifications";
@@ -90,16 +94,25 @@ function ManualPage() {
         title={t("title")}
         description={t("intro")}
         actions={
-          <Button
-            component="a"
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            variant="default"
-            leftSection={<IconExternalLinkFilled size={16} />}
-          >
-            GitHub
-          </Button>
+          <Group gap="xs">
+            <Button
+              variant="default"
+              leftSection={<IconDownloadFilled size={16} />}
+              onClick={() => window.print()}
+            >
+              {t("exportPdf")}
+            </Button>
+            <Button
+              component="a"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              variant="default"
+              leftSection={<IconExternalLinkFilled size={16} />}
+            >
+              GitHub
+            </Button>
+          </Group>
         }
       />
       <div className={classes.layout}>

@@ -290,5 +290,6 @@
     "showNoise": "Show system files"
   },
   "headCount_one": "{{count}}",
-  "headCount_other": "{{count}}"
+  "headCount_other": "{{count}}",
+  "addLibrary": "New library"
 }
