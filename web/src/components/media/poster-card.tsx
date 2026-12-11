@@ -1,4 +1,4 @@
-import { AspectRatio, Box, Card, Center, Checkbox, Group, Text } from "@mantine/core";
+import { AspectRatio, Box, Card, Center, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconUserFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +7,12 @@ import { memo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { batchMetadataMutation, listMetadataQueryKey } from "@/client/@tanstack/react-query.gen";
 import type { MetadataListItem } from "@/client/types.gen";
-import { IconCalendarFilled, IconHeartFilled, IconStarFilled } from "@/components/icons/solid";
+import {
+  IconCalendarFilled,
+  IconCheckFilled,
+  IconHeartFilled,
+  IconStarFilled,
+} from "@/components/icons/solid";
 import { FilePhaseOverlay } from "@/components/media/file-phase-badges";
 import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
 import { ProxyImage } from "@/components/media/proxy-image";
@@ -146,13 +151,20 @@ export const PosterCard = memo(function PosterCard({
           }
         />
         {onToggleSelect != null && (
-          <Checkbox
-            className={classes.selectBox}
-            checked={selected}
-            onChange={() => onToggleSelect(item.id)}
+          <button
+            type="button"
+            className={`${classes.select}${selected ? ` ${classes.selectActive}` : ""}`}
+            role="checkbox"
+            aria-checked={selected}
             aria-label={t("common:batch.select")}
-            size="xs"
-          />
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onToggleSelect(item.id);
+            }}
+          >
+            {selected && <IconCheckFilled size={12} stroke={3} />}
+          </button>
         )}
       </Box>
       <Box px="xs" py={8}>
