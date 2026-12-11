@@ -12,17 +12,17 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 18px;
   border: 1px solid var(--am-border-soft);
   border-radius: 12px;
-  background: var(--am-surface);
+  background: var(--am-panel);
   transition:
     border-color 150ms ease-out,
     transform 150ms ease-out;
 }
 
 .card:hover {
-  border-color: var(--am-border-strong);
+  border-color: rgba(79, 141, 255, 0.42);
   transform: translateY(-2px);
 }
 
