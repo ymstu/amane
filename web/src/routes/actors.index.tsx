@@ -606,6 +606,7 @@ function ActorsIndexPage() {
               fetchNextPage={gridQuery.fetchNextPage}
               prefetchMargin={GRID_PREFETCH_MARGIN}
               loadedCount={gridItems.length}
+              totalCount={gridTotal}
               loadedLabel={t("common:pagination.loadedOfTotal", {
                 loaded: gridItems.length,
                 total: gridTotal,

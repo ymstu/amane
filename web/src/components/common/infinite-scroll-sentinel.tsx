@@ -1,6 +1,8 @@
 import { Center, Loader, Text } from "@mantine/core";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useLatestRef } from "@/hooks/use-latest-ref";
+import classes from "@/components/common/infinite-scroll-sentinel.module.css";
 
 interface InfiniteScrollSentinelProps {
   hasNextPage: boolean;
@@ -12,6 +14,8 @@ interface InfiniteScrollSentinelProps {
    * 总条数在列表页顶部已有展示, 列表末尾再报一次总数没有信息量.
    */
   loadedLabel?: string;
+  /** 总条数; 与 `loadedCount` 同时给出时渲染进度条. */
+  totalCount?: number;
   /**
    * 提前取下一页的距离, 即观察器的下边距.
    *
@@ -33,9 +37,11 @@ export function InfiniteScrollSentinel({
   isFetchingNextPage,
   fetchNextPage,
   loadedLabel,
+  totalCount,
   prefetchMargin = "200px",
   loadedCount,
 }: InfiniteScrollSentinelProps) {
+  const { t } = useTranslation("common");
   const ref = useRef<HTMLDivElement>(null);
   const fetchingRef = useLatestRef(isFetchingNextPage);
   const fetchRef = useLatestRef(fetchNextPage);
@@ -61,6 +67,25 @@ export function InfiniteScrollSentinel({
   if (!hasNextPage && !isFetchingNextPage) {
     return <Center ref={ref} />;
   }
+
+  // 进度条只在调用方给出总条数时出现; 目录树等场景没有稳定的总数, 保持原来的单行文案.
+  if (loadedCount != null && totalCount != null && totalCount > 0) {
+    const ratio = Math.min(100, (loadedCount / totalCount) * 100);
+    return (
+      <div ref={ref} className={classes.footer}>
+        <span className={classes.label}>{loadedLabel}</span>
+        <span className={classes.track} aria-hidden>
+          <span className={classes.fill} style={{ width: `${ratio}%` }} />
+        </span>
+        {isFetchingNextPage ? (
+          <Loader size="xs" />
+        ) : (
+          <span className={classes.more}>{t("pagination.continueLoading")}</span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <Center ref={ref} py="md">
       {isFetchingNextPage ? (

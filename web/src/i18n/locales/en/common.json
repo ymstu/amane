@@ -78,12 +78,13 @@
     "label": "Language"
   },
   "pagination": {
-    "totalItems": "({{count}} total)",
-    "totalItems_one": "({{count}} total)",
-    "totalItems_other": "({{count}} total)",
+    "totalItems": "{{count}} items",
+    "totalItems_one": "{{count}} item",
+    "totalItems_other": "{{count}} items",
     "range": "{{start}}–{{end}} of {{total}}",
     "pageSizeShort": "{{size}}/page",
     "loadedOfTotal": "Loaded {{loaded}} / {{total}}",
+    "continueLoading": "Load more",
     "pageOf": "Page {{page}} of {{total}}"
   },
   "validation": {

@@ -408,6 +408,7 @@ function MetaIndexPage() {
           group="browse"
           title={t("common:nav.meta")}
           count={t("common:pagination.totalItems", { count: total })}
+          description={t("intro")}
         />
       }
       actions={<ListDefaultActions update={{ key: "meta", value: metaListDefaults(search) }} />}
@@ -800,6 +801,7 @@ function MetaIndexPage() {
               fetchNextPage={() => void gridQuery.fetchNextPage()}
               prefetchMargin={GRID_PREFETCH_MARGIN}
               loadedCount={gridItems.length}
+              totalCount={total}
               loadedLabel={t("common:pagination.loadedOfTotal", {
                 loaded: gridItems.length,
                 total,

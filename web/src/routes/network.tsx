@@ -43,6 +43,7 @@ function NetworkCheckPage() {
       <PageHead
         group="ops"
         title={t("title")}
+        description={t("intro")}
         actions={
           <Button
             size="sm"

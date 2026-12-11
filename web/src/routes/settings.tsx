@@ -58,7 +58,7 @@ function SettingsPage() {
 
   return (
     <Stack gap="md" pb={160}>
-      <PageHead group="settings" title={t("title")} />
+      <PageHead group="settings" title={t("title")} description={t("intro")} />
 
       {loading && (
         <Center py="xl">

@@ -258,7 +258,9 @@ a.castItem:hover {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-top: 24px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
 }
 
 .primary {

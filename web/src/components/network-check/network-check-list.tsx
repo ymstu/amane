@@ -95,6 +95,9 @@ export function NetworkCheckList({
             <Table.Th w="34%">{t("columns.source")}</Table.Th>
             <Table.Th w={110}>{t("columns.status")}</Table.Th>
             <Table.Th>{t("columns.reason")}</Table.Th>
+            <Table.Th w={72} ta="right">
+              {t("columns.http")}
+            </Table.Th>
             <Table.Th w={104} ta="right">
               {t("columns.elapsed")}
             </Table.Th>
@@ -129,6 +132,7 @@ interface NetworkCheckRowProps {
 }
 
 function NetworkCheckRow({ item, index, busy, retrying, onRetry }: NetworkCheckRowProps) {
+  const { t } = useTranslation("networkCheck");
   return (
     <Table.Tr
       className={classes.row}
@@ -144,6 +148,11 @@ function NetworkCheckRow({ item, index, busy, retrying, onRetry }: NetworkCheckR
       </Table.Td>
       <Table.Td>
         <ReasonCell item={item} />
+      </Table.Td>
+      <Table.Td ta="right">
+        <Text size="sm" c="dimmed" ff="monospace" style={{ whiteSpace: "nowrap" }}>
+          {item.http_status ?? t("emptyValue")}
+        </Text>
       </Table.Td>
       <Table.Td ta="right">
         <Text size="sm" c="dimmed" style={{ whiteSpace: "nowrap" }}>

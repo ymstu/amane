@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 
 type PageGroup = "browse" | "manage" | "ops" | "settings" | "none";
 
@@ -15,14 +14,16 @@ export interface PageHeadProps {
   actions?: ReactNode;
 }
 
-const GROUP_LABEL: Record<
-  Exclude<PageGroup, "none">,
-  "nav.groups.browse" | "nav.groups.manage" | "nav.groups.ops" | "nav.settings"
-> = {
-  browse: "nav.groups.browse",
-  manage: "nav.groups.manage",
-  ops: "nav.groups.ops",
-  settings: "nav.settings",
+/**
+ * 标头的分组标识用英文 overline.
+ *
+ * 与侧栏的中文分组名分开: 侧栏要读, 标头只做版面锚点 (见 DESIGN.md 各屏标头).
+ */
+const GROUP_LABEL: Record<Exclude<PageGroup, "none">, string> = {
+  browse: "BROWSE",
+  manage: "MANAGE",
+  ops: "OPS",
+  settings: "SETTINGS",
 };
 
 /**
@@ -38,18 +39,18 @@ export function PageHead({
   description,
   actions,
 }: PageHeadProps) {
-  const { t } = useTranslation("common");
-  const eyebrow = eyebrowOverride ?? (group === "none" ? null : t(GROUP_LABEL[group]));
+  const eyebrow =
+    eyebrowOverride ??
+    (group === "none"
+      ? null
+      : typeof title === "string"
+        ? `${GROUP_LABEL[group]} / ${title}`
+        : GROUP_LABEL[group]);
 
   return (
     <div className="am-page-head">
       <div style={{ minWidth: 0 }}>
-        {eyebrow != null && (
-          <div className="am-eyebrow">
-            {eyebrow}
-            {group !== "settings" && typeof title === "string" ? ` / ${title}` : null}
-          </div>
-        )}
+        {eyebrow != null && <div className="am-eyebrow">{eyebrow}</div>}
         <h1 className="am-page-title">
           {title}
           {count != null && <span className="am-page-count">{count}</span>}

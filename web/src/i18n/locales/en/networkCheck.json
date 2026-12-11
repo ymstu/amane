@@ -1,5 +1,6 @@
 {
   "title": "Network Check",
+  "intro": "Probe outbound connectivity to source addresses; local libraries are unaffected.",
   "rerun": "Run again",
   "running": "Checking…",
   "lastChecked": "Last checked: {{time}}",
@@ -39,6 +40,7 @@
     "source": "Source",
     "status": "Result",
     "reason": "Reason",
+    "http": "HTTP",
     "elapsed": "Time",
     "actions": "Actions"
   },

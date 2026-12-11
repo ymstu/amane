@@ -932,156 +932,155 @@ function TitleDetailPage() {
                 )}
                 <LockToggle {...lockProps("actors")} />
               </div>
-            </div>
-          </div>
-
-          <div className={classes.actionBar}>
-            <Group gap="xs" wrap="wrap">
-              {canPlay && (
-                <Button
-                  className={classes.primary}
-                  leftSection={<IconPlayerPlayFilled size={15} />}
-                  onClick={scrollToPlayer}
-                >
-                  {t("detail.play")}
-                </Button>
-              )}
-              <Button
-                variant={item.is_favorite ? "light" : "default"}
-                color={item.is_favorite ? "yellow" : undefined}
-                leftSection={
-                  <IconStarFilled size={14} fill={item.is_favorite ? "currentColor" : "none"} />
-                }
-                loading={favoriteMutation.isPending}
-                aria-pressed={item.is_favorite === true}
-                onClick={() =>
-                  favoriteMutation.mutate({
-                    body: {
-                      ids: [id],
-                      action: item.is_favorite ? "unfavorite" : "favorite",
-                    },
-                  })
-                }
-              >
-                {item.is_favorite ? t("favorite.remove") : t("favorite.add")}
-              </Button>
-              <Button
-                variant="default"
-                leftSection={<IconPencilFilled size={14} />}
-                onClick={() => setEditOpen(true)}
-              >
-                {t("common:actions.edit")}
-              </Button>
-              <Menu shadow="md" position="bottom-start">
-                <Menu.Target>
+              <div className={classes.actionBar}>
+                <Group gap="xs" wrap="wrap">
+                  {canPlay && (
+                    <Button
+                      className={classes.primary}
+                      leftSection={<IconPlayerPlayFilled size={15} />}
+                      onClick={scrollToPlayer}
+                    >
+                      {t("detail.play")}
+                    </Button>
+                  )}
                   <Button
-                    variant="default"
-                    leftSection={<IconRefresh size={14} />}
-                    loading={scrapeMutation.isPending}
-                  >
-                    {t("actions.scrape")}
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    onClick={() =>
-                      scrapeMutation.mutate({ body: { type: "scrape", number: item.number } })
+                    variant={item.is_favorite ? "light" : "default"}
+                    color={item.is_favorite ? "yellow" : undefined}
+                    leftSection={
+                      <IconStarFilled size={14} fill={item.is_favorite ? "currentColor" : "none"} />
                     }
-                  >
-                    <Text size="sm">{t("common:actions.scrapeNormal")}</Text>
-                    <Text size="xs" c="dimmed">
-                      {t("common:actions.scrapeNormalDesc")}
-                    </Text>
-                  </Menu.Item>
-                  <Menu.Item
+                    loading={favoriteMutation.isPending}
+                    aria-pressed={item.is_favorite === true}
                     onClick={() =>
-                      scrapeMutation.mutate({
-                        body: { type: "scrape", number: item.number, use_cache: [] },
+                      favoriteMutation.mutate({
+                        body: {
+                          ids: [id],
+                          action: item.is_favorite ? "unfavorite" : "favorite",
+                        },
                       })
                     }
                   >
-                    <Text size="sm">{t("common:actions.scrapeForce")}</Text>
-                    <Text size="xs" c="dimmed">
-                      {t("common:actions.scrapeForceDesc")}
-                    </Text>
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-              <Menu shadow="md" position="bottom-end">
-                <Menu.Target>
-                  <Button variant="default" px={10} aria-label={t("detail.more")}>
-                    <IconDotsFilled size={16} />
+                    {item.is_favorite ? t("favorite.remove") : t("favorite.add")}
                   </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Sub>
-                    <Menu.Sub.Target>
-                      <Menu.Sub.Item
-                        leftSection={
-                          allLocked ? <IconLockFilled size={14} /> : <IconLockOpen size={14} />
+                  <Button
+                    variant="default"
+                    leftSection={<IconPencilFilled size={14} />}
+                    onClick={() => setEditOpen(true)}
+                  >
+                    {t("common:actions.edit")}
+                  </Button>
+                  <Menu shadow="md" position="bottom-start">
+                    <Menu.Target>
+                      <Button
+                        variant="default"
+                        leftSection={<IconRefresh size={14} />}
+                        loading={scrapeMutation.isPending}
+                      >
+                        {t("actions.scrape")}
+                      </Button>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Item
+                        onClick={() =>
+                          scrapeMutation.mutate({ body: { type: "scrape", number: item.number } })
                         }
                       >
-                        {t("lock.manage")}
-                      </Menu.Sub.Item>
-                    </Menu.Sub.Target>
-                    <Menu.Sub.Dropdown>
-                      <Menu.Item
-                        onClick={() => applyLocks(allLocked ? [] : LOCKABLE_FIELDS)}
-                        disabled={lockMutation.isPending}
-                      >
-                        {allLocked ? t("lock.clearAll") : t("lock.all")}
+                        <Text size="sm">{t("common:actions.scrapeNormal")}</Text>
+                        <Text size="xs" c="dimmed">
+                          {t("common:actions.scrapeNormalDesc")}
+                        </Text>
                       </Menu.Item>
+                      <Menu.Item
+                        onClick={() =>
+                          scrapeMutation.mutate({
+                            body: { type: "scrape", number: item.number, use_cache: [] },
+                          })
+                        }
+                      >
+                        <Text size="sm">{t("common:actions.scrapeForce")}</Text>
+                        <Text size="xs" c="dimmed">
+                          {t("common:actions.scrapeForceDesc")}
+                        </Text>
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                  <Menu shadow="md" position="bottom-end">
+                    <Menu.Target>
+                      <Button variant="default" px={10} aria-label={t("detail.more")}>
+                        <IconDotsFilled size={16} />
+                      </Button>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Sub>
+                        <Menu.Sub.Target>
+                          <Menu.Sub.Item
+                            leftSection={
+                              allLocked ? <IconLockFilled size={14} /> : <IconLockOpen size={14} />
+                            }
+                          >
+                            {t("lock.manage")}
+                          </Menu.Sub.Item>
+                        </Menu.Sub.Target>
+                        <Menu.Sub.Dropdown>
+                          <Menu.Item
+                            onClick={() => applyLocks(allLocked ? [] : LOCKABLE_FIELDS)}
+                            disabled={lockMutation.isPending}
+                          >
+                            {allLocked ? t("lock.clearAll") : t("lock.all")}
+                          </Menu.Item>
+                          <Menu.Divider />
+                          {LOCKABLE_FIELDS.map((field) => (
+                            <Menu.Item
+                              key={field}
+                              onClick={() => toggleLock(field)}
+                              leftSection={
+                                lockedFields.has(field) ? (
+                                  <IconLockFilled size={14} />
+                                ) : (
+                                  <IconLockOpen size={14} />
+                                )
+                              }
+                              rightSection={
+                                lockedFields.has(field) ? <IconCheckFilled size={14} /> : undefined
+                              }
+                            >
+                              {t(FIELD_LABEL_KEY[field])}
+                            </Menu.Item>
+                          ))}
+                        </Menu.Sub.Dropdown>
+                      </Menu.Sub>
                       <Menu.Divider />
-                      {LOCKABLE_FIELDS.map((field) => (
-                        <Menu.Item
-                          key={field}
-                          onClick={() => toggleLock(field)}
-                          leftSection={
-                            lockedFields.has(field) ? (
-                              <IconLockFilled size={14} />
-                            ) : (
-                              <IconLockOpen size={14} />
-                            )
-                          }
-                          rightSection={
-                            lockedFields.has(field) ? <IconCheckFilled size={14} /> : undefined
-                          }
-                        >
-                          {t(FIELD_LABEL_KEY[field])}
-                        </Menu.Item>
-                      ))}
-                    </Menu.Sub.Dropdown>
-                  </Menu.Sub>
-                  <Menu.Divider />
-                  <Menu.Item
-                    leftSection={<IconGitMerge size={14} />}
-                    onClick={() => setMergeOpen(true)}
-                  >
-                    {t("merge.title")}
-                  </Menu.Item>
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrashFilled size={14} />}
-                    onClick={() => void handleDelete()}
-                  >
-                    {t("common:actions.delete")}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            </Group>
+                      <Menu.Item
+                        leftSection={<IconGitMerge size={14} />}
+                        onClick={() => setMergeOpen(true)}
+                      >
+                        {t("merge.title")}
+                      </Menu.Item>
+                      <Menu.Item
+                        color="red"
+                        leftSection={<IconTrashFilled size={14} />}
+                        onClick={() => void handleDelete()}
+                      >
+                        {t("common:actions.delete")}
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                </Group>
 
-            {item.score != null && (
-              <div className={classes.score}>
-                <IconStarFilled
-                  size={18}
-                  fill="var(--am-gold)"
-                  color="var(--am-gold)"
-                  aria-hidden
-                />
-                <span className={classes.scoreValue}>{item.score.toFixed(2)}</span>
-                <span className={classes.scoreLabel}>{t("detail.fields.score")}</span>
+                {item.score != null && (
+                  <div className={classes.score}>
+                    <IconStarFilled
+                      size={18}
+                      fill="var(--am-gold)"
+                      color="var(--am-gold)"
+                      aria-hidden
+                    />
+                    <span className={classes.scoreValue}>{item.score.toFixed(2)}</span>
+                    <span className={classes.scoreLabel}>{t("detail.fields.score")}</span>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

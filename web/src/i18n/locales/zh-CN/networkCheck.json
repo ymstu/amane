@@ -1,5 +1,6 @@
 {
   "title": "网络检测",
+  "intro": "检测来源地址的出站连通性；不影响本地媒体库。",
   "rerun": "重新检测",
   "running": "正在检测…",
   "lastChecked": "上次检测: {{time}}",
@@ -39,6 +40,7 @@
     "source": "来源",
     "status": "结果",
     "reason": "原因",
+    "http": "HTTP",
     "elapsed": "耗时",
     "actions": "操作"
   },

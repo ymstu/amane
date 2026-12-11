@@ -1,0 +1,54 @@
+/* 海报栅格末尾的加载进度: 已加载计数 | 细进度条 | 继续加载. */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 2px 18px;
+}
+
+.label {
+  flex: none;
+  color: var(--am-text-3);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.track {
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--am-border-soft);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--am-blue);
+  transition: width 240ms ease;
+}
+
+.more {
+  flex: none;
+  color: var(--am-text-3);
+  font-size: 11.5px;
+}
+
+/* 窄屏优先保住两端文案, 进度条是辅助信息. */
+@media (max-width: 47.99em) {
+  .track {
+    display: none;
+  }
+
+  .footer {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 {
   "title": "Settings",
+  "intro": "Server settings live in the database; changes apply immediately without a restart.",
   "tabs": {
     "scraping": "Movie Scraping",
     "media_server": "Media server",

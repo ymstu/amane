@@ -470,6 +470,7 @@ function ActorDetailPage() {
               fetchNextPage={() => void fetchNextPage()}
               prefetchMargin={GRID_PREFETCH_MARGIN}
               loadedCount={items.length}
+              totalCount={total}
               loadedLabel={t("common:pagination.loadedOfTotal", {
                 loaded: items.length,
                 total,
