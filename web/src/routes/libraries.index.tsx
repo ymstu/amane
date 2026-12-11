@@ -293,7 +293,7 @@ function LibrariesPage() {
   return (
     <Stack gap="lg">
       <PageHead
-        group="manage"
+        group="library"
         title={t("title")}
         count={t("headCount", { count: libraries.length })}
         description={t("indexDescription")}

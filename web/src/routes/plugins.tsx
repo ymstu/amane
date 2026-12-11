@@ -83,7 +83,7 @@ function PluginsPage() {
   return (
     <Stack gap="lg" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
       <PageHead
-        group="manage"
+        group="plugins"
         title={t("title")}
         count={t("headCount", { count: plugins.length, enabled: enabledCount })}
         description={

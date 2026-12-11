@@ -24,7 +24,7 @@ import {
 import { IconDatabaseOff } from "@/components/icons/solid";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { Link, createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -176,7 +176,7 @@ function SavedQueryDataPage() {
   if (metaQuery.isError || query == null) {
     return (
       <Stack gap="sm">
-        <PageHead group="browse" title={`#${id}`} />
+        <PageHead group="saved" eyebrowLabel={t("title")} title={`#${id}`} />
         <Text c="dimmed">{t("dataPageNotFound")}</Text>
       </Stack>
     );
@@ -190,8 +190,15 @@ function SavedQueryDataPage() {
   return (
     <Stack gap="md" style={{ minWidth: 0 }}>
       <PageHead
-        group="browse"
-        eyebrow={t("title")}
+        group="saved"
+        eyebrowLabel={t("title")}
+        breadcrumb={
+          <>
+            <Link to="/saved-queries">{t("title")}</Link>
+            <span aria-hidden>/</span>
+            <span data-current>{query.name}</span>
+          </>
+        }
         title={query.name}
         description={query.description.trim() !== "" ? query.description : undefined}
         actions={

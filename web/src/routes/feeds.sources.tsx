@@ -244,7 +244,7 @@ function FeedSourcesPage() {
     <>
       <Box component="div" className={classes.page} style={{ height: APP_SHELL_MAIN_HEIGHT }}>
         <PageHead
-          group="manage"
+          group="feeds"
           title={t("manageTitle")}
           count={t("sourcesCount", { total: feeds.length, enabled: enabledCount })}
           description={t("sourcesDescription")}

@@ -191,7 +191,7 @@ function CatalogIndexPage() {
   return (
     <Stack gap={0}>
       <PageHead
-        group="browse"
+        group="taxonomy"
         title={t("common:nav.catalog")}
         count={t("browse.kindTotal", { count: CATALOG_FACET_KINDS.length })}
         description={t("browse.subtitle")}

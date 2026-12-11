@@ -177,8 +177,14 @@ function CatalogKindPage() {
   return (
     <Stack gap="md">
       <PageHead
-        group="browse"
-        eyebrow={t("browse.parent")}
+        group="taxonomy"
+        breadcrumb={
+          <>
+            <Link to="/catalog">{t("browse.parent")}</Link>
+            <span aria-hidden>/</span>
+            <span data-current>{t(`browse.kinds.${kind}`)}</span>
+          </>
+        }
         title={t(`browse.kinds.${kind}`)}
         count={total}
         description={t("browse.kindDesc")}

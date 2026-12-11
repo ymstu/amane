@@ -194,6 +194,33 @@ a {
 
 /* ---------------- 页面标头 ---------------- */
 
+/* 二级页面的中文面包屑: 上级为可点链接, 末级用蓝色标出当前页. */
+.am-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--am-text-3);
+}
+
+.am-breadcrumb a {
+  color: var(--am-text-3);
+  text-decoration: none;
+}
+
+.am-breadcrumb a:hover {
+  color: var(--am-text-2);
+  text-decoration: underline;
+}
+
+.am-breadcrumb [data-current] {
+  color: var(--am-blue);
+}
+
 .am-eyebrow {
   font-family: var(--mantine-font-family-monospace);
   font-size: 9.5px;

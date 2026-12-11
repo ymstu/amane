@@ -199,7 +199,7 @@ function SavedQueriesPage() {
   return (
     <Stack gap="md" className={classes.page} w="100%">
       <PageHead
-        group="browse"
+        group="saved"
         title={t("title")}
         count={t("pageCount", { count: items.length })}
         description={t("pageDescription")}

@@ -83,7 +83,7 @@ function ManualPage() {
 
   return (
     <Stack gap="lg" maw={1120} mx="auto" w="100%">
-      <PageHead group="manage" title={t("title")} description={t("intro")} />
+      <PageHead group="manual" title={t("title")} description={t("intro")} />
       <div className={classes.layout}>
         <nav className={classes.toc} aria-label={t("toc.label")}>
           <div className={classes.tocGroup}>{t("toc.access")}</div>

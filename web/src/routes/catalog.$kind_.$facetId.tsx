@@ -81,8 +81,19 @@ function FacetDetailPage() {
   return (
     <Stack gap="md">
       <PageHead
-        group="browse"
-        eyebrow={`${t("browse.parent")} / ${t(`browse.kinds.${kind}`)}`}
+        group="taxonomy"
+        eyebrowLabel={`${t(`browse.kinds.${kind}`)} / ${facet?.name ?? id}`}
+        breadcrumb={
+          <>
+            <Link to="/catalog">{t("browse.parent")}</Link>
+            <span aria-hidden>/</span>
+            <Link to="/catalog/$kind" params={{ kind }}>
+              {t(`browse.kinds.${kind}`)}
+            </Link>
+            <span aria-hidden>/</span>
+            <span data-current>{facet?.name ?? id}</span>
+          </>
+        }
         title={facetLoading ? <Loader size="sm" /> : facet?.name}
         count={facet != null && !isUserTag ? facet.count : undefined}
         actions={

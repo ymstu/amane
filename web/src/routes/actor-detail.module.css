@@ -39,7 +39,7 @@
 
 .crumbCurrent {
   overflow: hidden;
-  color: var(--am-text-2);
+  color: var(--am-blue);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

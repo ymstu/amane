@@ -99,7 +99,7 @@ function FeedsPage() {
       }}
     >
       <PageHead
-        group="browse"
+        group="feeds"
         title={t("title")}
         count={t("pageCount", { sources: feeds.length, unread: sumFeedUnread(feeds) })}
         description={t("pageDescription")}

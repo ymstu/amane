@@ -296,7 +296,14 @@ function LibraryDetailPage() {
         fill
         title={
           <PageHead
-            group="manage"
+            group="library"
+            breadcrumb={
+              <>
+                <Link to="/libraries">{t("common:nav.libraries")}</Link>
+                <span aria-hidden>/</span>
+                <span data-current>{library.name}</span>
+              </>
+            }
             title={library.name}
             count={t("common:pagination.totalItems", {
               count: formatOrDash(libraryCounts?.total ?? total),

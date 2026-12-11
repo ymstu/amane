@@ -445,7 +445,7 @@ function ActorsIndexPage() {
       fill={isList}
       title={
         <PageHead
-          group="browse"
+          group="people"
           title={t("actors.title")}
           count={t("actors.totalCount", { count: total.toLocaleString(i18n.language) })}
           description={t("actors.description")}
