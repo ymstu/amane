@@ -148,7 +148,8 @@
     "selected": "{{count}} selected",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "select": "Select"
   },
   "about": {
     "version": "v{{version}}",

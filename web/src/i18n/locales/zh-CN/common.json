@@ -139,7 +139,8 @@
   },
   "batch": {
     "selected": "已选 {{count}} 项",
-    "clear": "清除选择"
+    "clear": "清除选择",
+    "select": "选择"
   },
   "about": {
     "version": "v{{version}}",

@@ -298,7 +298,7 @@ const SCRAPE_CACHE_DEFAULT: CacheKind[] = ["metadata", "trans"];
 const SCRAPE_CACHE_FORCE: CacheKind[] = [];
 
 /** 列表内的单条与批量重新刮削共用这组选项, 语义与元数据详情页的刮削菜单一致. */
-function ScrapeMenuItems({ onScrape }: { onScrape: (useCache: CacheKind[]) => void }) {
+export function ScrapeMenuItems({ onScrape }: { onScrape: (useCache: CacheKind[]) => void }) {
   const { t } = useTranslation("common");
   return (
     <>

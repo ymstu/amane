@@ -56,6 +56,19 @@
   opacity: 0.5;
 }
 
+/* 选择框压在封面右上角, 与左下番号 / 右下评分同属水印层, 不参与卡片跳转. */
+.selectBox {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.selected {
+  border-color: rgba(79, 141, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(79, 141, 255, 0.35);
+}
+
 .actors {
   display: flex;
   align-items: center;

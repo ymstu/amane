@@ -1,4 +1,4 @@
-import { AspectRatio, Box, Card, Center, Group, Text } from "@mantine/core";
+import { AspectRatio, Box, Card, Center, Checkbox, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconUserFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +29,10 @@ interface PosterCardProps {
   imageRatio?: number;
   /** 实测到图片比例后通知外层重算行宽. */
   onImageRatioChange?: () => void;
+  /** 已选中; 未传 `onToggleSelect` 时不渲染选择框. */
+  selected?: boolean;
+  /** 切换选中; 传入后卡片右上角出现选择框. */
+  onToggleSelect?: (id: number) => void;
 }
 
 /**
@@ -42,6 +46,8 @@ export const PosterCard = memo(function PosterCard({
   imageUrl,
   imageRatio = DEFAULT_POSTER_RATIO,
   onImageRatioChange,
+  selected = false,
+  onToggleSelect,
 }: PosterCardProps) {
   const { t } = useTranslation(["metadata", "common"]);
   const queryClient = useQueryClient();
@@ -101,7 +107,7 @@ export const PosterCard = memo(function PosterCard({
       padding={0}
       radius="md"
       withBorder
-      className={classes.card}
+      className={`${classes.card}${selected ? ` ${classes.selected}` : ""}`}
       style={{ overflow: "hidden" }}
     >
       <Box pos="relative">
@@ -114,6 +120,7 @@ export const PosterCard = memo(function PosterCard({
         </Link>
         <FilePhaseOverlay
           phase={item.file_phase}
+          topLeft={item.vr ? <VrOverlayChip /> : undefined}
           bottomLeft={<span className={classes.overlayNumber}>{item.number}</span>}
           bottomExtra={
             ageThen != null ? (
@@ -123,7 +130,6 @@ export const PosterCard = memo(function PosterCard({
               </OverlayChip>
             ) : undefined
           }
-          topRight={item.vr ? <VrOverlayChip /> : undefined}
           bottomRight={
             item.score != null ? (
               <OverlayChip>
@@ -139,6 +145,15 @@ export const PosterCard = memo(function PosterCard({
             ) : undefined
           }
         />
+        {onToggleSelect != null && (
+          <Checkbox
+            className={classes.selectBox}
+            checked={selected}
+            onChange={() => onToggleSelect(item.id)}
+            aria-label={t("common:batch.select")}
+            size="xs"
+          />
+        )}
       </Box>
       <Box px="xs" py={8}>
         <Link

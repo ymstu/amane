@@ -49,7 +49,12 @@ export function PosterGrid({
 }
 
 /** 列宽相等: 盒子按各自的图片比例定高, 因此横版变矮而不是被裁掉, 列位置不因图片到达而移动. */
-function UniformPosterGrid({ actorBirthday, ...source }: PosterGridBodyProps) {
+function UniformPosterGrid({
+  actorBirthday,
+  selectedIds,
+  onToggleSelect,
+  ...source
+}: PosterGridBodyProps) {
   const refresh = useRatioRefresh();
   return (
     <SimpleGrid cols={GRID_COLS} spacing="md">
@@ -61,6 +66,8 @@ function UniformPosterGrid({ actorBirthday, ...source }: PosterGridBodyProps) {
           imageUrl={url}
           imageRatio={ratio}
           onImageRatioChange={refresh}
+          selected={selectedIds?.has(item.id)}
+          onToggleSelect={onToggleSelect}
         />
       ))}
     </SimpleGrid>

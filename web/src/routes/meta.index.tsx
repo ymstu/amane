@@ -1,5 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
-import { ActionIcon, Alert, Button, Group, SegmentedControl, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Menu, SegmentedControl, TextInput } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconTrashFilled } from "@tabler/icons-react";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -8,19 +10,25 @@ import {
   IconRefresh,
   IconSearchFilled,
   IconSparklesFilled,
+  IconStarFilled,
+  IconStarOff,
   IconTableFilled,
 } from "@/components/icons/solid";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  batchMetadataMutation,
+  batchScrapeMetadataMutation,
   listLibrariesOptions,
   listMetadataInfiniteOptions,
   listMetadataOptions,
+  listMetadataQueryKey,
   semanticStatusOptions,
 } from "@/client/@tanstack/react-query.gen";
 import type {
+  CacheKind,
   EmbeddingKind,
   FacetKind,
   ListMetadataData,
@@ -39,6 +47,7 @@ import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { InfiniteScrollSentinel } from "@/components/common/infinite-scroll-sentinel";
 import { ListDefaultActions } from "@/components/common/list-default-actions";
 import { PageSizeSelect } from "@/components/common/page-size-select";
+import { SelectionBar } from "@/components/common/selection-bar";
 import { SortMenu } from "@/components/common/sort-menu";
 import { BrowseAppliedFacetGroup } from "@/components/media/browse-applied-facet-group";
 import {
@@ -46,10 +55,13 @@ import {
   type FilePhaseFilters,
   type HasFilesFilter,
 } from "@/components/media/facet-filter-controls";
-import { MetaTable } from "@/components/media/meta-table";
+import { MetaTable, ScrapeMenuItems } from "@/components/media/meta-table";
 import { PosterGrid } from "@/components/media/poster-grid";
+import { useIdSelection } from "@/hooks/use-id-selection";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useResettingState } from "@/hooks/use-resetting-state";
+import { extractErrorMessage } from "@/lib/api-error";
+import { confirm } from "@/lib/confirm";
 import { EMBEDDING_KINDS, FACET_KINDS } from "@/lib/exhaustive-maps";
 import { FACET_FILTER_PARAM, type FacetFilters, facetIdsOf, removeFacetId } from "@/lib/facets";
 import { BROWSE_GC_TIME, GRID_PREFETCH_MARGIN, nextOffsetPageParam } from "@/lib/infinite-list";
@@ -195,6 +207,71 @@ function MetaIndexPage() {
 
   // 可见集合的标识: 由列表请求本身派生, 新增筛选项时不必记得同步这里.
   const selectionScope = JSON.stringify(listQueryParams);
+
+  const queryClient = useQueryClient();
+  const {
+    selected: gridSelected,
+    selectedIds: gridSelectedIds,
+    toggleOne: toggleGridSelect,
+    clear: clearGridSelection,
+  } = useIdSelection(selectionScope);
+  const invalidateList = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: listMetadataQueryKey() }),
+    [queryClient],
+  );
+  const batchFail = useCallback(
+    (err: unknown) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      }),
+    [t],
+  );
+  const batchFavorite = useMutation({
+    ...batchMetadataMutation(),
+    onSuccess: (res) => {
+      notifications.show({
+        message: t("favorite.batchUpdated", { count: res.changed }),
+        color: "blue",
+      });
+      invalidateList();
+    },
+    onError: batchFail,
+  });
+  const batchScrape = useMutation({
+    ...batchScrapeMetadataMutation(),
+    onSuccess: (res) => {
+      notifications.show({
+        message: t("common:toast.batchScrapeStarted", { count: res.submitted }),
+        color: "blue",
+      });
+    },
+    onError: (err) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.batchScrapeFailed")),
+        color: "red",
+      }),
+  });
+  const batchDelete = useMutation({
+    ...batchMetadataMutation(),
+    onSuccess: () => {
+      notifications.show({ message: t("common:toast.metadataDeleted"), color: "blue" });
+      clearGridSelection();
+      invalidateList();
+    },
+    onError: batchFail,
+  });
+  const batchBusy = batchFavorite.isPending || batchScrape.isPending || batchDelete.isPending;
+
+  async function handleGridBatchDelete() {
+    const ok = await confirm({
+      title: t("actions.confirmBatchDeleteTitle"),
+      message: t("actions.confirmBatchDeleteDesc", { count: gridSelectedIds.length }),
+      confirmLabel: t("common:actions.delete"),
+    });
+    if (!ok) return;
+    batchDelete.mutate({ body: { ids: gridSelectedIds, action: "delete" } });
+  }
 
   const isList = search.view === "list";
   const { data: semanticStatus, refetch: refetchSemanticStatus } =
@@ -810,6 +887,8 @@ function MetaIndexPage() {
             items={gridItems}
             loading={!seedReady || (gridQuery.isLoading && gridItems.length === 0)}
             emptyMessage={t("empty")}
+            selectedIds={gridSelected}
+            onToggleSelect={toggleGridSelect}
             imageUrlOf={(item) => {
               const hit = semanticHits.get(item.id);
               return hit?.kind === "still" ? hit.resource_url : undefined;
@@ -818,6 +897,65 @@ function MetaIndexPage() {
               semanticHits.get(item.id)?.kind === "still" ? 16 / 9 : undefined
             }
           />
+          <SelectionBar count={gridSelected.size} onClear={clearGridSelection}>
+            <Menu shadow="md" position="top-start">
+              <Menu.Target>
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<IconRefresh size={14} />}
+                  loading={batchBusy}
+                  disabled={gridSelected.size === 0}
+                >
+                  {t("actions.batchScrape")}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <ScrapeMenuItems
+                  onScrape={(useCache: CacheKind[]) =>
+                    batchScrape.mutate({
+                      body: { ids: gridSelectedIds, use_cache: useCache },
+                    })
+                  }
+                />
+              </Menu.Dropdown>
+            </Menu>
+            <Button
+              size="xs"
+              variant="light"
+              leftSection={<IconStarFilled size={14} />}
+              loading={batchFavorite.isPending}
+              disabled={gridSelected.size === 0}
+              onClick={() =>
+                batchFavorite.mutate({ body: { ids: gridSelectedIds, action: "favorite" } })
+              }
+            >
+              {t("favorite.add")}
+            </Button>
+            <Button
+              size="xs"
+              variant="light"
+              leftSection={<IconStarOff size={14} />}
+              loading={batchFavorite.isPending}
+              disabled={gridSelected.size === 0}
+              onClick={() =>
+                batchFavorite.mutate({ body: { ids: gridSelectedIds, action: "unfavorite" } })
+              }
+            >
+              {t("favorite.remove")}
+            </Button>
+            <Button
+              size="xs"
+              variant="light"
+              color="red"
+              leftSection={<IconTrashFilled size={14} />}
+              loading={batchDelete.isPending}
+              disabled={gridSelected.size === 0}
+              onClick={() => void handleGridBatchDelete()}
+            >
+              {t("actions.batchDelete")}
+            </Button>
+          </SelectionBar>
           {gridItems.length > 0 && (
             <InfiniteScrollSentinel
               hasNextPage={Boolean(gridQuery.hasNextPage)}
