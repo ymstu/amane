@@ -393,7 +393,7 @@
 
 .row {
   padding: 9px 0;
-  border-bottom: 1px solid var(--am-border-soft);
+  border-bottom: 1px dotted var(--am-border-soft);
 }
 
 .row:last-child {
