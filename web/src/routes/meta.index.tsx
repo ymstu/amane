@@ -401,8 +401,8 @@ function MetaIndexPage() {
     <BrowsePageShell
       fill={isList}
       onClearFilters={hasActiveFilters ? clearFilters : undefined}
-      // 搜索槽内另有语义切换按钮, 放宽到 560, 使输入框宽度接近其他页面的 480
-      searchMaxWidth={560}
+      // 搜索槽内另有语义切换按钮; 控件组从内容左缘起排, 留出宽搜索栏 (见 DESIGN.md 片库屏)
+      searchMaxWidth={720}
       title={
         <PageHead
           group="browse"

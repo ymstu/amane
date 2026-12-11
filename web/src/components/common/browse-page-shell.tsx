@@ -45,8 +45,8 @@ export interface BrowsePageShellProps {
  * 片库 / 分类共用的浏览页壳.
  *
  * 宽屏标头层级:
- * 1. 标题 | **居中视图切换** | 右侧动作
- * 2. 左侧摘要 | **(搜索+排序/筛选/每页条数) 整体居中**
+ * 1. 标题 | 视图切换 | 右侧动作
+ * 2. 摘要 + 搜索 + 排序/筛选/每页条数, 同一行从左缘起排
  *
  * 窄屏只剩一行 (标题 + 视图切换 + 筛选入口), 其余控件全进底部面板 (见 docs/dev/frontend.md).
  * 因此调用方必须把高级筛选面板经 `filterPanel` 传进来, 不能自行放进 children; 同一批控件只渲染一处.
@@ -87,7 +87,8 @@ export function BrowsePageShell({
       <Box
         pb="md"
         style={{
-          borderBottom: "1px solid var(--mantine-color-default-border)",
+          // 列表视图的表体紧贴工具栏, 需要一条分隔; 栅格与词云下方另有面板, 不加线.
+          borderBottom: fill ? "1px solid var(--mantine-color-default-border)" : undefined,
           minWidth: 0,
           flexShrink: 0,
         }}
@@ -118,46 +119,29 @@ export function BrowsePageShell({
             </Group>
           ) : (
             <Stack gap="md" style={{ minWidth: 0 }}>
-              {/* 居中控件组在 lg 以下占满整行, 总数只能单独成行, 否则与搜索框重叠 */}
-              {summary != null && <Box hiddenFrom="lg">{summary}</Box>}
-
-              <Box pos="relative" w="100%" style={{ minWidth: 0 }}>
-                {summary != null && (
-                  <Box
-                    visibleFrom="lg"
-                    style={{
-                      position: "absolute",
-                      left: 0,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      zIndex: 1,
-                    }}
-                  >
-                    {summary}
-                  </Box>
-                )}
-                <Group
-                  justify="center"
-                  align="center"
-                  gap="xs"
-                  wrap="wrap"
-                  w="100%"
-                  style={{ minWidth: 0 }}
+              {/* 控件组从内容左缘起排: 搜索是浏览的主入口, 与标题同一起点 (见 DESIGN.md 片库屏). */}
+              <Group
+                justify="flex-start"
+                align="center"
+                gap="xs"
+                wrap="wrap"
+                w="100%"
+                style={{ minWidth: 0 }}
+              >
+                {summary}
+                <Box
+                  style={{
+                    flex: "1 1 12rem",
+                    maxWidth: searchMaxWidth,
+                    minWidth: 0,
+                    width: "100%",
+                  }}
                 >
-                  <Box
-                    style={{
-                      flex: "1 1 12rem",
-                      maxWidth: searchMaxWidth,
-                      minWidth: 0,
-                      width: "100%",
-                    }}
-                  >
-                    {search}
-                  </Box>
-                  {extras}
-                  {pageSize}
-                </Group>
-              </Box>
+                  {search}
+                </Box>
+                {extras}
+                {pageSize}
+              </Group>
             </Stack>
           )}
         </Stack>
