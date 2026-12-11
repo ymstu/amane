@@ -186,7 +186,7 @@ function CatalogKindPage() {
           </>
         }
         title={t(`browse.kinds.${kind}`)}
-        count={total}
+        count={t("common:pagination.totalItems", { count: total })}
         description={t("browse.kindDesc")}
         actions={
           <Group gap="xs">
