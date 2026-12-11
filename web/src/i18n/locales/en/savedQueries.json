@@ -16,7 +16,7 @@
   "loadFailed": "Failed to load saved queries",
   "columns": {
     "preset": "Preset",
-    "entity": "Type",
+    "conditions": "Conditions",
     "results": "Results",
     "updated": "Updated",
     "actions": "Actions"

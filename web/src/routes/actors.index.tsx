@@ -1,5 +1,12 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Group, type MantineColor, SegmentedControl, TextInput } from "@mantine/core";
+import {
+  Badge,
+  Button,
+  Group,
+  type MantineColor,
+  SegmentedControl,
+  TextInput,
+} from "@mantine/core";
 import {
   IconArrowRight,
   IconFilterFilled,
@@ -16,7 +23,6 @@ import { listActorsInfiniteOptions, listActorsOptions } from "@/client/@tanstack
 import type { ActorGender, ActorResponse, ActorSortField } from "@/client/types.gen";
 import { BrowseFilterChip, BrowseFilterSummary } from "@/components/common/browse-filter-summary";
 import { BrowsePageShell } from "@/components/common/browse-page-shell";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { InfiniteScrollSentinel } from "@/components/common/infinite-scroll-sentinel";
 import { FilterChip } from "@/components/common/filter-chip";
 import { ListDefaultActions } from "@/components/common/list-default-actions";
@@ -394,16 +400,32 @@ function ActorsIndexPage() {
     />
   ) : null;
 
+  const activeFilterCount =
+    (isGenderAll ? 0 : 1) +
+    (filters.has_image != null ? 1 : 0) +
+    (filters.has_person != null ? 1 : 0) +
+    (filters.user_tag_id?.length ? 1 : 0) +
+    ACTOR_RANGE_FILTERS.filter(
+      (range) => rangeValue(filters, range.min) != null || rangeValue(filters, range.max) != null,
+    ).length +
+    (filters.birthplace != null ? 1 : 0);
+
   const filterButton = (
-    <HintedActionIcon
-      variant={advancedOpen || hasNonDefaultFilters ? "filled" : "default"}
-      size={36}
+    <Button
+      variant={advancedOpen ? "light" : "default"}
       aria-expanded={advancedOpen}
       onClick={() => setBrowseFilterOpen("actors", !advancedOpen)}
-      label={t("search.advanced")}
+      leftSection={<IconFilterFilled size={15} />}
+      rightSection={
+        activeFilterCount > 0 ? (
+          <Badge size="xs" variant="light" radius="sm">
+            {activeFilterCount}
+          </Badge>
+        ) : undefined
+      }
     >
-      <IconFilterFilled size={16} />
-    </HintedActionIcon>
+      {t("search.filter")}
+    </Button>
   );
 
   const rules = useFacetRulesActions("actor");

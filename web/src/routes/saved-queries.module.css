@@ -35,7 +35,7 @@
 
 .head {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 90px 64px 110px 132px;
+  grid-template-columns: 24px minmax(0, 1fr) 290px 64px 110px 132px;
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
@@ -95,7 +95,7 @@
 
 @media (max-width: 61.99em) {
   .head {
-    grid-template-columns: 24px minmax(0, 1fr) 90px 64px 120px;
+    grid-template-columns: 24px minmax(0, 1fr) 180px 64px 120px;
   }
 
   .head .updated {
@@ -114,7 +114,7 @@
   }
 
   .head .count,
-  .head .entity {
+  .head .conditions {
     display: none;
   }
 }

@@ -16,7 +16,7 @@
   "loadFailed": "查询预设加载失败",
   "columns": {
     "preset": "预设",
-    "entity": "类型",
+    "conditions": "条件",
     "results": "结果",
     "updated": "最近更新",
     "actions": "操作"

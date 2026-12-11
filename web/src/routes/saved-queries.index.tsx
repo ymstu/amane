@@ -271,7 +271,7 @@ function SavedQueriesPage() {
         <div className={classes.head}>
           <span />
           <span>{t("columns.preset")}</span>
-          <span className={classes.entity}>{t("columns.entity")}</span>
+          <span className={classes.conditions}>{t("columns.conditions")}</span>
           <span className={classes.count}>{t("columns.results")}</span>
           <span className={classes.updated}>{t("columns.updated")}</span>
           <span className={classes.end}>{t("columns.actions")}</span>

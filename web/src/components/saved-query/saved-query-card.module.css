@@ -3,7 +3,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 90px 64px 110px 132px;
+  grid-template-columns: 24px minmax(0, 1fr) 290px 64px 110px 132px;
   align-items: center;
   gap: 12px;
   padding: 9px 14px;
@@ -51,8 +51,27 @@
   white-space: nowrap;
 }
 
+.conditions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sql {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  color: var(--am-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tag {
   display: inline-flex;
+  flex: none;
   align-items: center;
   height: 20px;
   padding: 0 6px;
@@ -107,7 +126,7 @@
 
 @media (max-width: 61.99em) {
   .row {
-    grid-template-columns: 24px minmax(0, 1fr) 90px 64px 120px;
+    grid-template-columns: 24px minmax(0, 1fr) 180px 64px 120px;
   }
 
   .updated {
@@ -121,7 +140,7 @@
   }
 
   /* 窄屏只留名称与动作: 类型与结果数再挤进来, 名称会被压成一条竖排的字. */
-  .tag,
+  .conditions,
   .count {
     display: none;
   }

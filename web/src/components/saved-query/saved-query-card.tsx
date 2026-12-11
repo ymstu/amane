@@ -74,8 +74,13 @@ export function SavedQueryCard({
         <span className={classes.name}>{query.name}</span>
         <span className={classes.desc}>{query.description.trim() || "—"}</span>
       </SavedQueryRowLink>
-      <span className={classes.tag} data-tone={ENTITY_TONE[query.entity]}>
-        {t(SAVED_QUERY_ENTITY_LABEL_KEY[query.entity])}
+      <span className={classes.conditions}>
+        <span className={classes.tag} data-tone={ENTITY_TONE[query.entity]}>
+          {t(SAVED_QUERY_ENTITY_LABEL_KEY[query.entity])}
+        </span>
+        <code className={classes.sql} title={query.sql}>
+          {query.sql}
+        </code>
       </span>
       <span className={classes.count}>{hitCount == null ? "—" : hitCount.toLocaleString()}</span>
       <span className={classes.updated}>
