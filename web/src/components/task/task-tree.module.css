@@ -325,7 +325,7 @@
 .pane {
   overflow: auto;
   min-height: 0;
-  background: #0e0e10;
+  background: var(--am-bg-elev);
   border-bottom: 1px solid var(--am-border-soft);
 }
 
