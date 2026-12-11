@@ -1,13 +1,19 @@
-import { AspectRatio, Box, Card, Center, Text } from "@mantine/core";
-import { IconCalendarFilled, IconStarFilled, IconUserFilled } from "@tabler/icons-react";
+import { AspectRatio, Box, Card, Center, Group, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconUserFilled } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { memo, useState } from "react";
+import { memo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { batchMetadataMutation, listMetadataQueryKey } from "@/client/@tanstack/react-query.gen";
 import type { MetadataListItem } from "@/client/types.gen";
+import { IconCalendarFilled, IconHeartFilled, IconStarFilled } from "@/components/icons/solid";
 import { FilePhaseOverlay } from "@/components/media/file-phase-badges";
 import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
 import { ProxyImage } from "@/components/media/proxy-image";
 import { VrOverlayChip } from "@/components/media/vr-badge";
+import { useFavoritePending } from "@/hooks/use-favorite-pending";
+import { extractErrorMessage } from "@/lib/api-error";
 import { ageAtRelease } from "@/lib/format-birthday";
 import { formatReleaseYearMonth } from "@/lib/format-release";
 import { DEFAULT_POSTER_RATIO, posterImageUrl, rememberImageRatio } from "@/lib/media/poster-image";
@@ -37,7 +43,8 @@ export const PosterCard = memo(function PosterCard({
   imageRatio = DEFAULT_POSTER_RATIO,
   onImageRatioChange,
 }: PosterCardProps) {
-  const { t } = useTranslation("metadata");
+  const { t } = useTranslation(["metadata", "common"]);
+  const queryClient = useQueryClient();
   const [errored, setErrored] = useState(false);
   const posterUrl = posterImageUrl(item, imageUrl);
   const showImage = posterUrl && !errored;
@@ -45,6 +52,28 @@ export const PosterCard = memo(function PosterCard({
   const actorsLabel = actors.length > 0 ? actors.join(" / ") : null;
   const releaseLabel = formatReleaseYearMonth(item.release);
   const ageThen = ageAtRelease(actorBirthday, item.release);
+
+  const favorite = useMutation({
+    ...batchMetadataMutation(),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: listMetadataQueryKey() }),
+    onError: (err) =>
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      }),
+  });
+  const { pendingIds, run } = useFavoritePending();
+  const favoritePending = pendingIds.has(item.id);
+
+  function toggleFavorite(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    void run(item.id, async () => {
+      await favorite.mutateAsync({
+        body: { ids: [item.id], action: item.is_favorite ? "unfavorite" : "favorite" },
+      });
+    });
+  }
 
   const media = showImage ? (
     <ProxyImage
@@ -68,51 +97,55 @@ export const PosterCard = memo(function PosterCard({
   );
 
   return (
-    <Link
-      to="/meta/$metadataId"
-      params={{ metadataId: String(item.id) }}
-      style={{ textDecoration: "none", color: "inherit", display: "block" }}
+    <Card
+      padding={0}
+      radius="md"
+      withBorder
+      className={classes.card}
+      style={{ overflow: "hidden" }}
     >
-      <Card
-        padding={0}
-        radius="md"
-        withBorder
-        className={classes.card}
-        style={{ overflow: "hidden" }}
-      >
-        <Box pos="relative">
+      <Box pos="relative">
+        <Link
+          to="/meta/$metadataId"
+          params={{ metadataId: String(item.id) }}
+          style={{ textDecoration: "none", color: "inherit", display: "block" }}
+        >
           <AspectRatio ratio={imageRatio}>{media}</AspectRatio>
-          <FilePhaseOverlay
-            phase={item.file_phase}
-            bottomExtra={
-              ageThen != null ? (
-                <OverlayChip>
-                  <IconUserFilled size={12} color="var(--am-violet-on-media)" />
-                  <OverlayChipLabel>{t("actors.ageShort", { age: ageThen })}</OverlayChipLabel>
-                </OverlayChip>
-              ) : undefined
-            }
-            topRight={item.vr ? <VrOverlayChip /> : undefined}
-            bottomRight={
-              item.score != null ? (
-                <OverlayChip>
-                  <IconStarFilled
-                    size={11}
-                    color="var(--am-gold-on-media)"
-                    fill="var(--am-gold-on-media)"
-                  />
-                  <OverlayChipLabel color="var(--am-gold-on-media)">
-                    {item.score.toFixed(2)}
-                  </OverlayChipLabel>
-                </OverlayChip>
-              ) : undefined
-            }
-          />
-        </Box>
-        <Box px="xs" py={8}>
-          <Text className={classes.number} fw={600} ff="monospace" lineClamp={1}>
-            {item.number}
-          </Text>
+        </Link>
+        <FilePhaseOverlay
+          phase={item.file_phase}
+          bottomLeft={<span className={classes.overlayNumber}>{item.number}</span>}
+          bottomExtra={
+            ageThen != null ? (
+              <OverlayChip>
+                <IconUserFilled size={12} color="var(--am-violet-on-media)" />
+                <OverlayChipLabel>{t("actors.ageShort", { age: ageThen })}</OverlayChipLabel>
+              </OverlayChip>
+            ) : undefined
+          }
+          topRight={item.vr ? <VrOverlayChip /> : undefined}
+          bottomRight={
+            item.score != null ? (
+              <OverlayChip>
+                <IconStarFilled
+                  size={11}
+                  color="var(--am-gold-on-media)"
+                  fill="var(--am-gold-on-media)"
+                />
+                <OverlayChipLabel color="var(--am-gold-on-media)">
+                  {item.score.toFixed(2)}
+                </OverlayChipLabel>
+              </OverlayChip>
+            ) : undefined
+          }
+        />
+      </Box>
+      <Box px="xs" py={8}>
+        <Link
+          to="/meta/$metadataId"
+          params={{ metadataId: String(item.id) }}
+          style={{ textDecoration: "none", color: "inherit", display: "block" }}
+        >
           {actorsLabel && (
             <div className={classes.actors} title={actorsLabel}>
               <IconUserFilled size={11} stroke={2} style={{ flexShrink: 0 }} />
@@ -121,18 +154,38 @@ export const PosterCard = memo(function PosterCard({
               </Text>
             </div>
           )}
-          {releaseLabel && (
-            <Text component="div" className={classes.meta} mt={3}>
-              <IconCalendarFilled
-                size={11}
-                style={{ verticalAlign: "-1px", marginRight: 4 }}
-                aria-hidden
-              />
-              {releaseLabel}
-            </Text>
+        </Link>
+        <Group justify="space-between" wrap="nowrap" gap={6} mt={3}>
+          {releaseLabel ? (
+            <Link
+              to="/meta/$metadataId"
+              params={{ metadataId: String(item.id) }}
+              style={{ textDecoration: "none", color: "inherit", minWidth: 0 }}
+            >
+              <Text component="div" className={classes.meta}>
+                <IconCalendarFilled
+                  size={11}
+                  style={{ verticalAlign: "-1px", marginRight: 4 }}
+                  aria-hidden
+                />
+                {releaseLabel}
+              </Text>
+            </Link>
+          ) : (
+            <span />
           )}
-        </Box>
-      </Card>
-    </Link>
+          <button
+            type="button"
+            className={`${classes.fav}${item.is_favorite ? ` ${classes.favActive}` : ""}`}
+            aria-pressed={item.is_favorite === true}
+            aria-label={item.is_favorite ? t("favorite.remove") : t("favorite.add")}
+            disabled={favoritePending}
+            onClick={toggleFavorite}
+          >
+            <IconHeartFilled size={13} />
+          </button>
+        </Group>
+      </Box>
+    </Card>
   );
 });

@@ -3,10 +3,9 @@ import {
   IconBadgeHdFilled,
   IconBlurFilled,
   IconDropletFilled,
-  IconEyeFilled,
   IconSubtitlesFilled,
 } from "@tabler/icons-react";
-import { IconLockOpen } from "@/components/icons/solid";
+import { IconLockOpen, IconEyeFilled } from "@/components/icons/solid";
 import type { TFunction } from "i18next";
 import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -137,6 +136,8 @@ const CORNER_BAND = {
   flexWrap: "wrap",
   gap: 6,
   zIndex: 1,
+  // 水印只是展示, 点击交给下面的链接, 不拦截指针.
+  pointerEvents: "none",
 } as const;
 
 const CORNER_TOP_BAND = { ...CORNER_BAND, top: 6, alignItems: "flex-start" } as const;
@@ -160,17 +161,20 @@ const CORNER_RIGHT = {
 
 interface FilePhaseOverlayProps {
   phase: FilePhaseLike | FilePhaseSummary | null | undefined;
-  /** 左下角追加 (出演年龄), 与中字/分辨率同组. */
+  /** 左下角追加 (番号), 与出演年龄同组. */
+  bottomLeft?: ReactNode;
+  /** 左下角追加 (出演年龄), 排在番号之后. */
   bottomExtra?: ReactNode;
   /** 右上角追加 (VR / 评分), 与马赛克组同角. */
   topRight?: ReactNode;
-  /** 右下角追加 (发行日期), 与中字/分辨率同角. */
+  /** 右下角追加 (评分), 与马赛克组同角. */
   bottomRight?: ReactNode;
 }
 
-/** 海报/封面 CSS 水印. 左上马赛克组, 左下中字+分辨率; 样式对齐右角 chip. */
+/** 海报/封面 CSS 水印. 左上马赛克组 + 中字/分辨率, 左下番号与年龄; 样式对齐右角 chip. */
 export function FilePhaseOverlay({
   phase,
+  bottomLeft,
   bottomExtra,
   topRight,
   bottomRight,
@@ -181,22 +185,30 @@ export function FilePhaseOverlay({
 
   return (
     <>
-      {(mosaic.length > 0 || topRight != null) && (
+      {(mosaic.length > 0 || media.length > 0 || topRight != null) && (
         <Box style={CORNER_TOP_BAND}>
           <Box style={CORNER_LEFT}>
+            {media
+              .filter((chip) => chip.key === "sub")
+              .map((chip) => (
+                <PhaseOverlayChip key={chip.key} chip={chip} />
+              ))}
             {mosaic.map((chip) => (
               <PhaseOverlayChip key={chip.key} chip={chip} />
             ))}
+            {media
+              .filter((chip) => chip.key === "def")
+              .map((chip) => (
+                <PhaseOverlayChip key={chip.key} chip={chip} />
+              ))}
           </Box>
           <Box style={CORNER_RIGHT}>{topRight}</Box>
         </Box>
       )}
-      {(media.length > 0 || bottomExtra != null || bottomRight != null) && (
+      {(bottomLeft != null || bottomExtra != null || bottomRight != null) && (
         <Box style={CORNER_BOTTOM_BAND}>
           <Box style={CORNER_LEFT}>
-            {media.map((chip) => (
-              <PhaseOverlayChip key={chip.key} chip={chip} />
-            ))}
+            {bottomLeft}
             {bottomExtra}
           </Box>
           <Box style={CORNER_RIGHT}>{bottomRight}</Box>
