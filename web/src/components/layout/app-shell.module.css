@@ -70,11 +70,11 @@
 }
 
 .brandVersion {
-  display: contents;
+  margin-left: auto;
+  display: flex;
 }
 
 .brandVer {
-  margin-left: auto;
   font-family: var(--mantine-font-family-monospace);
   font-size: 9.5px;
   color: var(--am-text-3);

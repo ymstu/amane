@@ -18,7 +18,13 @@ function displayTag(tag: string): string {
   return tag.replace(/^v/i, "");
 }
 
-export function VersionMenu({ visibleFrom }: { visibleFrom?: "sm" }) {
+export function VersionMenu({
+  visibleFrom,
+  className,
+}: {
+  visibleFrom?: "sm";
+  className?: string;
+}) {
   const { t } = useTranslation("common");
   const [opened, setOpened] = useState(false);
   const health = useQuery({ ...healthCheckOptions(), staleTime: 60_000 });
@@ -70,6 +76,7 @@ export function VersionMenu({ visibleFrom }: { visibleFrom?: "sm" }) {
       <Menu.Target>
         <UnstyledButton visibleFrom={visibleFrom} aria-label={t("about.menu")}>
           <Text
+            className={className}
             size="xs"
             c={newer ? "blue" : "dimmed"}
             ff="monospace"

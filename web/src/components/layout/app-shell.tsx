@@ -373,7 +373,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           {APP_NAME}
         </Link>
         <span className={classes.brandVersion}>
-          <VersionMenu />
+          <VersionMenu className={classes.brandVer} />
         </span>
       </div>
       <nav className={classes.nav}>
