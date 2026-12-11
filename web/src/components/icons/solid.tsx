@@ -24,13 +24,20 @@ function base({ size = 17, stroke: _stroke, ...rest }: IconProps) {
   } as const;
 }
 
+/**
+ * 侧栏导航图标: 逐条对齐设计稿路径.
+ *
+ * Tabler 的同名 *Filled 只是近似 (片库被画成九宫格、插件缺口方向不同、任务多出一个色块),
+ * 缩小到 17px 后差异明显, 所以这一组不换用 Tabler, 直接采用设计稿的 24 网格路径.
+ */
+
 /** 实心 RSS: 左下角发射点 + 两道弧. */
 export function RssFilledIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="6" cy="18" r="2.4" />
-      <path d="M4 10.4v3.1A6.5 6.5 0 0 1 10.5 20h3.1A9.6 9.6 0 0 0 4 10.4Z" />
-      <path d="M4 4v3.1A12.9 12.9 0 0 1 16.9 20H20A16 16 0 0 0 4 4Z" />
+      <circle cx="5" cy="19" r="2.2" />
+      <path d="M3 10.8v3.2A7 7 0 0 1 10 21h3.2A10.2 10.2 0 0 0 3 10.8Z" />
+      <path d="M3 4.5v3.2A13.3 13.3 0 0 1 16.3 21h3.2A16.5 16.5 0 0 0 3 4.5Z" />
     </svg>
   );
 }
@@ -39,10 +46,142 @@ export function RssFilledIcon(props: IconProps) {
 export function UsersFilledIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="9" cy="7.5" r="3.5" />
-      <path d="M2.5 19.5c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v.5h-13v-.5Z" />
-      <circle cx="17" cy="8.5" r="2.6" />
-      <path d="M17 13.2c2.6 0 4.7 2 4.9 4.6l.1 2.2h-4.2c0-2.3-.8-4.4-2.2-6a6.6 6.6 0 0 1 1.4-.8Z" />
+      <circle cx="9" cy="8" r="3.6" />
+      <path d="M2.5 20c0-3.6 2.9-6.4 6.5-6.4s6.5 2.8 6.5 6.4v.5H2.5V20Z" />
+      <circle cx="17.2" cy="8.6" r="2.9" />
+      <path d="M16.6 14.2c2.8.3 4.9 2.6 4.9 5.4v.4h-4.2c0-2.2-.6-4.1-1.7-5.6.3-.1.7-.2 1-.2Z" />
+    </svg>
+  );
+}
+
+/** 智能体: 一大一小两颗四角星. */
+export function IconSparklesFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M11 2.5l2.2 5.8 5.8 2.2-5.8 2.2L11 18.5l-2.2-5.8L3 10.5l5.8-2.2z" />
+      <path d="M18.4 14.5l1.2 3.1 3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2z" />
+    </svg>
+  );
+}
+
+/** 片库: 带上下片孔的胶片框. */
+export function IconMovieFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm2 1v2h2V6H5Zm4 0v2h6V6H9Zm8 0v2h2V6h-2ZM5 17v2h2v-2H5Zm4 0v2h6v-2H9Zm8 0v2h2v-2h-2Z"
+      />
+    </svg>
+  );
+}
+
+/** 分类: 斜置标签 + 左上圆孔. */
+export function IconTagFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M4 4.5A1.5 1.5 0 0 1 5.5 3h6.6c.5 0 1 .2 1.4.6l6.9 6.9a2 2 0 0 1 0 2.8l-6.1 6.1a2 2 0 0 1-2.8 0L4.6 12.5A2 2 0 0 1 4 11.1V4.5ZM8.2 9a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z"
+      />
+    </svg>
+  );
+}
+
+/** 收藏查询: 书签, 底部 V 形缺口. */
+export function IconBookmarkFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z" />
+    </svg>
+  );
+}
+
+/** 媒体库: 单层文件夹. */
+export function IconFolderFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.7c.6 0 1.2.2 1.6.6L12.6 7h5.9A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z" />
+    </svg>
+  );
+}
+
+/** 插件: 上下左右各一个凸榫的拼图块. */
+export function IconPuzzleFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9.5 3.5a2.5 2.5 0 0 1 5 0c0 .9-.6 1.3-.6 1.9 0 .6.5 1 1 1H18a1 1 0 0 1 1 1v2.7c0 .6.4 1 1 1s1-.6 1.9-.6a2.5 2.5 0 0 1 0 5c-.9 0-1.3-.6-1.9-.6-.6 0-1 .4-1 1V18a1 1 0 0 1-1 1h-3c-.5 0-1 .4-1 1 0 .6.6 1 .6 1.9a2.5 2.5 0 0 1-5 0c0-.9.6-1.3.6-1.9 0-.6-.5-1-1-1H5a1 1 0 0 1-1-1v-3c0-.5-.4-1-1-1-.6 0-1 .6-1.9.6a2.5 2.5 0 0 1 0-5c.9 0 1.3.6 1.9.6.6 0 1-.4 1-1V7a1 1 0 0 1 1-1h2.5c.5 0 1-.4 1-1 0-.6-.6-1-.6-1.9Z" />
+    </svg>
+  );
+}
+
+/** 订阅源: 顶层菱形 + 两道层叠人字. */
+export function IconLayersFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 2l9 4.5-9 4.5-9-4.5z" />
+      <path d="M3 11l9 4.5 9-4.5v2L12 18l-9-5z" />
+      <path d="M3 15l9 4.5 9-4.5v2L12 22l-9-5z" />
+    </svg>
+  );
+}
+
+/** 手册: 摊开的两页, 中缝留缝. */
+export function IconBookFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 5a2 2 0 0 1 2-2h5v16H5a2 2 0 0 0-2 2V5z" />
+      <path d="M11 3h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2h-6V3z" />
+    </svg>
+  );
+}
+
+/** 任务: 三行圆点 + 横条. */
+export function IconListFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="9" y="4.5" width="12" height="2.5" rx="1.25" />
+      <rect x="9" y="10.75" width="12" height="2.5" rx="1.25" />
+      <rect x="9" y="17" width="12" height="2.5" rx="1.25" />
+      <circle cx="4.5" cy="5.75" r="1.6" />
+      <circle cx="4.5" cy="12" r="1.6" />
+      <circle cx="4.5" cy="18.25" r="1.6" />
+    </svg>
+  );
+}
+
+/** 计划: 实心表盘, 指针镂空. */
+export function IconClockFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM13.5 6.5h-3v6.7l5 2.9 1.5-2.6-3.5-1.9V6.5Z"
+      />
+    </svg>
+  );
+}
+
+/** 日志: 素面文件, 右上折角. */
+export function IconFileFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M5 3a1 1 0 0 1 1-1h7l6 6v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3Zm8 1v5h5l-5-5Z"
+      />
+    </svg>
+  );
+}
+
+/** 网络: 经纬线地球. */
+export function IconWorldFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM12 4c1.5 0 2.7 3.6 2.7 8s-1.2 8-2.7 8-2.7-3.6-2.7-8 1.2-8 2.7-8ZM3 11.1h18v1.8H3Z"
+      />
     </svg>
   );
 }

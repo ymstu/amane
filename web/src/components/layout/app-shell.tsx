@@ -12,24 +12,12 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
-  IconBookFilled,
-  IconBookmarkFilled,
   IconBrandGithubFilled,
-  IconClockFilled,
   IconDeviceMobileFilled,
-  IconFileTextFilled,
-  IconFoldersFilled,
-  IconListDetailsFilled,
   IconMoonFilled,
-  IconMovieFilled,
-  IconPuzzleFilled,
   IconSearchFilled,
-  IconSparkleFilled,
   IconSettingsFilled,
-  IconStack2Filled,
   IconSunFilled,
-  IconTagFilled,
-  IconWorldFilled,
   type Icon,
 } from "@tabler/icons-react";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
@@ -37,7 +25,23 @@ import type { ParseKeys } from "i18next";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import classes from "@/components/layout/app-shell.module.css";
-import { IconSunMoon, RssFilledIcon, UsersFilledIcon } from "@/components/icons/solid";
+import {
+  IconBookFilled,
+  IconBookmarkFilled,
+  IconClockFilled,
+  IconFileFilled,
+  IconFolderFilled,
+  IconLayersFilled,
+  IconListFilled,
+  IconMovieFilled,
+  IconPuzzleFilled,
+  IconSparklesFilled,
+  IconSunMoon,
+  IconTagFilled,
+  IconWorldFilled,
+  RssFilledIcon,
+  UsersFilledIcon,
+} from "@/components/icons/solid";
 import { VersionMenu } from "@/components/layout/version-menu";
 import { APP_NAME, GITHUB_URL } from "@/lib/app";
 import { navItemClick } from "@/lib/nav-defaults";
@@ -82,7 +86,7 @@ const NAV_GROUPS: NavGroup[] = [
     key: "browse",
     labelKey: "nav.groups.browse",
     items: [
-      { to: "/", labelKey: "nav.agent", icon: IconSparkleFilled },
+      { to: "/", labelKey: "nav.agent", icon: IconSparklesFilled },
       { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
       { to: "/actors", labelKey: "nav.actors", icon: UsersFilledIcon },
       { to: "/catalog", labelKey: "nav.catalog", icon: IconTagFilled },
@@ -94,9 +98,9 @@ const NAV_GROUPS: NavGroup[] = [
     key: "manage",
     labelKey: "nav.groups.manage",
     items: [
-      { to: "/libraries", labelKey: "nav.libraries", icon: IconFoldersFilled },
+      { to: "/libraries", labelKey: "nav.libraries", icon: IconFolderFilled },
       { to: "/plugins", labelKey: "nav.plugins", icon: IconPuzzleFilled },
-      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconStack2Filled },
+      { to: "/feeds/sources", labelKey: "nav.feedSources", icon: IconLayersFilled },
       { to: "/manual", labelKey: "nav.manual", icon: IconBookFilled },
     ],
   },
@@ -104,9 +108,9 @@ const NAV_GROUPS: NavGroup[] = [
     key: "ops",
     labelKey: "nav.groups.ops",
     items: [
-      { to: "/tasks", labelKey: "nav.tasks", icon: IconListDetailsFilled },
+      { to: "/tasks", labelKey: "nav.tasks", icon: IconListFilled },
       { to: "/schedules", labelKey: "nav.schedules", icon: IconClockFilled },
-      { to: "/logs", labelKey: "nav.logs", icon: IconFileTextFilled },
+      { to: "/logs", labelKey: "nav.logs", icon: IconFileFilled },
       { to: "/network", labelKey: "nav.networkCheck", icon: IconWorldFilled },
     ],
   },
@@ -452,7 +456,7 @@ function BottomTabs({ onMore }: { onMore: () => void }) {
   const { pathname } = useLocation();
   const { t } = useTranslation("common");
   const items: { to: NavTo; labelKey: CommonKey; icon: Icon }[] = [
-    { to: "/", labelKey: "nav.agent", icon: IconSparkleFilled },
+    { to: "/", labelKey: "nav.agent", icon: IconSparklesFilled },
     { to: "/meta", labelKey: "nav.meta", icon: IconMovieFilled },
     { to: "/actors", labelKey: "nav.actors", icon: UsersFilledIcon },
   ];
