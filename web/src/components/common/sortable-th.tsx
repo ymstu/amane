@@ -63,12 +63,27 @@ export function SortableTh<T extends string>({
       pos={resizeHandle ? "relative" : undefined}
       style={{ overflow: "hidden" }}
     >
-      <UnstyledButton onClick={() => onSort(field)} style={{ display: "block", width: "100%" }}>
+      <UnstyledButton
+        onClick={() => onSort(field)}
+        style={{
+          display: "block",
+          width: "100%",
+          fontSize: "inherit",
+          letterSpacing: "inherit",
+          textTransform: "inherit",
+        }}
+      >
         <Group gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
-          <Text span size="sm" fw={active ? 700 : 500} truncate>
+          {/* 字号继承 th: 设计稿表头为 9px mono, 不另设 Text 的尺寸. */}
+          <Text
+            span
+            fw={active ? 700 : 500}
+            truncate
+            style={{ fontSize: "inherit", letterSpacing: "inherit" }}
+          >
             {label}
           </Text>
-          <Icon size={14} stroke={1.5} style={{ flexShrink: 0 }} />
+          <Icon size={12} stroke={1.5} style={{ flexShrink: 0 }} />
         </Group>
       </UnstyledButton>
       {resizeHandle && <ColumnResizeHandle {...resizeHandle} />}

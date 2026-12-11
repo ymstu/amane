@@ -13,7 +13,6 @@ import {
   Table,
   Text,
   Textarea,
-  type MantineBreakpoint,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCopyFilled, IconTrashFilled } from "@tabler/icons-react";
@@ -22,15 +21,16 @@ import {
   IconDotsFilled,
   IconFilterFilled,
   IconPencilFilled,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
 } from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { listAllFeedItemsQueryKey, listFeedsQueryKey } from "@/client/@tanstack/react-query.gen";
 import { deleteFeed, pollFeed, updateFeed } from "@/client/sdk.gen";
 import type { FeedResponse, SortOrder } from "@/client/types.gen";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { ListToolbar } from "@/components/common/list-toolbar";
 import { SelectionBar } from "@/components/common/selection-bar";
 import { SortableTh } from "@/components/common/sortable-th";
@@ -53,16 +53,38 @@ function feedHost(url: string): string {
   }
 }
 
-/**
- * 各列的隐藏断点: 可见列宽之和超出容器时表格横向滚动, 名称列随之移出首屏.
- * 该映射同时决定表头与单元格的显隐, 任一处缺失即列错位.
- */
-const COLUMN_VISIBLE_FROM: Partial<Record<FeedSourceSortField, MantineBreakpoint>> = {
-  group: "lg",
-  interval: "lg",
-  last_fetch: "lg",
-  url: "sm",
-};
+/** 上次抓取: 当天与昨天只给时分, 更早给月日; 跨年补年份. */
+function formatFetchTime(
+  value: string | null | undefined,
+  today: string,
+  yesterday: string,
+): string | null {
+  if (value == null) {
+    return null;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  const now = new Date();
+  const clock = date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  if (date.toDateString() === now.toDateString()) {
+    return `${today} ${clock}`;
+  }
+  const previous = new Date(now);
+  previous.setDate(now.getDate() - 1);
+  if (date.toDateString() === previous.toDateString()) {
+    return `${yesterday} ${clock}`;
+  }
+  if (date.getFullYear() === now.getFullYear()) {
+    return `${date.toLocaleDateString([], { month: "2-digit", day: "2-digit" })} ${clock}`;
+  }
+  return date.toLocaleDateString();
+}
 
 type BatchKind = "poll" | "enable" | "disable" | "enqueue" | "discover" | "keywords" | "delete";
 
@@ -119,6 +141,8 @@ export interface FeedSourcesTableProps {
   onEdit: (feed: FeedResponse) => void;
   onCopyConfig: (feed: FeedResponse) => void;
   highlightId?: number;
+  /** 表体下方的补充内容, 与表格同处滚动区域. */
+  footer?: ReactNode;
 }
 
 export function FeedSourcesTable({
@@ -134,6 +158,7 @@ export function FeedSourcesTable({
   onEdit,
   onCopyConfig,
   highlightId,
+  footer,
 }: FeedSourcesTableProps) {
   const { t } = useTranslation(["feeds", "common"]);
   const queryClient = useQueryClient();
@@ -284,6 +309,25 @@ export function FeedSourcesTable({
       await updateFeed({
         path: { feed_id: feed.id },
         body: { enabled: !feed.enabled },
+        throwOnError: true,
+      });
+      invalidate();
+    } catch (err) {
+      notifications.show({
+        message: extractErrorMessage(err, t("common:toast.operationFailed")),
+        color: "red",
+      });
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  async function handleToggleAutoEnqueue(feed: FeedResponse) {
+    setTogglingId(feed.id);
+    try {
+      await updateFeed({
+        path: { feed_id: feed.id },
+        body: { auto_enqueue: !feed.auto_enqueue },
         throwOnError: true,
       });
       invalidate();
@@ -521,30 +565,12 @@ export function FeedSourcesTable({
                   onSort={onSort}
                 />
                 <SortableTh
-                  field="group"
-                  label={t("columns.group")}
-                  sortBy={sortBy}
-                  order={order}
-                  onSort={onSort}
-                  w={140}
-                  visibleFrom={COLUMN_VISIBLE_FROM.group}
-                />
-                <SortableTh
-                  field="url"
-                  label={t("columns.url")}
-                  sortBy={sortBy}
-                  order={order}
-                  onSort={onSort}
-                  visibleFrom={COLUMN_VISIBLE_FROM.url}
-                />
-                <SortableTh
                   field="interval"
-                  label={t("labels.interval")}
+                  label={t("columns.frequency")}
                   sortBy={sortBy}
                   order={order}
                   onSort={onSort}
-                  w={110}
-                  visibleFrom={COLUMN_VISIBLE_FROM.interval}
+                  w={118}
                 />
                 <SortableTh
                   field="last_fetch"
@@ -552,198 +578,176 @@ export function FeedSourcesTable({
                   sortBy={sortBy}
                   order={order}
                   onSort={onSort}
-                  w={170}
-                  visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}
+                  w={130}
                 />
-                <Table.Th w={92} visibleFrom="sm">
-                  {t("labels.newItems")}
-                </Table.Th>
+                <Table.Th w={80}>{t("labels.newItems")}</Table.Th>
                 <SortableTh
-                  field="enabled"
-                  label={t("fields.enabled")}
+                  field="auto_enqueue"
+                  label={t("columns.autoEnqueue")}
                   sortBy={sortBy}
                   order={order}
                   onSort={onSort}
-                  w={100}
+                  w={112}
                 />
-                <Table.Th ta="right" className={classes.actionsColumn}>
-                  {t("columns.actions")}
-                </Table.Th>
+                <Table.Th w={52} />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {items.map((feed) => (
-                <Table.Tr
-                  id={`feed-source-${feed.id}`}
-                  key={feed.id}
-                  bg={
-                    highlightId === feed.id
-                      ? "var(--mantine-color-brand-light)"
-                      : selected.has(feed.id)
-                        ? "var(--mantine-color-blue-light)"
-                        : undefined
-                  }
-                >
-                  <Table.Td>
-                    <Checkbox
-                      checked={selected.has(feed.id)}
-                      disabled={busy}
-                      onChange={() => toggleOne(feed.id)}
-                    />
-                  </Table.Td>
-                  <Table.Td style={CELL_OVERFLOW}>
-                    <Group gap={6} wrap="nowrap">
-                      <Link
-                        to="/feeds"
-                        search={{ feed: feed.id }}
-                        className={classes.name}
-                        title={feedDisplayName(feed)}
-                      >
-                        {feedDisplayName(feed)}
-                      </Link>
-                      {feed.content_type != null && (
-                        <Badge size="xs" variant="light">
-                          {t(`contentTypes.${feed.content_type}`)}
-                        </Badge>
-                      )}
-                      {!feed.auto_enqueue && (
-                        <Badge size="xs" variant="light" color="gray">
-                          {t("labels.discoverOnly")}
-                        </Badge>
-                      )}
-                    </Group>
-                    <span className={classes.host} title={feed.url}>
-                      {feedHost(feed.url)}
-                    </span>
-                  </Table.Td>
-                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.group}>
-                    <Text
-                      size="sm"
-                      truncate
-                      c={feedGroup(feed) === "" ? "dimmed" : undefined}
-                      title={feedGroup(feed) === "" ? undefined : feedGroup(feed)}
-                    >
-                      {feedGroup(feed) === "" ? t("sidebar.ungrouped") : feedGroup(feed)}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.url}>
-                    <Text size="xs" ff="monospace" truncate title={feed.url}>
-                      {feed.url}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.interval}>
-                    <Text size="sm">
-                      {t(intervalLabelKey(feed.interval_seconds), {
-                        count: intervalLabelCount(feed.interval_seconds),
-                      })}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
-                    <Stack gap={2}>
-                      <Text size="sm" truncate>
-                        {feed.last_fetched_at
-                          ? new Date(feed.last_fetched_at).toLocaleString()
-                          : t("labels.never")}
+              {items.map((feed) => {
+                const group = feedGroup(feed);
+                return (
+                  <Table.Tr
+                    id={`feed-source-${feed.id}`}
+                    key={feed.id}
+                    bg={
+                      highlightId === feed.id
+                        ? "var(--mantine-color-brand-light)"
+                        : selected.has(feed.id)
+                          ? "var(--mantine-color-blue-light)"
+                          : undefined
+                    }
+                  >
+                    <Table.Td>
+                      <Checkbox
+                        checked={selected.has(feed.id)}
+                        disabled={busy}
+                        onChange={() => toggleOne(feed.id)}
+                      />
+                    </Table.Td>
+                    <Table.Td style={CELL_OVERFLOW}>
+                      <div className={classes.nameCell}>
+                        <span
+                          className={classes.statusDot}
+                          data-enabled={feed.enabled ? "true" : "false"}
+                          aria-hidden
+                        />
+                        <div className={classes.nameBlock}>
+                          <Group gap={6} wrap="nowrap">
+                            <Link
+                              to="/feeds"
+                              search={{ feed: feed.id }}
+                              className={classes.name}
+                              title={feedDisplayName(feed)}
+                            >
+                              {feedDisplayName(feed)}
+                            </Link>
+                            {feed.content_type != null && (
+                              <Badge size="xs" variant="light">
+                                {t(`contentTypes.${feed.content_type}`)}
+                              </Badge>
+                            )}
+                            {!feed.enabled && (
+                              <Badge size="xs" variant="light" color="gray">
+                                {t("filter.disabled")}
+                              </Badge>
+                            )}
+                          </Group>
+                          <span className={classes.host} title={feed.url}>
+                            {feedHost(feed.url)}
+                            {group !== "" && ` · ${group}`}
+                          </span>
+                        </div>
+                      </div>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text size="sm" c="dimmed">
+                        {t(intervalLabelKey(feed.interval_seconds), {
+                          count: intervalLabelCount(feed.interval_seconds),
+                        })}
                       </Text>
-                      {feed.last_error != null && feed.last_error !== "" && (
-                        <Text size="xs" c="red" truncate title={feed.last_error}>
-                          {feed.last_error}
+                    </Table.Td>
+                    <Table.Td style={CELL_OVERFLOW}>
+                      <Stack gap={2}>
+                        <Text size="sm" c="dimmed" truncate>
+                          {formatFetchTime(
+                            feed.last_fetched_at,
+                            t("labels.today"),
+                            t("labels.yesterday"),
+                          ) ?? t("labels.never")}
                         </Text>
-                      )}
-                    </Stack>
-                  </Table.Td>
-                  <Table.Td visibleFrom="sm">
-                    <span className={classes.unread}>{feed.unread_count ?? 0}</span>
-                  </Table.Td>
-                  <Table.Td>
-                    <Switch
-                      checked={feed.enabled}
-                      disabled={busy}
-                      onChange={() => void handleToggleEnabled(feed)}
-                    />
-                  </Table.Td>
-                  <Table.Td>
-                    {/* 窄屏动作列只容得下一个按钮, 动作移入菜单. */}
-                    <Group gap={4} justify="flex-end" wrap="nowrap" visibleFrom="sm">
-                      <HintedActionIcon
-                        variant="subtle"
+                        {feed.last_error != null && feed.last_error !== "" && (
+                          <span className={classes.error} title={feed.last_error}>
+                            {t("labels.fetchFailed")}
+                          </span>
+                        )}
+                      </Stack>
+                    </Table.Td>
+                    <Table.Td>
+                      <span className={classes.unread}>{feed.unread_count ?? 0}</span>
+                    </Table.Td>
+                    <Table.Td>
+                      <Switch
+                        checked={feed.auto_enqueue}
                         disabled={busy}
-                        label={t("actions.poll")}
-                        onClick={() => void handlePoll([feed.id])}
-                      >
-                        <IconClockPlay size={16} />
-                      </HintedActionIcon>
-                      <HintedActionIcon
-                        variant="subtle"
-                        disabled={busy}
-                        label={t("common:actions.edit")}
-                        onClick={() => onEdit(feed)}
-                      >
-                        <IconPencilFilled size={16} />
-                      </HintedActionIcon>
-                      <HintedActionIcon
-                        variant="subtle"
-                        disabled={busy}
-                        label={t("common:actions.copyConfig")}
-                        onClick={() => onCopyConfig(feed)}
-                      >
-                        <IconCopyFilled size={16} />
-                      </HintedActionIcon>
-                      <HintedActionIcon
-                        variant="subtle"
-                        color="red"
-                        disabled={busy}
-                        label={t("common:actions.delete")}
-                        onClick={() => void handleDelete([feed.id])}
-                      >
-                        <IconTrashFilled size={16} />
-                      </HintedActionIcon>
-                    </Group>
-                    {/* Menu 不接受 visibleFrom / hiddenFrom, 显隐由外层 Box 承担. */}
-                    <Box hiddenFrom="sm" style={{ display: "flex", justifyContent: "flex-end" }}>
-                      <Menu position="bottom-end" withinPortal>
-                        <Menu.Target>
-                          <ActionIcon size="sm" variant="subtle" aria-label={t("columns.actions")}>
-                            <IconDotsFilled size={14} />
-                          </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item
-                            leftSection={<IconClockPlay size={14} />}
-                            disabled={busy}
-                            onClick={() => void handlePoll([feed.id])}
-                          >
-                            {t("actions.poll")}
-                          </Menu.Item>
-                          <Menu.Item
-                            leftSection={<IconPencilFilled size={14} />}
-                            disabled={busy}
-                            onClick={() => onEdit(feed)}
-                          >
-                            {t("common:actions.edit")}
-                          </Menu.Item>
-                          <Menu.Item
-                            leftSection={<IconCopyFilled size={14} />}
-                            disabled={busy}
-                            onClick={() => onCopyConfig(feed)}
-                          >
-                            {t("common:actions.copyConfig")}
-                          </Menu.Item>
-                          <Menu.Divider />
-                          <Menu.Item
-                            color="red"
-                            leftSection={<IconTrashFilled size={14} />}
-                            disabled={busy}
-                            onClick={() => void handleDelete([feed.id])}
-                          >
-                            {t("common:actions.delete")}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    </Box>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
+                        onChange={() => void handleToggleAutoEnqueue(feed)}
+                        aria-label={t("fields.autoEnqueue")}
+                      />
+                    </Table.Td>
+                    <Table.Td>
+                      <Group gap={0} justify="flex-end" wrap="nowrap">
+                        <Menu position="bottom-end" withinPortal>
+                          <Menu.Target>
+                            <ActionIcon
+                              size="sm"
+                              variant="subtle"
+                              aria-label={t("columns.actions")}
+                            >
+                              <IconDotsFilled size={14} />
+                            </ActionIcon>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item
+                              leftSection={<IconClockPlay size={14} />}
+                              disabled={busy}
+                              onClick={() => void handlePoll([feed.id])}
+                            >
+                              {t("actions.poll")}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={<IconPencilFilled size={14} />}
+                              disabled={busy}
+                              onClick={() => onEdit(feed)}
+                            >
+                              {t("common:actions.edit")}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={<IconCopyFilled size={14} />}
+                              disabled={busy}
+                              onClick={() => onCopyConfig(feed)}
+                            >
+                              {t("common:actions.copyConfig")}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={
+                                feed.enabled ? (
+                                  <IconPlayerPauseFilled size={14} />
+                                ) : (
+                                  <IconPlayerPlayFilled size={14} />
+                                )
+                              }
+                              disabled={busy}
+                              onClick={() => void handleToggleEnabled(feed)}
+                            >
+                              {feed.enabled
+                                ? t("actions.disableSelected")
+                                : t("actions.enableSelected")}
+                            </Menu.Item>
+                            <Menu.Divider />
+                            <Menu.Item
+                              color="red"
+                              leftSection={<IconTrashFilled size={14} />}
+                              disabled={busy}
+                              onClick={() => void handleDelete([feed.id])}
+                            >
+                              {t("common:actions.delete")}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
+                      </Group>
+                    </Table.Td>
+                  </Table.Tr>
+                );
+              })}
               {isLoading &&
                 items.length === 0 &&
                 Array.from({ length: 8 }, (_, i) => (
@@ -754,32 +758,27 @@ export function FeedSourcesTable({
                     <Table.Td>
                       <Skeleton h={14} w="70%" />
                     </Table.Td>
-                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.group}>
-                      <Skeleton h={14} w={80} />
-                    </Table.Td>
-                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.url}>
-                      <Skeleton h={14} w="90%" />
-                    </Table.Td>
-                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.interval}>
+                    <Table.Td>
                       <Skeleton h={14} w={64} />
                     </Table.Td>
-                    <Table.Td visibleFrom={COLUMN_VISIBLE_FROM.last_fetch}>
+                    <Table.Td>
                       <Skeleton h={14} w={120} />
                     </Table.Td>
-                    <Table.Td visibleFrom="sm">
+                    <Table.Td>
                       <Skeleton h={14} w={24} />
                     </Table.Td>
                     <Table.Td>
                       <Skeleton h={18} w={36} />
                     </Table.Td>
                     <Table.Td>
-                      <Skeleton h={14} w={80} ml="auto" />
+                      <Skeleton h={14} w={18} ml="auto" />
                     </Table.Td>
                   </Table.Tr>
                 ))}
             </Table.Tbody>
           </Table>
         </Box>
+        {footer}
       </ListToolbar>
     </>
   );

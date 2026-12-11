@@ -4,7 +4,7 @@
   "pageDescription": "New releases gather by source; import item by item or let auto rules take over.",
   "pageCount": "{{sources}} sources · {{unread}} unread",
   "sourcesDescription": "Manage fetch addresses, frequency, and auto-import policy.",
-  "sourcesCount": "{{total}} total · {{enabled}} enabled",
+  "sourcesCount": "{{total}} total · {{healthy}} healthy",
   "sourcesSummary": "{{count}} sources",
   "sourcesEmptyHint": "Add a fetch address and new releases will be polled at its interval.",
   "sourcesEmptyFiltered": "No feed sources match the filters",
@@ -12,8 +12,8 @@
   "emptyHint": "Add a fetch address and new releases will collect here at the poll interval.",
   "goToManage": "Manage feed sources",
   "refreshAll": "Refresh all",
-  "searchSources": "Filter by name, address, or group",
-  "newFeed": "Add feed",
+  "searchSources": "Search source name or domain",
+  "newFeed": "New source",
   "editFeed": "Edit feed",
   "historyEmpty": "No fetch history yet",
   "historySearchPlaceholder": "Search title, number, content, or link",
@@ -143,7 +143,9 @@
     "name": "Name",
     "url": "Address",
     "group": "Group",
-    "actions": "Actions"
+    "actions": "Actions",
+    "frequency": "Frequency",
+    "autoEnqueue": "Auto scrape"
   },
   "filter": {
     "title": "Filters",
@@ -174,7 +176,10 @@
     "inLibrary": "In library",
     "notInLibrary": "Not in library",
     "discoverOnly": "No auto-scrape",
-    "ignored": "Ignored"
+    "ignored": "Ignored",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "fetchFailed": "Fetch failed"
   },
   "actions": {
     "openInSources": "Manage this feed",
@@ -217,5 +222,18 @@
   "batchSourceResult": "Processed {{ok}} feeds",
   "batchSourceResultWithFailed": "Processed {{ok}} feeds, {{failed}} failed",
   "sourcesSummary_one": "{{count}} source",
-  "sourcesSummary_other": "{{count}} sources"
+  "sourcesSummary_other": "{{count}} sources",
+  "sources": {
+    "testTitle": "Fetch tests",
+    "testRecent": "Last 5",
+    "testEmpty": "No fetch records yet",
+    "policyTitle": "Fetch policy",
+    "policyTimeout": "Timeout",
+    "policyRetry": "Retries",
+    "policyRateLimit": "Rate limit",
+    "policyDedupe": "Dedupe",
+    "dedupeByNumber": "By number",
+    "seconds": "{{value}} s",
+    "times": "{{value}}"
+  }
 }

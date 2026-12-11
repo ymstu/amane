@@ -4,7 +4,7 @@
   "pageDescription": "新作按订阅源汇总；逐条入库或让自动规则接管。",
   "pageCount": "{{sources}} 个源 · {{unread}} 条未读",
   "sourcesDescription": "管理抓取地址、频率与自动入库策略。",
-  "sourcesCount": "{{total}} 个 · {{enabled}} 个启用",
+  "sourcesCount": "{{total}} 个 · {{healthy}} 个正常",
   "sourcesSummary": "共 {{count}} 个源",
   "sourcesEmptyHint": "添加抓取地址后会按间隔拉取新作。",
   "sourcesEmptyFiltered": "没有符合筛选条件的订阅源",
@@ -12,8 +12,8 @@
   "emptyHint": "添加抓取地址后，新作会按拉取间隔汇总到这里。",
   "goToManage": "管理订阅源",
   "refreshAll": "全部刷新",
-  "searchSources": "筛选名称、地址或分组",
-  "newFeed": "添加订阅源",
+  "searchSources": "搜索订阅源名称或域名",
+  "newFeed": "新建订阅源",
   "editFeed": "编辑订阅源",
   "historyEmpty": "暂无拉取记录",
   "historySearchPlaceholder": "搜索标题、番号、正文或链接",
@@ -129,7 +129,9 @@
     "name": "名称",
     "url": "地址",
     "group": "分组",
-    "actions": "操作"
+    "actions": "操作",
+    "frequency": "频率",
+    "autoEnqueue": "自动刮削"
   },
   "filter": {
     "title": "筛选",
@@ -154,7 +156,10 @@
     "inLibrary": "已在库",
     "notInLibrary": "未入库",
     "discoverOnly": "不自动刮削",
-    "ignored": "已忽略"
+    "ignored": "已忽略",
+    "today": "今天",
+    "yesterday": "昨天",
+    "fetchFailed": "抓取失败"
   },
   "actions": {
     "openInSources": "管理此订阅源",
@@ -191,5 +196,18 @@
   "batchActionResult": "已处理 {{affected}} 条",
   "batchActionResultWithMissing": "已处理 {{affected}} 条, {{missing}} 条已不存在",
   "batchSourceResult": "已处理 {{ok}} 个",
-  "batchSourceResultWithFailed": "已处理 {{ok}} 个, 失败 {{failed}} 个"
+  "batchSourceResultWithFailed": "已处理 {{ok}} 个, 失败 {{failed}} 个",
+  "sources": {
+    "testTitle": "抓取测试",
+    "testRecent": "最近 5 次",
+    "testEmpty": "暂无抓取记录",
+    "policyTitle": "抓取策略",
+    "policyTimeout": "超时",
+    "policyRetry": "重试",
+    "policyRateLimit": "请求间隔",
+    "policyDedupe": "去重",
+    "dedupeByNumber": "按番号",
+    "seconds": "{{value}} 秒",
+    "times": "{{value}} 次"
+  }
 }

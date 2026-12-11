@@ -189,6 +189,7 @@ export const FEED_SOURCE_SORT_FIELDS = [
   "interval",
   "last_fetch",
   "enabled",
+  "auto_enqueue",
 ] as const;
 
 export type FeedSourceSortField = (typeof FEED_SOURCE_SORT_FIELDS)[number];
@@ -210,6 +211,8 @@ function compareFeedSources(a: FeedResponse, b: FeedResponse, sortBy: FeedSource
       return (a.last_fetched_at ?? "").localeCompare(b.last_fetched_at ?? "");
     case "enabled":
       return Number(a.enabled) - Number(b.enabled);
+    case "auto_enqueue":
+      return Number(a.auto_enqueue) - Number(b.auto_enqueue);
   }
 }
 

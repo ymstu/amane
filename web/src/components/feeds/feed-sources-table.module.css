@@ -1,17 +1,43 @@
-/* 表格最小宽度: 固定列宽之和超过表格宽度时, 自适应列 (名称 / URL) 被压到数十像素. */
+/* 表格最小宽度: 固定列宽之和超过表格宽度时, 名称列被压到数十像素. */
 .table {
-  min-width: 1040px;
+  min-width: 780px;
 }
 
-/* 行内动作列宽度: 窄屏动作移入菜单后, 该列只须容纳一个触发按钮. */
+/* 行内动作列宽度: 单个更多菜单触发按钮. */
 .actionsColumn {
-  width: 152px;
+  width: 52px;
 }
 
 .panel {
   border: 1px solid var(--am-border-soft);
   border-radius: 14px;
   background: var(--am-panel);
+}
+
+/* 名称格: 状态点 + 名称/地址两行; 两行各自省略, 不撑开列宽. */
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nameBlock {
+  min-width: 0;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--am-green);
+  box-shadow: 0 0 0 3px rgba(78, 203, 155, 0.12);
+}
+
+.statusDot[data-enabled="false"] {
+  background: var(--am-gold);
+  box-shadow: 0 0 0 3px rgba(233, 184, 106, 0.12);
 }
 
 .name {
@@ -47,15 +73,15 @@
   color: var(--am-blue-ink);
 }
 
-/* lg 以下次要列已隐藏, 最小宽度同步下调: 沿用宽屏取值会使容器出现横向滚动. */
-@media (max-width: 74.99em) {
-  .table {
-    min-width: 320px;
-  }
+.error {
+  font-size: 10px;
+  color: var(--am-red);
+  cursor: help;
 }
 
+/* 窄屏: 频率与上次抓取列隐藏后, 最小宽度同步下调, 避免容器出现横向滚动. */
 @media (max-width: 47.99em) {
-  .actionsColumn {
-    width: 48px;
+  .table {
+    min-width: 320px;
   }
 }

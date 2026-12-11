@@ -1,0 +1,130 @@
+/* 订阅源页下半部: 左为抓取测试日志, 右为抓取策略卡; 与设计稿 .split-2 同宽比. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.card {
+  border: 1px solid var(--am-border-soft);
+  border-radius: 14px;
+  background: var(--am-panel);
+  overflow: hidden;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--am-border-soft);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--am-text);
+}
+
+.meta {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  color: var(--am-text-3);
+}
+
+.logBox {
+  display: flex;
+  flex-direction: column;
+}
+
+.empty {
+  padding: 18px 16px;
+  font-size: 11.5px;
+  color: var(--am-text-3);
+}
+
+.logLine {
+  display: grid;
+  grid-template-columns: 62px 54px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--am-border-soft);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10.5px;
+  color: var(--am-text-2);
+}
+
+.logLine:last-child {
+  border-bottom: 0;
+}
+
+.logTime {
+  color: var(--am-text-3);
+}
+
+.logLevel {
+  justify-self: start;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+
+.logLevel[data-tone="info"] {
+  color: var(--am-blue);
+}
+
+.logLevel[data-tone="warn"] {
+  color: var(--am-gold);
+}
+
+.logLevel[data-tone="error"] {
+  color: var(--am-red);
+}
+
+.logMessage {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logSource {
+  color: var(--am-text-3);
+}
+
+.pad {
+  padding: 4px 16px 10px;
+}
+
+.kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--am-border-soft);
+  font-size: 11.5px;
+  color: var(--am-text-2);
+}
+
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.value {
+  font-family: var(--mantine-font-family-monospace);
+  color: var(--am-text);
+}
+
+@media (max-width: 63.99em) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

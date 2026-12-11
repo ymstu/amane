@@ -21,7 +21,6 @@ import {
   updateFeedMutation,
 } from "@/client/@tanstack/react-query.gen";
 import type { FeedResponse } from "@/client/types.gen";
-import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { FilterChip } from "@/components/common/filter-chip";
 import { PageSizeSelect } from "@/components/common/page-size-select";
 import {
@@ -33,6 +32,7 @@ import {
   type FeedFormState,
 } from "@/components/feeds/feed-form";
 import { FeedSourceFilterControls } from "@/components/feeds/feed-source-filters";
+import { FeedSourceInsights } from "@/components/feeds/feed-source-insights";
 import { FeedSourcesTable } from "@/components/feeds/feed-sources-table";
 import { OpmlImportButton } from "@/components/feeds/opml-import";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
@@ -110,6 +110,9 @@ function FeedSourcesPage() {
     auto_enqueue: search.auto_enqueue,
   };
   const hasFilters = hasActiveFeedSourceFilters(filters);
+  const activeFilterCount = [filters.enabled, filters.auto_enqueue].filter(
+    (value) => value != null,
+  ).length;
   const [advancedOpen, setAdvancedOpen] = useState(hasFilters);
 
   const filtered = useMemo(() => {
@@ -239,6 +242,9 @@ function FeedSourcesPage() {
 
   const enabledCount = feeds.filter((feed) => feed.enabled).length;
   const autoCount = feeds.filter((feed) => feed.auto_enqueue).length;
+  const healthyCount = feeds.filter(
+    (feed) => feed.enabled && (feed.last_error == null || feed.last_error === ""),
+  ).length;
 
   return (
     <>
@@ -246,7 +252,7 @@ function FeedSourcesPage() {
         <PageHead
           group="feeds"
           title={t("manageTitle")}
-          count={t("sourcesCount", { total: feeds.length, enabled: enabledCount })}
+          count={t("sourcesCount", { total: feeds.length, healthy: healthyCount })}
           description={t("sourcesDescription")}
           actions={
             <Group gap="sm">
@@ -299,14 +305,13 @@ function FeedSourcesPage() {
                 })
               }
             />
-            <HintedActionIcon
-              variant={advancedOpen || hasFilters ? "filled" : "default"}
-              size={36}
-              onClick={() => setAdvancedOpen((open) => !open)}
+            <FilterChip
               label={t("filter.title")}
-            >
-              <IconFilterFilled size={16} />
-            </HintedActionIcon>
+              icon={<IconFilterFilled size={13} />}
+              count={activeFilterCount > 0 ? activeFilterCount : undefined}
+              active={advancedOpen || hasFilters}
+              onClick={() => setAdvancedOpen((open) => !open)}
+            />
             <span className={classes.grow} />
             <PageSizeSelect sizeKey="feedSources" onChanged={() => patchSearch({ page: 1 })} />
             <span className={classes.summary}>{t("sourcesSummary", { count: total })}</span>
@@ -396,6 +401,7 @@ function FeedSourcesPage() {
                 });
               }}
               highlightId={search.feed}
+              footer={<FeedSourceInsights />}
               onEdit={(feed) => {
                 setEditing(feed);
                 setEditForm(feedFormFromResponse(feed));
