@@ -248,7 +248,7 @@
 }
 
 .progressFill[data-status="done"] {
-  background: linear-gradient(90deg, #2f9e77, var(--am-green));
+  background: linear-gradient(90deg, #4f8dff, #8fb8ff);
 }
 
 .progressFill[data-status="failed"] {
