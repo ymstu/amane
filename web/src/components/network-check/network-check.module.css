@@ -65,7 +65,7 @@ button.statCard:hover {
 }
 
 .statNumber {
-  font-family: var(--am-font-display);
+  font-family: var(--mantine-font-family-headings);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.2;
