@@ -374,6 +374,27 @@ a {
   font-family: var(--mantine-font-family-monospace);
 }
 
+/* ---------------- 开关 ---------------- */
+
+.am-switch-track {
+  background-color: var(--am-surface-3);
+  box-shadow: inset 0 0 0 1px var(--am-border);
+}
+
+input[role="switch"]:checked + .am-switch-track {
+  background-color: color-mix(in srgb, var(--am-blue) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--am-blue) 45%, transparent);
+}
+
+.am-switch-thumb {
+  background-color: var(--am-text-3);
+}
+
+input[role="switch"]:checked + .am-switch-track .am-switch-thumb {
+  background-color: var(--am-blue);
+  box-shadow: 0 0 8px var(--am-blue-glow);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

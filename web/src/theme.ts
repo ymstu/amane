@@ -8,6 +8,7 @@ import {
   NavLink,
   Paper,
   SegmentedControl,
+  Switch,
   Table,
   Tabs,
   TextInput,
@@ -167,6 +168,11 @@ export const theme = createTheme({
         },
         tr: { borderColor: "var(--am-border-soft)" },
       },
+    }),
+    Switch: Switch.extend({
+      // 对齐设计稿 .switch: 深色轨道 + 细描边, 选中时轨道半透明蓝、滑块实蓝并发光.
+      defaultProps: { withThumbIndicator: false },
+      classNames: { track: "am-switch-track", thumb: "am-switch-thumb" },
     }),
     NavLink: NavLink.extend({
       styles: {
