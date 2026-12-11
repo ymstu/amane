@@ -3,6 +3,7 @@
   "intro": "Probe outbound connectivity to source addresses; local libraries are unaffected.",
   "rerun": "Run again",
   "running": "Checking…",
+  "exportDiagnostics": "Export diagnostics",
   "lastChecked": "Last checked: {{time}}",
   "emptyFailed": {
     "title": "The check request failed"

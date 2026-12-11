@@ -1,13 +1,14 @@
 import { PageHead } from "@/components/layout/page-head";
-import { Button, Loader, Stack } from "@mantine/core";
-import { IconRss } from "@tabler/icons-react";
-import { IconListSearch, IconRefresh } from "@/components/icons/solid";
+import { Button, Group, Loader, Stack } from "@mantine/core";
+
+import { IconDownloadFilled, IconListSearch, IconRefresh, IconRss } from "@/components/icons/solid";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserBackendPanel } from "@/components/network-check/browser-backend-panel";
 import { NetworkCheckPanel } from "@/components/network-check/network-check-panel";
 import { useNetworkCheck } from "@/hooks/use-network-check";
+import { downloadJson, downloadTimestamp } from "@/lib/download";
 import classes from "@/routes/network.module.css";
 
 export const Route = createFileRoute("/network")({
@@ -38,6 +39,14 @@ function NetworkCheckPage() {
     check();
   }, [check, checking, failed, report]);
 
+  function exportDiagnostics() {
+    if (report == null) return;
+    downloadJson(`amane-network-${downloadTimestamp()}.json`, {
+      checkedAt: new Date(report.checkedAt).toISOString(),
+      items: report.items,
+    });
+  }
+
   return (
     <Stack gap="lg" maw={PAGE_MAX_WIDTH} mx="auto" w="100%">
       <PageHead
@@ -45,20 +54,31 @@ function NetworkCheckPage() {
         title={t("title")}
         description={t("intro")}
         actions={
-          <Button
-            size="sm"
-            leftSection={
-              checking ? (
-                <Loader size={14} color="var(--mantine-color-white)" />
-              ) : (
-                <IconRefresh size={16} />
-              )
-            }
-            disabled={busy}
-            onClick={check}
-          >
-            {checking ? t("running") : t("rerun")}
-          </Button>
+          <Group gap="xs">
+            <Button
+              size="sm"
+              variant="default"
+              leftSection={<IconDownloadFilled size={16} />}
+              disabled={report == null}
+              onClick={exportDiagnostics}
+            >
+              {t("exportDiagnostics")}
+            </Button>
+            <Button
+              size="sm"
+              leftSection={
+                checking ? (
+                  <Loader size={14} color="var(--mantine-color-white)" />
+                ) : (
+                  <IconRefresh size={16} />
+                )
+              }
+              disabled={busy}
+              onClick={check}
+            >
+              {checking ? t("running") : t("rerun")}
+            </Button>
+          </Group>
         }
       />
 

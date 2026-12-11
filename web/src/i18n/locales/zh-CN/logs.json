@@ -40,6 +40,7 @@
   },
   "actions": {
     "autoScroll": "自动滚动",
+    "download": "下载",
     "clear": "清空"
   },
   "queryHelp": {

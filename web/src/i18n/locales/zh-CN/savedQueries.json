@@ -3,6 +3,7 @@
   "pageDescription": "把常用筛选保存为预设；片库与智能体共用同一套条件。",
   "pageCount": "{{count}} 个预设",
   "newPreset": "新建预设",
+  "exportAll": "导出",
   "editPreset": "编辑预设",
   "searchPlaceholder": "搜索名称或描述",
   "filterAll": "全部",

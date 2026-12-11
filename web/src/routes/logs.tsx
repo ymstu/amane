@@ -1,11 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Badge, Button, Group, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
-import {
-  IconAlertCircleFilled,
-  IconInfoCircleFilled,
-  IconSearchFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconInfoCircleFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconDownloadFilled, IconSearchFilled } from "@/components/icons/solid";
 import { createFileRoute } from "@tanstack/react-router";
 import { filter, LiqeError, parse } from "liqe";
 import { useMemo, useRef, useState, type RefObject } from "react";
@@ -14,6 +10,7 @@ import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import { FilterChip } from "@/components/common/filter-chip";
 import { APP_SHELL_MAIN_HEIGHT } from "@/components/layout/app-shell-metrics";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
+import { downloadLogs } from "@/lib/log/download";
 import { LogKvPairs } from "@/components/log/log-kv";
 import { LogRowBreak } from "@/components/log/log-row-break";
 import { LogTimestamp } from "@/components/log/log-timestamp";
@@ -214,6 +211,15 @@ function LogsPage() {
               checked={autoScroll}
               onChange={(e) => handleAutoScrollChange(e.currentTarget.checked)}
             />
+            <Button
+              size="xs"
+              variant="default"
+              leftSection={<IconDownloadFilled size={14} />}
+              disabled={filtered.length === 0}
+              onClick={() => downloadLogs(filtered)}
+            >
+              {t("actions.download")}
+            </Button>
             <Button
               size="xs"
               variant="light"

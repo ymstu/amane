@@ -3,6 +3,7 @@
   "intro": "检测来源地址的出站连通性；不影响本地媒体库。",
   "rerun": "重新检测",
   "running": "正在检测…",
+  "exportDiagnostics": "导出诊断",
   "lastChecked": "上次检测: {{time}}",
   "emptyFailed": {
     "title": "检测请求失败"

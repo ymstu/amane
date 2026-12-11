@@ -3,6 +3,7 @@
   "pageDescription": "Save frequent filters as presets; the library and agent share the same conditions.",
   "pageCount": "{{count}} presets",
   "newPreset": "New preset",
+  "exportAll": "Export",
   "editPreset": "Edit preset",
   "searchPlaceholder": "Search name or description",
   "filterAll": "All",

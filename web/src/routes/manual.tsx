@@ -16,7 +16,8 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { IconAlertTriangleFilled, IconCheckFilled, IconCopyFilled } from "@tabler/icons-react";
+import { IconAlertTriangleFilled, IconCopyFilled } from "@tabler/icons-react";
+import { IconCheckFilled, IconExternalLinkFilled } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { notifications } from "@mantine/notifications";
@@ -30,6 +31,7 @@ import {
   submitTaskMutation,
 } from "@/client/@tanstack/react-query.gen";
 import { extractErrorMessage } from "@/lib/api-error";
+import { GITHUB_URL } from "@/lib/app";
 import { isOneOf } from "@/lib/exhaustive";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { formatFileSize } from "@/lib/utils";
@@ -83,7 +85,23 @@ function ManualPage() {
 
   return (
     <Stack gap="lg" maw={1120} mx="auto" w="100%">
-      <PageHead group="manual" title={t("title")} description={t("intro")} />
+      <PageHead
+        group="manual"
+        title={t("title")}
+        description={t("intro")}
+        actions={
+          <Button
+            component="a"
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            variant="default"
+            leftSection={<IconExternalLinkFilled size={16} />}
+          >
+            GitHub
+          </Button>
+        }
+      />
       <div className={classes.layout}>
         <nav className={classes.toc} aria-label={t("toc.label")}>
           <div className={classes.tocGroup}>{t("toc.access")}</div>

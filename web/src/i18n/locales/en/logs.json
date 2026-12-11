@@ -42,6 +42,7 @@
   },
   "actions": {
     "autoScroll": "Auto Scroll",
+    "download": "Download",
     "clear": "Clear"
   },
   "queryHelp": {

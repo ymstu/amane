@@ -1,12 +1,13 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Button, Checkbox, Group, Modal, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconTrashFilled } from "@tabler/icons-react";
 import {
   IconBookmarkFilled,
+  IconDownloadFilled,
   IconPlusFilled,
   IconSearchFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
+} from "@/components/icons/solid";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -35,6 +36,7 @@ import {
 import { useIdSelection } from "@/hooks/use-id-selection";
 import { extractErrorMessage } from "@/lib/api-error";
 import { confirm } from "@/lib/confirm";
+import { downloadJson, downloadTimestamp } from "@/lib/download";
 import { SAVED_QUERY_ENTITIES } from "@/lib/exhaustive-maps";
 import { SAVED_QUERY_ENTITY_LABEL_KEY } from "@/lib/saved-query/display";
 import { downloadSavedQueryResult } from "@/lib/saved-query/download";
@@ -204,9 +206,19 @@ function SavedQueriesPage() {
         count={t("pageCount", { count: items.length })}
         description={t("pageDescription")}
         actions={
-          <Button leftSection={<IconPlusFilled size={16} />} onClick={() => setCreateOpen(true)}>
-            {t("newPreset")}
-          </Button>
+          <Group gap="xs">
+            <Button
+              variant="default"
+              leftSection={<IconDownloadFilled size={16} />}
+              disabled={items.length === 0}
+              onClick={() => downloadJson(`amane-saved-queries-${downloadTimestamp()}.json`, items)}
+            >
+              {t("exportAll")}
+            </Button>
+            <Button leftSection={<IconPlusFilled size={16} />} onClick={() => setCreateOpen(true)}>
+              {t("newPreset")}
+            </Button>
+          </Group>
         }
       />
 
