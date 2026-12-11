@@ -131,7 +131,7 @@
     "group": "分组",
     "actions": "操作",
     "frequency": "频率",
-    "autoEnqueue": "自动入库"
+    "autoEnqueue": "自动刮削"
   },
   "filter": {
     "title": "筛选",
@@ -141,7 +141,7 @@
     "enabled": "已启用",
     "disabled": "已停用",
     "autoEnqueue": "自动刮削新条目",
-    "autoEnqueueShort": "自动入库",
+    "autoEnqueueShort": "自动刮削",
     "discoverOnly": "不自动刮削"
   },
   "labels": {

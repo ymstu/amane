@@ -145,7 +145,7 @@
     "group": "Group",
     "actions": "Actions",
     "frequency": "Frequency",
-    "autoEnqueue": "Auto-import"
+    "autoEnqueue": "Auto scrape"
   },
   "filter": {
     "title": "Filters",
@@ -155,7 +155,7 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "autoEnqueue": "Auto-scrape new items",
-    "autoEnqueueShort": "Auto-import",
+    "autoEnqueueShort": "Auto-scrape",
     "discoverOnly": "No auto-scrape"
   },
   "labels": {
