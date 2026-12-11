@@ -3,9 +3,9 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   height: 28px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--am-border);
   border-radius: 999px;
   background: var(--am-surface);
@@ -26,8 +26,8 @@
 
 .chip[data-active="true"] {
   background: rgba(79, 141, 255, 0.12);
-  border-color: rgba(79, 141, 255, 0.3);
-  color: var(--am-text);
+  border-color: rgba(79, 141, 255, 0.35);
+  color: var(--am-blue-ink);
 }
 
 .chipIcon {
@@ -45,8 +45,4 @@
   font-size: 9.5px;
   color: var(--am-text-3);
   font-variant-numeric: tabular-nums;
-}
-
-.chip[data-active="true"] .count {
-  color: var(--am-blue);
 }

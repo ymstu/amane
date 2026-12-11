@@ -62,9 +62,8 @@ export const theme = createTheme({
   primaryColor: "brand",
   primaryShade: 6,
   colors: { brand, dark: neutral, gray },
-  fontFamily:
-    '"IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Segoe UI", system-ui, -apple-system, sans-serif',
-  fontFamilyMonospace: '"IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace',
+  fontFamily: '"IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif',
+  fontFamilyMonospace: '"IBM Plex Mono", "SFMono-Regular", "JetBrains Mono", monospace',
   defaultRadius: "md",
   radius: {
     xs: "4px",
@@ -74,13 +73,32 @@ export const theme = createTheme({
     xl: "16px",
   },
   headings: {
-    fontFamily:
-      '"Space Grotesk", "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, sans-serif',
+    fontFamily: '"Space Grotesk", "IBM Plex Sans", "PingFang SC", "Noto Sans SC", sans-serif',
     fontWeight: "600",
   },
   components: {
     Button: Button.extend({
-      defaultProps: { radius: "md" },
+      defaultProps: { radius: 8 },
+      // 尺寸对齐设计稿 .btn / .btn.sm: 34px/12.5px 与 28px/11.5px.
+      vars: (_theme, props) => {
+        const small =
+          props.size === "xs" || props.size === "compact-xs" || props.size === "compact-sm";
+        return {
+          root: {
+            "--button-height-sm": "34px",
+            "--button-padding-x-sm": "13px",
+            "--button-radius-sm": "8px",
+            "--button-height-xs": "28px",
+            "--button-padding-x-xs": "10px",
+            "--button-radius-xs": "7px",
+            "--button-height-compact-sm": "28px",
+            "--button-padding-x-compact-sm": "10px",
+            "--button-height-compact-xs": "24px",
+            "--button-padding-x-compact-xs": "8px",
+            "--button-fz": small ? "11.5px" : "12.5px",
+          },
+        };
+      },
       styles: {
         root: {
           fontWeight: 500,
@@ -126,18 +144,27 @@ export const theme = createTheme({
       },
     }),
     Table: Table.extend({
+      // 对齐设计稿 .grid-table: 表头 9px/.08em/10px-16px, 单元格 11.5px/11px-16px.
       styles: {
         th: {
           fontFamily: "var(--mantine-font-family-monospace)",
-          fontSize: 9.5,
+          fontSize: 9,
           fontWeight: 500,
-          letterSpacing: ".12em",
+          letterSpacing: ".08em",
           textTransform: "uppercase",
           color: "var(--am-text-3)",
-          paddingTop: 8,
-          paddingBottom: 8,
+          background: "rgba(255, 255, 255, 0.012)",
+          paddingTop: 10,
+          paddingBottom: 10,
+          paddingInline: 16,
         },
-        td: { borderColor: "var(--am-border-soft)", paddingTop: 7, paddingBottom: 7 },
+        td: {
+          borderColor: "rgba(30, 30, 33, 0.7)",
+          fontSize: 11.5,
+          paddingTop: 11,
+          paddingBottom: 11,
+          paddingInline: 16,
+        },
         tr: { borderColor: "var(--am-border-soft)" },
       },
     }),
