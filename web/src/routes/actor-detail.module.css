@@ -371,7 +371,7 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--am-border-soft);
 }
 
@@ -398,11 +398,11 @@
 }
 
 .rows {
-  padding: 2px 14px 6px;
+  padding: 4px 16px 10px;
 }
 
 .row {
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px dotted var(--am-border-soft);
 }
 
@@ -424,14 +424,14 @@
   flex: none;
   gap: 2px;
   color: var(--am-text-3);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 .rowValue {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--am-text-2);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: right;
 }
 
@@ -463,15 +463,15 @@
 }
 
 .overview {
-  padding: 12px 14px 14px;
+  padding: 16px;
 }
 
 .overviewText {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--am-text-2);
-  font-size: 12px;
-  line-height: 1.75;
+  font-size: 12.5px;
+  line-height: 1.85;
   white-space: pre-wrap;
 }
 
