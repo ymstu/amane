@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Badge,
   Box,
   Button,
   Checkbox,
@@ -84,13 +83,15 @@ const CatalogFacetRow = memo(function CatalogFacetRow({
           params={{ kind, facetId: String(facet.id) }}
           style={{ textDecoration: "none", color: "inherit" }}
         >
-          <Text span c="brand" style={{ cursor: "pointer" }}>
+          <Text span style={{ cursor: "pointer", color: "var(--am-text)" }}>
             {facet.name}
           </Text>
         </Link>
       </Table.Td>
       <Table.Td>
-        <Badge variant="light">{facet.count}</Badge>
+        <Text span ff="monospace" size="sm">
+          {facet.count}
+        </Text>
       </Table.Td>
       <Table.Td>
         {/* 窄屏动作列只容得下一个按钮, 其余动作移入菜单. */}
@@ -362,55 +363,57 @@ export function CatalogFacetTable({
           ) : undefined
         }
       >
-        <Table stickyHeader highlightOnHover verticalSpacing="sm" className={classes.table}>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th w={36}>
-                <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
-              </Table.Th>
-              <SortableTh
-                field="name"
-                label={t("manage.name")}
-                sortBy={effectiveSortBy}
-                order={effectiveOrder}
-                onSort={onSort}
-              />
-              <SortableTh
-                field="count"
-                label={t("manage.count")}
-                sortBy={effectiveSortBy}
-                order={effectiveOrder}
-                onSort={onSort}
-                w={100}
-              />
-              <Table.Th ta="right" className={classes.actionsColumn}>
-                {t("columns.actions")}
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((facet) => (
-              <CatalogFacetRow
-                key={facet.id}
-                facet={facet}
-                kind={kind}
-                isFavoriteKind={isFavoriteKind}
-                selected={selected.has(facet.id)}
-                selectedSet={selected}
-                onToggleOne={toggleOne}
-                onRename={renameFacet}
-                onMerge={mergeFacet}
-                onDelete={deleteFacet}
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
+        <div className={classes.panel}>
+          <Table stickyHeader highlightOnHover verticalSpacing="sm" className={classes.table}>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={36}>
+                  <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
+                </Table.Th>
+                <SortableTh
+                  field="name"
+                  label={t("manage.name")}
+                  sortBy={effectiveSortBy}
+                  order={effectiveOrder}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  field="count"
+                  label={t("manage.count")}
+                  sortBy={effectiveSortBy}
+                  order={effectiveOrder}
+                  onSort={onSort}
+                  w={100}
+                />
+                <Table.Th ta="right" className={classes.actionsColumn}>
+                  {t("columns.actions")}
+                </Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {items.map((facet) => (
+                <CatalogFacetRow
+                  key={facet.id}
+                  facet={facet}
+                  kind={kind}
+                  isFavoriteKind={isFavoriteKind}
+                  selected={selected.has(facet.id)}
+                  selectedSet={selected}
+                  onToggleOne={toggleOne}
+                  onRename={renameFacet}
+                  onMerge={mergeFacet}
+                  onDelete={deleteFacet}
+                />
+              ))}
+            </Table.Tbody>
+          </Table>
 
-        {!isLoading && items.length === 0 && (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {t("common:status.empty")}
-          </Text>
-        )}
+          {!isLoading && items.length === 0 && (
+            <Text c="dimmed" size="sm" ta="center" py="xl">
+              {t("common:status.empty")}
+            </Text>
+          )}
+        </div>
       </ListToolbar>
 
       <Modal

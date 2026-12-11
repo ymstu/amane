@@ -219,7 +219,7 @@ const ActorTableRow = memo(function ActorTableRow({
           params={{ actorId: String(actor.id) }}
           style={{ textDecoration: "none", color: "inherit", display: "block" }}
         >
-          <Text span c="brand" size="sm" truncate title={actor.name}>
+          <Text span size="sm" truncate title={actor.name} style={{ color: "var(--am-text)" }}>
             {actor.name}
           </Text>
         </Link>
@@ -243,7 +243,9 @@ const ActorTableRow = memo(function ActorTableRow({
         return (
           <Table.Td key={field} style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM[field]}>
             {field === "count" ? (
-              <Badge variant="light">{actor.count}</Badge>
+              <Text span ff="monospace" size="sm">
+                {actor.count}
+              </Text>
             ) : (
               <Text size="sm" truncate title={value || undefined}>
                 {value || "—"}
@@ -843,100 +845,105 @@ export function ActorTable({
           </SelectionBar>
         }
       >
-        <Table
-          stickyHeader
-          highlightOnHover
-          verticalSpacing="sm"
-          layout="fixed"
-          w="100%"
-          className={classes.table}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th w={36}>
-                <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
-              </Table.Th>
-              <Table.Th w={48} visibleFrom={PHOTO_VISIBLE_FROM} />
-              <SortableTh
-                field="name"
-                label={t(SORT_COLUMN_I18N_KEY.name)}
-                sortBy={effectiveSortBy}
-                order={effectiveOrder}
-                onSort={onSort}
-                w={columnWidth("name")}
-                resizeHandle={getResizeHandleProps("name")}
-              />
-              <ResizableTh w={columnWidth("gender")} resizeHandle={getResizeHandleProps("gender")}>
-                {t("browse.person.gender")}
-              </ResizableTh>
-              {SORTABLE_COLUMNS.filter((f) => f !== "name").map((field) => (
+        <div className={classes.panel}>
+          <Table
+            stickyHeader
+            highlightOnHover
+            verticalSpacing="sm"
+            layout="fixed"
+            w="100%"
+            className={classes.table}
+          >
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={36}>
+                  <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
+                </Table.Th>
+                <Table.Th w={48} visibleFrom={PHOTO_VISIBLE_FROM} />
                 <SortableTh
-                  key={field}
-                  field={field}
-                  label={t(SORT_COLUMN_I18N_KEY[field])}
+                  field="name"
+                  label={t(SORT_COLUMN_I18N_KEY.name)}
                   sortBy={effectiveSortBy}
                   order={effectiveOrder}
                   onSort={onSort}
-                  w={columnWidth(field)}
-                  visibleFrom={COLUMN_VISIBLE_FROM[field]}
-                  resizeHandle={getResizeHandleProps(field)}
+                  w={columnWidth("name")}
+                  resizeHandle={getResizeHandleProps("name")}
+                />
+                <ResizableTh
+                  w={columnWidth("gender")}
+                  resizeHandle={getResizeHandleProps("gender")}
+                >
+                  {t("browse.person.gender")}
+                </ResizableTh>
+                {SORTABLE_COLUMNS.filter((f) => f !== "name").map((field) => (
+                  <SortableTh
+                    key={field}
+                    field={field}
+                    label={t(SORT_COLUMN_I18N_KEY[field])}
+                    sortBy={effectiveSortBy}
+                    order={effectiveOrder}
+                    onSort={onSort}
+                    w={columnWidth(field)}
+                    visibleFrom={COLUMN_VISIBLE_FROM[field]}
+                    resizeHandle={getResizeHandleProps(field)}
+                  />
+                ))}
+                <Table.Th ta="right" className={classes.actionsColumn}>
+                  {t("columns.actions")}
+                </Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {items.map((actor) => (
+                <ActorTableRow
+                  key={actor.id}
+                  actor={actor}
+                  selected={selected.has(actor.id)}
+                  selectedSet={selected}
+                  favoritePending={favoritePendingIds.has(actor.id)}
+                  mergePending={identity.mergePending}
+                  clearing={batchClearing}
+                  onToggleOne={toggleOne}
+                  onToggleFavorite={toggleFavorite}
+                  onRenameActor={renameActor}
+                  onMergeActor={mergeActor}
+                  onClearPerson={clearPersonRow}
+                  onDeleteActor={deleteActor}
                 />
               ))}
-              <Table.Th ta="right" className={classes.actionsColumn}>
-                {t("columns.actions")}
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((actor) => (
-              <ActorTableRow
-                key={actor.id}
-                actor={actor}
-                selected={selected.has(actor.id)}
-                selectedSet={selected}
-                favoritePending={favoritePendingIds.has(actor.id)}
-                mergePending={identity.mergePending}
-                clearing={batchClearing}
-                onToggleOne={toggleOne}
-                onToggleFavorite={toggleFavorite}
-                onRenameActor={renameActor}
-                onMergeActor={mergeActor}
-                onClearPerson={clearPersonRow}
-                onDeleteActor={deleteActor}
-              />
-            ))}
-            {isLoading &&
-              items.length === 0 &&
-              Array.from({ length: 8 }, (_, i) => (
-                <Table.Tr key={`sk-${i}`}>
-                  <Table.Td>
-                    <Skeleton h={16} w={16} />
-                  </Table.Td>
-                  <Table.Td visibleFrom={PHOTO_VISIBLE_FROM}>
-                    <Skeleton h={40} w={40} radius="sm" />
-                  </Table.Td>
-                  <Table.Td>
-                    <Skeleton h={14} w="80%" />
-                  </Table.Td>
-                  <Table.Td>
-                    <Skeleton h={14} w={48} />
-                  </Table.Td>
-                  {SORTABLE_COLUMNS.filter((f) => f !== "name").map((field) => (
-                    <Table.Td key={field} visibleFrom={COLUMN_VISIBLE_FROM[field]}>
-                      <Skeleton h={14} w="60%" />
+              {isLoading &&
+                items.length === 0 &&
+                Array.from({ length: 8 }, (_, i) => (
+                  <Table.Tr key={`sk-${i}`}>
+                    <Table.Td>
+                      <Skeleton h={16} w={16} />
                     </Table.Td>
-                  ))}
-                  <Table.Td />
-                </Table.Tr>
-              ))}
-          </Table.Tbody>
-        </Table>
+                    <Table.Td visibleFrom={PHOTO_VISIBLE_FROM}>
+                      <Skeleton h={40} w={40} radius="sm" />
+                    </Table.Td>
+                    <Table.Td>
+                      <Skeleton h={14} w="80%" />
+                    </Table.Td>
+                    <Table.Td>
+                      <Skeleton h={14} w={48} />
+                    </Table.Td>
+                    {SORTABLE_COLUMNS.filter((f) => f !== "name").map((field) => (
+                      <Table.Td key={field} visibleFrom={COLUMN_VISIBLE_FROM[field]}>
+                        <Skeleton h={14} w="60%" />
+                      </Table.Td>
+                    ))}
+                    <Table.Td />
+                  </Table.Tr>
+                ))}
+            </Table.Tbody>
+          </Table>
 
-        {!isLoading && items.length === 0 && (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {t("common:status.empty")}
-          </Text>
-        )}
+          {!isLoading && items.length === 0 && (
+            <Text c="dimmed" size="sm" ta="center" py="xl">
+              {t("common:status.empty")}
+            </Text>
+          )}
+        </div>
       </ListToolbar>
 
       <Modal

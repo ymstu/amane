@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Badge,
   Box,
   Button,
   Checkbox,
@@ -170,9 +169,15 @@ const MetaTableRow = memo(function MetaTableRow({
       })}
       <Table.Td style={CELL_OVERFLOW} visibleFrom={COLUMN_VISIBLE_FROM.score}>
         {item.score != null && (
-          <Badge variant="light" color="yellow">
+          <Text
+            span
+            size="sm"
+            ff="monospace"
+            title={item.score.toFixed(2)}
+            style={{ color: "var(--am-gold)" }}
+          >
             {item.score.toFixed(2)}
-          </Badge>
+          </Text>
         )}
       </Table.Td>
       <Table.Td>
@@ -656,71 +661,73 @@ export function MetaTable({
           </SelectionBar>
         }
       >
-        <Table
-          stickyHeader
-          highlightOnHover
-          verticalSpacing="sm"
-          layout="fixed"
-          w="100%"
-          className={classes.table}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th w={40}>
-                <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
-              </Table.Th>
-              {SORTABLE_COLUMNS.map((field) => (
+        <div className={classes.panel}>
+          <Table
+            stickyHeader
+            highlightOnHover
+            verticalSpacing="sm"
+            layout="fixed"
+            w="100%"
+            className={classes.table}
+          >
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th w={40}>
+                  <Checkbox checked={allSelected} onChange={() => toggleAll(pageIds)} />
+                </Table.Th>
+                {SORTABLE_COLUMNS.map((field) => (
+                  <SortableTh
+                    key={field}
+                    field={field}
+                    label={t(`columns.${COLUMN_I18N_KEY[field]}`)}
+                    sortBy={effectiveSortBy}
+                    order={effectiveOrder}
+                    onSort={onSort}
+                    w={columnWidth(field)}
+                    visibleFrom={COLUMN_VISIBLE_FROM[field]}
+                    resizeHandle={getResizeHandleProps(field)}
+                  />
+                ))}
+                {/* 评分列不入 SORTABLE_COLUMNS: 该数组同时生成表头与单元格, 而评分单元格是徽标而非文本. */}
                 <SortableTh
-                  key={field}
-                  field={field}
-                  label={t(`columns.${COLUMN_I18N_KEY[field]}`)}
+                  field="score"
+                  label={t("columns.score")}
                   sortBy={effectiveSortBy}
                   order={effectiveOrder}
                   onSort={onSort}
-                  w={columnWidth(field)}
-                  visibleFrom={COLUMN_VISIBLE_FROM[field]}
-                  resizeHandle={getResizeHandleProps(field)}
+                  w={columnWidth("score")}
+                  visibleFrom={COLUMN_VISIBLE_FROM.score}
+                  resizeHandle={getResizeHandleProps("score")}
+                />
+                <Table.Th ta="right" className={classes.actionsColumn}>
+                  {t("columns.actions")}
+                </Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {items.map((item) => (
+                <MetaTableRow
+                  key={item.id}
+                  item={item}
+                  selected={selected.has(item.id)}
+                  favoritePending={favoritePendingIds.has(item.id)}
+                  mergePending={mergeEntries.isPending}
+                  onToggleOne={toggleOne}
+                  onToggleFavorite={toggleFavorite}
+                  onScrape={scrapeRow}
+                  onMerge={handleMergeEntries}
+                  onDelete={handleDeleteOne}
                 />
               ))}
-              {/* 评分列不入 SORTABLE_COLUMNS: 该数组同时生成表头与单元格, 而评分单元格是徽标而非文本. */}
-              <SortableTh
-                field="score"
-                label={t("columns.score")}
-                sortBy={effectiveSortBy}
-                order={effectiveOrder}
-                onSort={onSort}
-                w={columnWidth("score")}
-                visibleFrom={COLUMN_VISIBLE_FROM.score}
-                resizeHandle={getResizeHandleProps("score")}
-              />
-              <Table.Th ta="right" className={classes.actionsColumn}>
-                {t("columns.actions")}
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((item) => (
-              <MetaTableRow
-                key={item.id}
-                item={item}
-                selected={selected.has(item.id)}
-                favoritePending={favoritePendingIds.has(item.id)}
-                mergePending={mergeEntries.isPending}
-                onToggleOne={toggleOne}
-                onToggleFavorite={toggleFavorite}
-                onScrape={scrapeRow}
-                onMerge={handleMergeEntries}
-                onDelete={handleDeleteOne}
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Tbody>
+          </Table>
 
-        {!isLoading && items.length === 0 && (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            {t("empty")}
-          </Text>
-        )}
+          {!isLoading && items.length === 0 && (
+            <Text c="dimmed" size="sm" ta="center" py="xl">
+              {t("empty")}
+            </Text>
+          )}
+        </div>
       </ListToolbar>
 
       <Modal
