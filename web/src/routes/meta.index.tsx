@@ -497,6 +497,82 @@ function MetaIndexPage() {
     search.kind != null ||
     Boolean(search.q || searchInput);
 
+  const filterControl = narrowViewport ? null : (
+    <Button
+      variant={advancedOpen ? "light" : "default"}
+      aria-expanded={advancedOpen}
+      onClick={() => setBrowseFilterOpen("meta", !advancedOpen)}
+      leftSection={<IconFilterFilled size={15} />}
+      rightSection={
+        activeFilterCount > 0 ? (
+          <Badge size="xs" variant="light" radius="sm">
+            {activeFilterCount}
+          </Badge>
+        ) : undefined
+      }
+    >
+      {t("search.filter")}
+    </Button>
+  );
+
+  const sortControl =
+    !isList && !semanticMode ? (
+      <SortMenu
+        options={METADATA_SORT_OPTIONS.map((option) => ({
+          value: option.value,
+          label: t(option.labelKey),
+        }))}
+        sortBy={search.sort_by}
+        order={search.order}
+        defaultSortBy="updated_at"
+        defaultOrder="desc"
+        unorderedValues={UNORDERED_SORT_FIELDS}
+        onChange={(sort_by, order) =>
+          void navigate({
+            search: (prev) => ({
+              ...prev,
+              sort_by,
+              order,
+              // 换到随机时立即给种子, 免得地址先到服务端再被补种改写.
+              seed: sort_by === "random" ? newRandomSeed() : undefined,
+              page: 1,
+            }),
+          })
+        }
+      />
+    ) : null;
+
+  const reshuffleControl =
+    search.sort_by === "random" && !semanticMode ? (
+      <HintedActionIcon
+        variant="default"
+        size={36}
+        onClick={() =>
+          void navigate({
+            search: (prev) => ({ ...prev, seed: newRandomSeed(), page: 1 }),
+          })
+        }
+        label={t("view.reshuffle")}
+      >
+        <IconRefresh size={16} />
+      </HintedActionIcon>
+    ) : null;
+
+  const semanticKindControl = semanticMode ? (
+    <SegmentedControl
+      value={search.kind ?? "all"}
+      onChange={(v) =>
+        void navigate({
+          search: (prev) => ({ ...prev, kind: toEmbeddingKind(v), page: 1 }),
+        })
+      }
+      data={SEMANTIC_KIND_OPTIONS.map((value) => ({
+        value,
+        label: t(`semantic.kinds.${value}`),
+      }))}
+    />
+  ) : null;
+
   return (
     <BrowsePageShell
       fill={isList}
@@ -511,7 +587,18 @@ function MetaIndexPage() {
           description={t("intro")}
         />
       }
-      actions={<ListDefaultActions update={{ key: "meta", value: metaListDefaults(search) }} />}
+      actions={
+        <>
+          {!narrowViewport && (
+            <>
+              {sortControl}
+              {reshuffleControl}
+              {filterControl}
+            </>
+          )}
+          <ListDefaultActions update={{ key: "meta", value: metaListDefaults(search) }} />
+        </>
+      }
       viewSwitch={
         <SegmentedControl
           value={search.view}
@@ -612,79 +699,16 @@ function MetaIndexPage() {
         </Group>
       }
       extras={
-        <>
-          {/* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */}
-          {narrowViewport ? null : (
-            <Button
-              variant={advancedOpen ? "light" : "default"}
-              aria-expanded={advancedOpen}
-              onClick={() => setBrowseFilterOpen("meta", !advancedOpen)}
-              leftSection={<IconFilterFilled size={15} />}
-              rightSection={
-                activeFilterCount > 0 ? (
-                  <Badge size="xs" variant="light" radius="sm">
-                    {activeFilterCount}
-                  </Badge>
-                ) : undefined
-              }
-            >
-              {t("search.filter")}
-            </Button>
-          )}
-          {search.sort_by === "random" && !semanticMode && (
-            <HintedActionIcon
-              variant="default"
-              size={36}
-              onClick={() =>
-                void navigate({
-                  search: (prev) => ({ ...prev, seed: newRandomSeed(), page: 1 }),
-                })
-              }
-              label={t("view.reshuffle")}
-            >
-              <IconRefresh size={16} />
-            </HintedActionIcon>
-          )}
-          {semanticMode && (
-            <SegmentedControl
-              value={search.kind ?? "all"}
-              onChange={(v) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, kind: toEmbeddingKind(v), page: 1 }),
-                })
-              }
-              data={SEMANTIC_KIND_OPTIONS.map((value) => ({
-                value,
-                label: t(`semantic.kinds.${value}`),
-              }))}
-            />
-          )}
-          {!isList && !semanticMode && (
-            <SortMenu
-              options={METADATA_SORT_OPTIONS.map((option) => ({
-                value: option.value,
-                label: t(option.labelKey),
-              }))}
-              sortBy={search.sort_by}
-              order={search.order}
-              defaultSortBy="updated_at"
-              defaultOrder="desc"
-              unorderedValues={UNORDERED_SORT_FIELDS}
-              onChange={(sort_by, order) =>
-                void navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    sort_by,
-                    order,
-                    // 换到随机时立即给种子, 免得地址先到服务端再被补种改写.
-                    seed: sort_by === "random" ? newRandomSeed() : undefined,
-                    page: 1,
-                  }),
-                })
-              }
-            />
-          )}
-        </>
+        narrowViewport ? (
+          <>
+            {sortControl}
+            {reshuffleControl}
+            {filterControl}
+            {semanticKindControl}
+          </>
+        ) : (
+          semanticKindControl
+        )
       }
       pageSize={
         isList ? (

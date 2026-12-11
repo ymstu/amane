@@ -30,7 +30,6 @@ import {
   recognizedPercent,
   useLibraryMediaCounts,
 } from "@/components/library/library-stats";
-import { LibraryStatStrip, type LibraryStatItem } from "@/components/library/library-stat-strip";
 import { extractErrorMessage } from "@/lib/api-error";
 import classes from "./libraries.module.css";
 
@@ -54,8 +53,6 @@ const TONE_I18N_KEY = {
   pending: "card.status.pending",
   off: "card.status.off",
 } as const satisfies Record<LibraryTone, string>;
-
-type StatItem = LibraryStatItem;
 
 function LibraryCard({
   library,
@@ -244,52 +241,6 @@ function LibrariesPage() {
     });
   }
 
-  let fileTotal = 0;
-  let scrapedTotal = 0;
-  let pendingTotal = 0;
-  let countsComplete = libraries.length > 0;
-  for (const library of libraries) {
-    const entry = counts.get(library.id);
-    if (entry == null) {
-      countsComplete = false;
-      continue;
-    }
-    fileTotal += entry.total;
-    scrapedTotal += entry.scraped;
-    pendingTotal += entry.pending;
-  }
-  const overallPercent = fileTotal === 0 ? null : Math.round((scrapedTotal / fileTotal) * 100);
-  const numberOrDash = (value: number) =>
-    countsComplete ? formatMediaCount(value, i18n.language) : "—";
-
-  const stats: StatItem[] = [
-    {
-      label: t("stats.libraries"),
-      value: formatMediaCount(libraries.length, i18n.language),
-      note: t("stats.librariesNote"),
-    },
-    {
-      label: t("stats.files"),
-      value: numberOrDash(fileTotal),
-      note: t("stats.filesNote"),
-    },
-    {
-      label: t("stats.scraped"),
-      value: countsComplete ? numberOrDash(scrapedTotal) : "—",
-      note:
-        overallPercent == null
-          ? t("stats.scrapedNote")
-          : t("stats.scrapedRatio", { percent: overallPercent }),
-      tone: "ok",
-    },
-    {
-      label: t("stats.pending"),
-      value: countsComplete ? numberOrDash(pendingTotal) : "—",
-      note: t("stats.pendingNote"),
-      tone: pendingTotal > 0 ? "warn" : undefined,
-    },
-  ];
-
   return (
     <Stack gap="lg">
       <PageHead
@@ -338,25 +289,21 @@ function LibrariesPage() {
       ) : null}
 
       {libraries.length > 0 ? (
-        <>
-          <LibraryStatStrip items={stats} />
-
-          <div className={classes.cardGrid}>
-            {libraries.map((library) => (
-              <LibraryCard
-                key={library.id}
-                library={library}
-                counts={counts.get(library.id)}
-                language={i18n.language}
-                onEdit={() => {
-                  setEditing(library);
-                  setEditForm(libraryFormFromResponse(library));
-                }}
-                onCopyConfig={() => openCreate(library)}
-              />
-            ))}
-          </div>
-        </>
+        <div className={classes.cardGrid}>
+          {libraries.map((library) => (
+            <LibraryCard
+              key={library.id}
+              library={library}
+              counts={counts.get(library.id)}
+              language={i18n.language}
+              onEdit={() => {
+                setEditing(library);
+                setEditForm(libraryFormFromResponse(library));
+              }}
+              onCopyConfig={() => openCreate(library)}
+            />
+          ))}
+        </div>
       ) : null}
 
       <Modal
