@@ -55,7 +55,7 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 ## 列表分页
 
-**list** 视图与订阅源、库文件表采用 `BrowsePageShell fill`: 标题 / 搜索不滚, 剩余高度交给 children; 视口高度取 `APP_SHELL_MAIN_HEIGHT` (`components/layout/app-shell-metrics.ts`), 不允许再手写一份 calc. `ListToolbar` 是表体壳, **唯一**分页固定于视口底; `grid` / `cloud` 禁止 fill. 分类详情页改用 `PageHead` + 工具栏, 列表与词云共用同一行筛选, 不再套浏览壳. `PageHead` 的分组 overline 恒用英文大写 (`BROWSE / 片库`), 分组名按页面取 (`PEOPLE` / `TAXONOMY` / `FEEDS` / `SAVED` / `PLUGINS` / `LIBRARY` / `MANUAL`), 不统一归入浏览分组; 二级页面用 `breadcrumb` 在 overline 上方补中文路径, 末级标蓝; 侧栏分组名仍取中文; `count` 直接写「12 条目」, 不加括号.
+**list** 视图与库文件表采用 `BrowsePageShell fill`; 订阅源页用 `PageHead` + `ListToolbar` 自行钉高: 标题 / 搜索不滚, 剩余高度交给 children; 视口高度取 `APP_SHELL_MAIN_HEIGHT` (`components/layout/app-shell-metrics.ts`), 不允许再手写一份 calc. `ListToolbar` 是表体壳, **唯一**分页固定于视口底; `grid` / `cloud` 禁止 fill. 分类详情页改用 `PageHead` + 工具栏, 列表与词云共用同一行筛选, 不再套浏览壳. `PageHead` 的分组 overline 恒用英文大写 (`BROWSE / 片库`), 分组名按页面取 (`PEOPLE` / `TAXONOMY` / `FEEDS` / `SAVED` / `PLUGINS` / `LIBRARY` / `MANUAL`), 不统一归入浏览分组; 二级页面用 `breadcrumb` 在 overline 上方补中文路径, 末级标蓝; 侧栏分组名仍取中文; `count` 直接写「12 条目」, 不加括号.
 
 窄屏 (md 以下) 的 `BrowsePageShell` 只剩两行: 标题 + 视图切换 + 筛选入口, 以及搜索 + 筛选入口按钮 (搜索是浏览的主入口, 收进面板后每次搜索都要多点一步); 摘要 / 高级筛选面板 / 附属控件 / 右侧动作全进底部面板; 带高级筛选的列表页必须把面板经 `filterPanel` 槽传入, 不允许把 `<Collapse>` 放进 children — 否则开关与面板会分处两地. 同一批控件只渲染一处: 两个断点各一份会让搜索框在 DOM 里存在两个. `SelectionBar` 无选中时在窄屏整条不渲染; 订阅浏览页的 `FeedReader` 用同一形态.
 
