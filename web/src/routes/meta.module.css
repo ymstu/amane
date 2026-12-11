@@ -21,6 +21,15 @@
   min-width: 0;
 }
 
+/* 片库搜索行按设计稿 .search-box / .semantic-btn: 46px 高, 输入与按钮同高. */
+.searchRow :global(.mantine-TextInput-input) {
+  height: 46px;
+}
+
+.searchRow :global(.mantine-Button-root) {
+  height: 46px;
+}
+
 /* 常驻快捷筛选行: 与筛选面板共用地址参数, 只把高频开关提到列表上方. */
 .quickRow {
   display: flex;

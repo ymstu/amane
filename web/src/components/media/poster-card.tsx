@@ -1,4 +1,4 @@
-import { AspectRatio, Box, Card, Center, Group, Text } from "@mantine/core";
+import { AspectRatio, Box, Center, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconUserFilled } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,12 +7,7 @@ import { memo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { batchMetadataMutation, listMetadataQueryKey } from "@/client/@tanstack/react-query.gen";
 import type { MetadataListItem } from "@/client/types.gen";
-import {
-  IconCalendarFilled,
-  IconCheckFilled,
-  IconHeartFilled,
-  IconStarFilled,
-} from "@/components/icons/solid";
+import { IconCheckFilled, IconHeartFilled, IconStarFilled } from "@/components/icons/solid";
 import { FilePhaseOverlay } from "@/components/media/file-phase-badges";
 import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
 import { ProxyImage } from "@/components/media/proxy-image";
@@ -108,14 +103,8 @@ export const PosterCard = memo(function PosterCard({
   );
 
   return (
-    <Card
-      padding={0}
-      radius="md"
-      withBorder
-      className={`${classes.card}${selected ? ` ${classes.selected}` : ""}`}
-      style={{ overflow: "hidden" }}
-    >
-      <Box pos="relative">
+    <Box className={`${classes.card}${selected ? ` ${classes.selected}` : ""}`}>
+      <Box className={classes.poster}>
         <Link
           to="/meta/$metadataId"
           params={{ metadataId: String(item.id) }}
@@ -163,11 +152,11 @@ export const PosterCard = memo(function PosterCard({
               onToggleSelect(item.id);
             }}
           >
-            {selected && <IconCheckFilled size={12} stroke={3} />}
+            {selected && <IconCheckFilled size={11} stroke={3} />}
           </button>
         )}
       </Box>
-      <Box px="xs" py={8}>
+      <Box className={classes.info}>
         <Link
           to="/meta/$metadataId"
           params={{ metadataId: String(item.id) }}
@@ -175,7 +164,6 @@ export const PosterCard = memo(function PosterCard({
         >
           {actorsLabel && (
             <div className={classes.actors} title={actorsLabel}>
-              <IconUserFilled size={11} stroke={2} style={{ flexShrink: 0 }} />
               <Text component="span" className={classes.actorsText} lineClamp={1}>
                 {actorsLabel}
               </Text>
@@ -190,11 +178,6 @@ export const PosterCard = memo(function PosterCard({
               style={{ textDecoration: "none", color: "inherit", minWidth: 0 }}
             >
               <Text component="div" className={classes.meta}>
-                <IconCalendarFilled
-                  size={11}
-                  style={{ verticalAlign: "-1px", marginRight: 4 }}
-                  aria-hidden
-                />
                 {releaseLabel}
               </Text>
             </Link>
@@ -213,6 +196,6 @@ export const PosterCard = memo(function PosterCard({
           </button>
         </Group>
       </Box>
-    </Card>
+    </Box>
   );
 });

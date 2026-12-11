@@ -1,28 +1,59 @@
-/* 片库海报卡: 12px 圆角, 悬浮上浮 2px 并亮起蓝边; 文字信息按番号 / 演员 / 发行三层递减. */
+/* 片库海报卡: 图与文案分层, 图 10px 圆角 + 悬浮上浮 3px 并亮起蓝边, 文案直接排在页面底色上. */
 .card {
-  border-radius: 12px;
-  border-color: var(--am-border-soft);
-  background: var(--am-surface);
-  transition:
-    transform 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
+  min-width: 0;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(79, 141, 255, 0.35);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+.poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--am-border-soft);
+  border-radius: 10px;
+  background: #101012;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.card:hover .poster {
+  transform: translateY(-3px);
+  border-color: rgba(79, 141, 255, 0.55);
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(79, 141, 255, 0.2);
+}
+
+/* 上下渐暗: 让压在封面上的番号与评分在浅色封面上也读得清, 与设计 .poster::after 一致. */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 7, 0.18) 0%,
+    transparent 30%,
+    transparent 56%,
+    rgba(6, 6, 7, 0.86) 100%
+  );
 }
 
 /* 番号压在海报左下角: 白字加投影, 与右下评分同高, 不额外占一行. */
 .overlayNumber {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.2;
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.info {
+  padding: 8px 2px 0;
 }
 
 .fav {
@@ -32,23 +63,27 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 0;
+  border: 1px solid rgba(240, 240, 242, 0.22);
   border-radius: 6px;
-  background: transparent;
-  color: var(--am-text-3);
+  background: rgba(10, 10, 11, 0.55);
+  color: rgba(240, 240, 242, 0.7);
   cursor: pointer;
+  backdrop-filter: blur(6px);
   transition:
     color 140ms ease,
-    background 140ms ease;
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 .fav:hover {
   color: var(--am-text);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--am-border-strong);
 }
 
 .favActive {
   color: var(--am-gold);
+  border-color: rgba(233, 184, 106, 0.4);
+  background: rgba(50, 36, 15, 0.6);
 }
 
 .fav:disabled {
@@ -64,31 +99,44 @@
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.32);
-  color: #fff;
+  border: 1px solid rgba(240, 240, 242, 0.5);
+  border-radius: 5px;
+  background: rgba(10, 10, 11, 0.55);
+  color: transparent;
   cursor: pointer;
+  backdrop-filter: blur(6px);
   transition:
     background 140ms ease,
     border-color 140ms ease;
 }
 
 .select:hover {
-  border-color: #fff;
+  border-color: rgba(240, 240, 242, 0.85);
 }
 
 .selectActive {
   border-color: var(--mantine-primary-color-filled);
   background: var(--mantine-primary-color-filled);
+  color: #fff;
 }
 
-.selected {
-  border-color: rgba(79, 141, 255, 0.6);
-  box-shadow: 0 0 0 1px rgba(79, 141, 255, 0.35);
+.selected .poster {
+  border-color: var(--am-blue);
+  box-shadow:
+    0 0 0 1px var(--am-blue),
+    0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.selected .poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(79, 141, 255, 0.08);
+  pointer-events: none;
 }
 
 .actors {
@@ -106,14 +154,14 @@
 
 .meta {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 10.5px;
+  font-size: 9px;
   letter-spacing: 0.02em;
   color: var(--am-text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .card:hover {
+  .poster,
+  .card:hover .poster {
     transition: none;
     transform: none;
   }

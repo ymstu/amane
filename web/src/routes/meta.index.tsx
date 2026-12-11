@@ -634,7 +634,7 @@ function MetaIndexPage() {
         />
       }
       search={
-        <Group gap="xs" wrap="nowrap" w="100%">
+        <Group gap="xs" wrap="nowrap" w="100%" className={classes.searchRow}>
           <div
             className={
               semanticMode
