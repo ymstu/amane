@@ -113,25 +113,29 @@ function SettingsPage() {
               // Schema 顶层 key 运行时才知; 桥接到按 section 切分的表单 values.
               const sectionValues = (values as Record<string, Record<string, unknown>>)[key] ?? {};
               return (
-                <Paper key={key} withBorder p="md">
-                  <Text fw={600} mb="md">
-                    {/* Schema 顶层分组名运行时才知, 动态表单例外. */}
-                    {t(`tabs.${key}` as never, { defaultValue: key })}
-                  </Text>
-                  {t(`sections.${key}` as never, { defaultValue: "" }) ? (
-                    <Text size="sm" c="dimmed" mb="md">
-                      {t(`sections.${key}` as never)}
+                <Paper key={key} className="am-panel" withBorder p={0}>
+                  <div className="am-panel-head">
+                    <Text fw={600} size="sm">
+                      {/* Schema 顶层分组名运行时才知, 动态表单例外. */}
+                      {t(`tabs.${key}` as never, { defaultValue: key })}
                     </Text>
-                  ) : null}
-                  <SchemaForm
-                    schema={sectionSchema}
-                    prefix={key}
-                    values={sectionValues}
-                    i18nPrefix="settings:fields"
-                    actionsPlacement="affix"
-                    onSave={(patch) => saveMutation.mutate({ body: { [key]: patch } })}
-                    saving={saveMutation.isPending}
-                  />
+                  </div>
+                  <Box p="md">
+                    {t(`sections.${key}` as never, { defaultValue: "" }) ? (
+                      <Text size="sm" c="dimmed" mb="md">
+                        {t(`sections.${key}` as never)}
+                      </Text>
+                    ) : null}
+                    <SchemaForm
+                      schema={sectionSchema}
+                      prefix={key}
+                      values={sectionValues}
+                      i18nPrefix="settings:fields"
+                      actionsPlacement="affix"
+                      onSave={(patch) => saveMutation.mutate({ body: { [key]: patch } })}
+                      saving={saveMutation.isPending}
+                    />
+                  </Box>
                 </Paper>
               );
             })}
