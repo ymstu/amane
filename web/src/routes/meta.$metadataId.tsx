@@ -1198,7 +1198,7 @@ function TitleDetailPage() {
                         </Table.Td>
                         <Table.Td>
                           <Group gap={4} wrap="wrap">
-                            <FilePhaseBadges phase={file} variant="light" />
+                            <FilePhaseBadges phase={file} />
                             <Badge size="xs" variant="light" color="gray">
                               {t(`library:filters.${file.status}`)}
                             </Badge>

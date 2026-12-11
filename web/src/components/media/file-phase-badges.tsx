@@ -1,4 +1,4 @@
-import { Badge, Box, Group } from "@mantine/core";
+import { Box, Group } from "@mantine/core";
 import {
   IconBadgeHdFilled,
   IconBlurFilled,
@@ -8,11 +8,10 @@ import {
 } from "@tabler/icons-react";
 import { IconLockOpen } from "@/components/icons/solid";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { FilePhaseSummary, Mosaic } from "@/client/types.gen";
-import { OverlayChip, OverlayChipLabel } from "@/components/media/overlay-chip";
-import { exhaustiveRecord } from "@/lib/exhaustive";
+import { OverlayTag, type OverlayTone } from "@/components/media/overlay-tag";
 
 export type FilePhaseLike = {
   has_subtitle?: boolean;
@@ -29,38 +28,19 @@ type PhaseChipKey = "sub" | "cen" | "u" | "crack" | "leak" | "def";
 
 type PhaseChip = { key: PhaseChipKey; label: string };
 
-const PHASE_CHIP = exhaustiveRecord<PhaseChipKey>()({
-  sub: {
-    color: "orange",
-    Icon: IconSubtitlesFilled,
-    iconColor: "var(--mantine-color-orange-4)",
-  },
-  cen: {
-    color: "gray",
-    Icon: IconBlurFilled,
-    iconColor: "var(--mantine-color-gray-4)",
-  },
-  u: {
-    color: "red",
-    Icon: IconEyeFilled,
-    iconColor: "var(--mantine-color-red-4)",
-  },
-  crack: {
-    color: "grape",
-    Icon: IconLockOpen,
-    iconColor: "var(--mantine-color-grape-3)",
-  },
-  leak: {
-    color: "teal",
-    Icon: IconDropletFilled,
-    iconColor: "var(--mantine-color-teal-3)",
-  },
-  def: {
-    color: "blue",
-    Icon: IconBadgeHdFilled,
-    iconColor: "var(--mantine-color-blue-4)",
-  },
-});
+type PhaseChipMeta = {
+  tone: OverlayTone;
+  Icon: ComponentType<{ size?: number | string }>;
+};
+
+const PHASE_CHIP = {
+  sub: { tone: "green", Icon: IconSubtitlesFilled },
+  cen: { tone: "gray", Icon: IconBlurFilled },
+  u: { tone: "red", Icon: IconEyeFilled },
+  crack: { tone: "violet", Icon: IconLockOpen },
+  leak: { tone: "cyan", Icon: IconDropletFilled },
+  def: { tone: "blue", Icon: IconBadgeHdFilled },
+} as const satisfies Record<PhaseChipKey, PhaseChipMeta>;
 
 /** 有码按性质给: 带无码标记的副本算无码, 不亮有码; 条目 overlay 与文件行共用. */
 function showsCensored(phase: FilePhaseLike): boolean {
@@ -108,25 +88,19 @@ function mediaChips(phase: FilePhaseLike, t: TFunction<"metadata">): PhaseChip[]
 
 function PhaseOverlayChip({ chip }: { chip: PhaseChip }) {
   const meta = PHASE_CHIP[chip.key];
-  const monospace = chip.key === "def";
   return (
-    <OverlayChip>
-      <meta.Icon size={12} color={meta.iconColor} />
-      <OverlayChipLabel ff={monospace ? "monospace" : undefined} lts={monospace ? 0.3 : undefined}>
-        {chip.label}
-      </OverlayChipLabel>
-    </OverlayChip>
+    <OverlayTag tone={meta.tone} surface="media" icon={<meta.Icon size={12} />}>
+      {chip.label}
+    </OverlayTag>
   );
 }
 
 interface FilePhaseBadgesProps {
   phase: FilePhaseLike | FilePhaseSummary | null | undefined;
-  size?: "xs" | "sm";
-  variant?: "filled" | "light";
 }
 
 /** 条目相位与文件行共用: 有码 / 无码取条目相位, 破解 / 流出 / 中字 / 分辨率取文件行. */
-export function FilePhaseBadges({ phase, size = "xs", variant = "filled" }: FilePhaseBadgesProps) {
+export function FilePhaseBadges({ phase }: FilePhaseBadgesProps) {
   const { t } = useTranslation("metadata");
   if (phase == null) return null;
 
@@ -138,22 +112,14 @@ export function FilePhaseBadges({ phase, size = "xs", variant = "filled" }: File
   ];
   if (badges.length === 0) return null;
 
-  const iconSize = size === "sm" ? 12 : 10;
   return (
     <Group gap={4} wrap="wrap">
       {badges.map((badge) => {
         const meta = PHASE_CHIP[badge.key];
         return (
-          <Badge
-            key={badge.key}
-            size={size}
-            color={meta.color}
-            variant={variant}
-            c={variant === "light" ? "var(--mantine-color-text)" : undefined}
-            leftSection={<meta.Icon size={iconSize} />}
-          >
+          <OverlayTag key={badge.key} tone={meta.tone} icon={<meta.Icon size={12} />}>
             {badge.label}
-          </Badge>
+          </OverlayTag>
         );
       })}
     </Group>

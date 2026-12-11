@@ -87,7 +87,7 @@ export const PosterCard = memo(function PosterCard({
             bottomExtra={
               ageThen != null ? (
                 <OverlayChip>
-                  <IconUserFilled size={12} color="var(--mantine-color-grape-3)" />
+                  <IconUserFilled size={12} color="var(--am-violet-on-media)" />
                   <OverlayChipLabel>{t("actors.ageShort", { age: ageThen })}</OverlayChipLabel>
                 </OverlayChip>
               ) : undefined
@@ -96,8 +96,14 @@ export const PosterCard = memo(function PosterCard({
             bottomRight={
               item.score != null ? (
                 <OverlayChip>
-                  <IconStarFilled size={11} color="var(--am-gold)" fill="var(--am-gold)" />
-                  <OverlayChipLabel>{item.score.toFixed(2)}</OverlayChipLabel>
+                  <IconStarFilled
+                    size={11}
+                    color="var(--am-gold-on-media)"
+                    fill="var(--am-gold-on-media)"
+                  />
+                  <OverlayChipLabel color="var(--am-gold-on-media)">
+                    {item.score.toFixed(2)}
+                  </OverlayChipLabel>
                 </OverlayChip>
               ) : undefined
             }

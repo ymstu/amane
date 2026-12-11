@@ -1,0 +1,78 @@
+/*
+ * 语义标签: 与 DESIGN.md「芯片与标签」一致, 语义色以描边 + 小比例底色出现.
+ * 压在图上时垫一层深底, 保证任意海报上都读得清; 表格内直接叠在面板底上.
+ */
+.tag {
+  --tag: var(--am-text-2);
+  --tag-media: var(--am-text-2);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid;
+  border-radius: 4px;
+  color: var(--tag);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tag[data-surface="media"][data-tone] {
+  --tag: var(--tag-media);
+}
+
+.tag[data-surface="media"] {
+  border-color: color-mix(in srgb, var(--tag) 52%, transparent);
+  background: color-mix(in srgb, var(--tag) 20%, rgba(6, 6, 7, 0.62));
+}
+
+.tag[data-surface="inline"] {
+  border-color: color-mix(in srgb, var(--tag) 38%, transparent);
+  background: color-mix(in srgb, var(--tag) 12%, transparent);
+}
+
+.tag[data-tone="blue"] {
+  --tag: var(--am-blue);
+  --tag-media: var(--am-blue-on-media);
+}
+
+.tag[data-tone="green"] {
+  --tag: var(--am-green);
+  --tag-media: var(--am-green-on-media);
+}
+
+.tag[data-tone="red"] {
+  --tag: var(--am-red);
+  --tag-media: var(--am-red-on-media);
+}
+
+.tag[data-tone="violet"] {
+  --tag: var(--am-violet);
+  --tag-media: var(--am-violet-on-media);
+}
+
+.tag[data-tone="gold"] {
+  --tag: var(--am-gold);
+  --tag-media: var(--am-gold-on-media);
+}
+
+.tag[data-tone="cyan"] {
+  --tag: var(--am-cyan);
+  --tag-media: var(--am-cyan-on-media);
+}
+
+.tag[data-tone="gray"] {
+  --tag: var(--am-text-2);
+  --tag-media: rgba(220, 232, 248, 0.78);
+}
+
+.label {
+  line-height: 1;
+}

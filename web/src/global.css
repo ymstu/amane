@@ -33,6 +33,7 @@
   --am-green: #4ecb9b;
   --am-red: #ff6f6f;
   --am-violet: #a78bfa;
+  --am-cyan: #5ad1e6;
 
   /* 面板底: 纵向微渐变, 侧栏与各类内容面板共用. 浅色下由下方覆盖. */
   --am-panel: var(--am-panel);
@@ -48,6 +49,13 @@
   --am-on-media: #f0f0f2;
   --am-on-media-2: rgba(220, 232, 248, 0.72);
   --am-on-media-3: rgba(220, 232, 248, 0.55);
+  /* 压在图片上的语义色同理: 浅色主题下实色 token 会变暗, 叠在深底上读不出来. */
+  --am-blue-on-media: #4f8dff;
+  --am-green-on-media: #4ecb9b;
+  --am-red-on-media: #ff6f6f;
+  --am-violet-on-media: #a78bfa;
+  --am-cyan-on-media: #5ad1e6;
+  --am-gold-on-media: #e9b86a;
   --am-on-media-scrim: linear-gradient(
     180deg,
     rgba(6, 6, 7, 0.1) 0%,
@@ -104,6 +112,7 @@
   --am-green: #168a5b;
   --am-red: #cc3b3b;
   --am-violet: #7a58e8;
+  --am-cyan: #0f7f95;
 
   --am-panel: linear-gradient(180deg, #ffffff 0%, #fafafc 100%);
   --am-panel-shadow: 0 18px 40px rgba(20, 20, 30, 0.08);

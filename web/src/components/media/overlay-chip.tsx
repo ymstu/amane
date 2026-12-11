@@ -35,11 +35,20 @@ interface OverlayChipLabelProps {
   children: ReactNode;
   ff?: string;
   lts?: number;
+  color?: string;
 }
 
-export function OverlayChipLabel({ children, ff, lts }: OverlayChipLabelProps) {
+export function OverlayChipLabel({ children, ff, lts, color }: OverlayChipLabelProps) {
   return (
-    <Text size="xs" c="white" fw={700} lh={1} ff={ff} lts={lts} style={{ whiteSpace: "nowrap" }}>
+    <Text
+      size="xs"
+      c={color ?? "white"}
+      fw={700}
+      lh={1}
+      ff={ff}
+      lts={lts}
+      style={{ whiteSpace: "nowrap" }}
+    >
       {children}
     </Text>
   );
