@@ -49,7 +49,7 @@ Settings 的分节由 `HotSettings` schema 自动生成, 新增一节要同步 `
 
 ## 主题 token
 
-深浅两套只在 `global.css` 的 `:root` 与 `[data-mantine-color-scheme="light"]` 里各定义一次, 其余样式一律取 `--am-*` 变量: 面板底 (`--am-panel`)、悬浮层 (`--am-float`)、hover 提亮方向 (`--am-hover`)、详情页 Hero 的底色与遮罩 (`--am-hero-*`)、顶栏毛玻璃渐变 (`--am-topbar-fade-*`). 在模块 CSS 里写死深色十六进制或在 `theme.ts` 里写死渐变, 会让顶栏的主题按钮切到浅色后仍显示深色面板 — 新增配色时先加变量再加浅色取值, 不要只改一处.
+深浅两套只在 `global.css` 的 `:root` 与 `[data-mantine-color-scheme="light"]` 里各定义一次, 其余样式一律取 `--am-*` 变量: 面板底 (`--am-panel`)、悬浮层 (`--am-float`)、hover 提亮方向 (`--am-hover`)、详情页 Hero 的底色与遮罩 (`--am-hero-*`)、顶栏毛玻璃渐变 (`--am-topbar-fade-*`). 每个变量必须给出具体值, 不能写成 `var(--同名)` — 自引用会让整条声明失效, 依赖它的面板与侧栏会退回页面底色. 在模块 CSS 里写死深色十六进制或在 `theme.ts` 里写死渐变, 会让顶栏的主题按钮切到浅色后仍显示深色面板 — 新增配色时先加变量再加浅色取值, 不要只改一处.
 
 压在图片或深色遮罩上的文字不随主题反转: 用 `--am-on-media*` 与 `--am-on-media-scrim`, 只有一处取值. 演员卡、演员 Spotlight 横条、详情页封面这类"图上叠字"的区域都属于此类; 把它们的底色改成 `--am-panel` 会让浅色主题下的浅色文字落在白底上.
 
