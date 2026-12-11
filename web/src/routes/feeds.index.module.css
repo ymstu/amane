@@ -12,7 +12,7 @@
 .layout {
   display: flex;
   align-items: stretch;
-  gap: 14px;
+  gap: 18px;
   flex: 1;
   min-height: 0;
 }
@@ -24,15 +24,12 @@
   display: flex;
 }
 
-/* 源清单: 312px 侧栏, 与智能体右栏同宽. */
+/* 右栏自带卡片边框, 外层不再套面板. 320px 与设计稿的 split-2 侧栏同宽. */
 .sidebar {
-  width: 312px;
+  width: 320px;
   flex: none;
   min-height: 0;
-  border: 1px solid var(--am-border-soft);
-  border-radius: 14px;
-  background: var(--am-panel);
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .empty {

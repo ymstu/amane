@@ -58,16 +58,10 @@ import { FEED_ITEM_READ_STATES, FEED_ITEM_STATES } from "@/lib/exhaustive-maps";
 import { type DedupedFeedItem, dedupeFeedItems, dedupedItemIds } from "@/lib/feeds/dedupe";
 import { UNGROUPED_GROUP } from "@/lib/feeds/groups";
 import { feedNavDelta, nextFeedItemIndex, shouldIgnoreFeedNavHotkey } from "@/lib/feeds/keyboard";
-import { feedDateBucket, feedDateBucketKey, feedDateBucketLabel } from "@/lib/feeds/time";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { useUIStore } from "@/stores/ui";
 import { FeedArticle } from "./feed-article";
 import classes from "./feed-reader.module.css";
-
-type DateGroup = { key: string; label: string; items: DedupedFeedItem[] };
-
-type FeedListEntry =
-  | { kind: "header"; key: string; label: string }
-  | { kind: "item"; key: string; row: DedupedFeedItem };
 
 function isFeedItemState(value: string): value is FeedItemState {
   return value === "active" || value === "ignored" || value === "all";
@@ -293,50 +287,29 @@ export function FeedReader({
     },
     [rows],
   );
-  const groups = useMemo(() => {
-    const labels = {
-      today: t("reader.dateBuckets.today"),
-      yesterday: t("reader.dateBuckets.yesterday"),
-    };
-    const result: DateGroup[] = [];
-    for (const row of rows) {
-      const bucket = feedDateBucket(row.item.published_at ?? row.item.created_at);
-      const key = feedDateBucketKey(bucket);
-      const last = result.at(-1);
-      if (last == null || last.key !== key) {
-        result.push({
-          key,
-          label: feedDateBucketLabel(bucket, labels, i18n.language),
-          items: [row],
-        });
-      } else {
-        last.items.push(row);
-      }
-    }
-    return result;
-  }, [i18n.language, rows, t]);
-  const listEntries = useMemo((): FeedListEntry[] => {
-    const entries: FeedListEntry[] = [];
-    for (const section of groups) {
-      entries.push({ kind: "header", key: `h:${section.key}`, label: section.label });
-      for (const row of section.items) {
-        entries.push({ kind: "item", key: `i:${row.item.id}`, row });
-      }
-    }
-    return entries;
-  }, [groups]);
-  const virtuosoIndexByItemId = useMemo(() => {
+  const indexByItemId = useMemo(() => {
     const map = new Map<number, number>();
-    listEntries.forEach((entry, index) => {
-      if (entry.kind === "item") {
-        map.set(entry.row.item.id, index);
-      }
-    });
+    rows.forEach((row, index) => map.set(row.item.id, index));
     return map;
-  }, [listEntries]);
-  const flatItems = useMemo(() => groups.flatMap((section) => section.items), [groups]);
+  }, [rows]);
   const visibleIds = rows.map((row) => row.item.id);
   const allSelected = isAllSelected(visibleIds);
+
+  /** 最近刷新时间与异常源数量: 标题行右侧的状态文案, 只用已拉取过的源. */
+  const lastFetchedAt = useMemo(() => {
+    let latest: { iso: string; stamp: number } | null = null;
+    for (const feed of feeds) {
+      if (feed.last_fetched_at == null) {
+        continue;
+      }
+      const stamp = Date.parse(feed.last_fetched_at);
+      if (!Number.isNaN(stamp) && (latest == null || stamp > latest.stamp)) {
+        latest = { iso: feed.last_fetched_at, stamp };
+      }
+    }
+    return latest?.iso ?? null;
+  }, [feeds]);
+  const failingFeeds = feeds.filter((feed) => (feed.last_error ?? "") !== "").length;
 
   function invalidate() {
     void queryClient.invalidateQueries({ queryKey: listAllFeedItemsQueryKey() });
@@ -540,13 +513,13 @@ export function FeedReader({
 
   const currentItemIndex = useCallback((): number => {
     if (cursorId != null) {
-      const indexed = flatItems.findIndex((row) => row.item.id === cursorId);
+      const indexed = rows.findIndex((row) => row.item.id === cursorId);
       if (indexed >= 0) {
         return indexed;
       }
     }
-    for (let index = 0; index < flatItems.length; index += 1) {
-      const id = flatItems[index]?.item.id;
+    for (let index = 0; index < rows.length; index += 1) {
+      const id = rows[index]?.item.id;
       if (id == null) {
         continue;
       }
@@ -556,16 +529,16 @@ export function FeedReader({
       }
     }
     return -1;
-  }, [collapsed, cursorId, expandAll, expanded, flatItems]);
+  }, [collapsed, cursorId, expandAll, expanded, rows]);
 
   const openItemAt = useCallback(
     (index: number) => {
-      const row = flatItems[index];
+      const row = rows[index];
       if (row == null) {
         return;
       }
       const id = row.item.id;
-      pendingScrollIndex.current = virtuosoIndexByItemId.get(id) ?? null;
+      pendingScrollIndex.current = indexByItemId.get(id) ?? null;
       setCursorId(id);
       setNavSeq((seq) => seq + 1);
       setExpandAll(false);
@@ -575,18 +548,18 @@ export function FeedReader({
         setRead("read", [id], false);
       }
     },
-    [flatItems, setRead, virtuosoIndexByItemId],
+    [indexByItemId, rows, setRead],
   );
 
   const moveExpanded = useCallback(
     (delta: number) => {
-      const next = nextFeedItemIndex(currentItemIndex(), delta, flatItems.length);
+      const next = nextFeedItemIndex(currentItemIndex(), delta, rows.length);
       if (next == null) {
         return;
       }
       openItemAt(next);
     },
-    [currentItemIndex, flatItems.length, openItemAt],
+    [currentItemIndex, openItemAt, rows.length],
   );
 
   useEffect(() => {
@@ -619,12 +592,8 @@ export function FeedReader({
     virtuosoRef.current?.scrollToIndex({ index, align: "start", behavior: "auto" });
   }, [navSeq]);
 
-  const renderListEntry = useCallback(
-    (_index: number, entry: FeedListEntry) => {
-      if (entry.kind === "header") {
-        return <div className={classes.dateHeader}>{entry.label}</div>;
-      }
-      const row = entry.row;
+  const renderRow = useCallback(
+    (_index: number, row: DedupedFeedItem) => {
       return (
         <FeedReaderRow
           row={row}
@@ -741,13 +710,31 @@ export function FeedReader({
     />
   );
 
-  const selectAllCheckbox = (
+  /** 表头首格的全选框: 无标签, 列宽只有 24px. */
+  const headerCheckbox = (
     <Checkbox
       checked={allSelected}
+      indeterminate={selectedIds.length > 0 && !allSelected}
       disabled={visibleIds.length === 0 || busy}
       onChange={() => toggleAll(visibleIds)}
-      label={t("reader.selectPage")}
+      aria-label={t("reader.selectPage")}
     />
+  );
+
+  const refreshStatus = (
+    <span className={classes.refreshStatus}>
+      {t("reader.itemCount", { count: total })}
+      {" · "}
+      {lastFetchedAt == null
+        ? t("reader.neverFetched")
+        : t("reader.lastRefresh", {
+            time: formatRelativeTime(lastFetchedAt, i18n.language, t("reader.justNow")),
+          })}
+      {" · "}
+      <span data-tone={failingFeeds === 0 ? "ok" : "warn"}>
+        {failingFeeds === 0 ? t("reader.healthy") : t("reader.degraded", { count: failingFeeds })}
+      </span>
+    </span>
   );
 
   return (
@@ -782,7 +769,6 @@ export function FeedReader({
             </ActionIcon>
           </Group>
           <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
-            {selectAllCheckbox}
             <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
               {t("reader.itemCount", { count: total })}
             </Text>
@@ -792,22 +778,10 @@ export function FeedReader({
         <>
           <div className={classes.toolbar}>
             <div className={classes.toolbarFilters}>{filters}</div>
-          </div>
-
-          <div className={classes.metaRow}>
-            {selectAllCheckbox}
-            <Text size="sm" c="dimmed">
-              {t("reader.itemCount", { count: total })}
-            </Text>
-            {flatItems.length > 0 && (
-              <Text size="sm" c="dimmed">
-                {t("reader.shortcutHint")}
-              </Text>
-            )}
-            <Group gap="xs" ml="auto" wrap="nowrap">
-              {expandButton}
-              {pageSizeSelect}
-            </Group>
+            <span className={classes.grow} />
+            {refreshStatus}
+            {expandButton}
+            {pageSizeSelect}
           </div>
         </>
       )}
@@ -905,13 +879,13 @@ export function FeedReader({
       {/* 列表下界: 窄屏筛选行与批量条折行后, 缺下界时列表会被压成 0 高. */}
       <div className={classes.panel}>
         <div className={classes.listHead}>
-          <span />
+          {headerCheckbox}
           <span />
           <span>{t("reader.columns.item")}</span>
           <span className={classes.date}>{t("reader.columns.date")}</span>
           <span className={classes.source}>{t("reader.columns.source")}</span>
           <span>{t("reader.columns.status")}</span>
-          <span className={classes.end}>{t("reader.columns.actions")}</span>
+          <span className={classes.end} />
         </div>
         <div style={{ flex: 1, minHeight: 0 }}>
           {!isLoading && rows.length === 0 ? (
@@ -927,11 +901,11 @@ export function FeedReader({
               ref={virtuosoRef}
               key={`${itemQuery.offset}:${itemQuery.state}:${itemQuery.read}:${itemQuery.search ?? ""}:${itemQuery.feed_id ?? ""}:${itemQuery.group ?? ""}`}
               style={{ height: "100%" }}
-              data={listEntries}
-              computeItemKey={(_index, entry) => entry.key}
+              data={rows}
+              computeItemKey={(_index, row) => row.item.id}
               // 上下各预渲染一段: 向上滚动时条目已挂载测量过, 不会先按旧高度定位再被撑开.
               increaseViewportBy={400}
-              itemContent={renderListEntry}
+              itemContent={renderRow}
             />
           )}
         </div>

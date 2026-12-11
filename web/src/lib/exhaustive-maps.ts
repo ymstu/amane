@@ -160,9 +160,9 @@ export const METADATA_MATCH_KINDS = exhaustiveTuple<MetadataMatchGroup>()(
   "user_tag",
 );
 
-export const FEED_ITEM_STATES = exhaustiveTuple<FeedItemState>()("active", "ignored", "all");
+export const FEED_ITEM_STATES = exhaustiveTuple<FeedItemState>()("all", "active", "ignored");
 
-export const FEED_ITEM_READ_STATES = exhaustiveTuple<FeedItemReadState>()("unread", "read", "all");
+export const FEED_ITEM_READ_STATES = exhaustiveTuple<FeedItemReadState>()("all", "unread", "read");
 
 /** 分类浏览页 kind (演员已独立为 /actors). */
 export const CATALOG_FACET_KINDS = exhaustiveTuple<Exclude<FacetKind, "actor">>()(

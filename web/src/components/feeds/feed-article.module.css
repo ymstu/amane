@@ -3,6 +3,7 @@
 
 .row {
   border-bottom: 1px solid var(--am-border-soft);
+  font-size: 11.5px;
   transition: background 0.16s ease;
 }
 
@@ -11,16 +12,11 @@
 }
 
 .row:hover {
-  background: var(--am-hover-weak);
+  background: rgba(255, 255, 255, 0.018);
 }
 
 .row[data-selected="true"] {
   background: rgba(79, 141, 255, 0.08);
-}
-
-.row[data-unread="true"] {
-  background: rgba(79, 141, 255, 0.035);
-  box-shadow: inset 2px 0 0 var(--am-blue);
 }
 
 .main {
@@ -30,11 +26,11 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 24px 46px minmax(0, 1fr) 92px 150px 86px 104px;
+  grid-template-columns: 24px 66px minmax(0, 1fr) 110px 190px 72px 80px;
   align-items: center;
   gap: 12px;
-  min-height: 64px;
-  padding: 9px 14px;
+  min-height: 85px;
+  padding: 11px 16px;
 }
 
 .check {
@@ -42,8 +38,8 @@
 }
 
 .thumb {
-  width: 40px;
-  height: 56px;
+  width: 44px;
+  height: 62px;
   border-radius: 6px;
   border: 1px solid var(--am-border-soft);
   background:
@@ -64,7 +60,7 @@
 
 .number {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--am-blue-ink);
@@ -84,20 +80,14 @@
 
 .title {
   margin-top: 2px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--am-text);
-}
-
-.preview {
-  margin-top: 2px;
-  font-size: 10.5px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  line-height: 1.45;
   color: var(--am-text-3);
 }
 
 .date {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--am-text-2);
   white-space: nowrap;
 }
@@ -108,7 +98,7 @@
 
 .sourceName {
   display: block;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--am-text-2);
   text-decoration: none;
   overflow: hidden;
@@ -179,7 +169,7 @@
 }
 
 .body {
-  padding: 0 14px 14px 96px;
+  padding: 0 16px 14px 118px;
 }
 
 .bodyInner {
@@ -189,7 +179,7 @@
 
 @media (max-width: 74.99em) {
   .grid {
-    grid-template-columns: 24px 46px minmax(0, 1fr) 92px 86px 104px;
+    grid-template-columns: 24px 66px minmax(0, 1fr) 110px 72px 80px;
   }
 
   .source {
@@ -227,7 +217,7 @@
 /* 窄屏再让出状态列: 五个定宽列加起来已接近行宽, 正文会被挤成一列竖排的字. */
 @media (max-width: 47.99em) {
   .grid {
-    grid-template-columns: 24px 40px minmax(0, 1fr) 44px;
+    grid-template-columns: 24px 40px minmax(0, 1fr) 60px;
     gap: 10px;
   }
 

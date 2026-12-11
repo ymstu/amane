@@ -3,7 +3,7 @@ import { Box, Button, Drawer, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 
-import { IconRefresh, IconListFilled, IconRss, IconSettingsFilled } from "@/components/icons/solid";
+import { IconRefresh, IconListFilled, IconLayersFilled, IconRss } from "@/components/icons/solid";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -120,7 +120,7 @@ function FeedsPage() {
               to="/feeds/sources"
               variant="default"
               size="sm"
-              leftSection={<IconSettingsFilled size={15} />}
+              leftSection={<IconLayersFilled size={15} />}
             >
               {t("goToManage")}
             </Button>

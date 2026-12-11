@@ -34,7 +34,20 @@
     "searchFeeds": "Filter feeds",
     "noMatches": "No matching feeds",
     "autoEnqueue": "Auto-scrape",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "rules": "Automation",
+    "autoSources": "{{count}} sources on",
+    "sourceCount": "{{count}} sources",
+    "lastFetch": "Last refresh",
+    "lastEnqueued": "Last ingest",
+    "itemCount": "{{count}} items",
+    "never": "Never",
+    "autoSources_one": "{{count}} source on",
+    "autoSources_other": "{{count}} sources on",
+    "sourceCount_one": "{{count}} source",
+    "sourceCount_other": "{{count}} sources",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
   },
   "reader": {
     "noContent": "No content",
@@ -58,11 +71,13 @@
       "status": "Status",
       "actions": "Actions"
     },
-    "dateBuckets": {
-      "today": "Today",
-      "yesterday": "Yesterday"
-    },
-    "itemActions": "Item actions"
+    "itemActions": "Item actions",
+    "lastRefresh": "Last refresh {{time}}",
+    "healthy": "Healthy",
+    "degraded": "{{count}} sources failing",
+    "neverFetched": "Not fetched yet",
+    "degraded_one": "{{count}} source failing",
+    "degraded_other": "{{count}} sources failing"
   },
   "importOpml": "Import OPML",
   "importTitle": "Import from OPML",

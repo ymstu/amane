@@ -21,10 +21,27 @@ import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { feedDisplayName } from "@/lib/feeds/groups";
-import { feedHtmlPlainText, sanitizeFeedHtml } from "@/lib/feeds/html";
+import { sanitizeFeedHtml } from "@/lib/feeds/html";
 import { proxyImageUrl } from "@/lib/utils";
 import classes from "./feed-article.module.css";
 import { FeedHtml } from "./feed-html";
+
+/** 标题常以番号开头, 与左侧番号列重复; 展示时去掉开头的番号与分隔符. */
+function titleWithoutNumber(
+  title: string | null | undefined,
+  number: string | null,
+): string | null {
+  const text = title?.trim() ?? "";
+  if (text === "") {
+    return null;
+  }
+  if (number == null) {
+    return text;
+  }
+  const escaped = number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stripped = text.replace(new RegExp(`^\\s*${escaped}\\s*[-–—_:：|]?\\s*`, "i"), "").trim();
+  return stripped === "" ? text : stripped;
+}
 
 function itemNumber(item: FeedItemResponse): string | null {
   if (item.number == null || item.number === "") {
@@ -94,7 +111,7 @@ export function FeedArticle({
   const { t, i18n } = useTranslation(["feeds", "common"]);
   const narrowViewport = useNarrowViewport("md");
   const number = itemNumber(item);
-  const preview = useMemo(() => feedHtmlPlainText(item.description ?? ""), [item.description]);
+  const displayTitle = titleWithoutNumber(item.title, number);
   const thumbImage = useMemo(() => feedItemImage(item.description), [item.description]);
   const inLibrary = item.metadata_id != null;
   const unread = item.read_at == null;
@@ -213,14 +230,9 @@ export function FeedArticle({
               </span>
             )}
           </div>
-          <Text className={classes.title} lineClamp={expanded ? undefined : 2}>
-            {item.title || item.item_key}
+          <Text className={classes.title} lineClamp={expanded ? undefined : 1}>
+            {displayTitle ?? item.item_key}
           </Text>
-          {!expanded && preview !== "" && (
-            <Text className={classes.preview} lineClamp={1}>
-              {preview}
-            </Text>
-          )}
           <span className={classes.mobileMeta}>
             {showFeedName && feed != null ? `${feedDisplayName(feed)} · ` : ""}
             {dateText} · {relative}
@@ -269,13 +281,7 @@ export function FeedArticle({
                 <IconRefresh size={15} />
               </HintedActionIcon>
             ) : (
-              <Button
-                size="compact-xs"
-                variant="default"
-                leftSection={<IconRefresh size={13} />}
-                disabled={busy}
-                onClick={onScrape}
-              >
+              <Button size="compact-xs" variant="default" disabled={busy} onClick={onScrape}>
                 {t("actions.scrape")}
               </Button>
             ))}

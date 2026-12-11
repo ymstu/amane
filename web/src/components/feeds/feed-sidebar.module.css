@@ -1,40 +1,95 @@
+/* 右栏: 订阅源清单与自动规则两张卡, 与设计稿的侧栏卡片同构. */
+
 .root {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   min-height: 0;
   height: 100%;
+  overflow-y: auto;
 }
 
-.search {
-  padding: 10px 10px 6px;
+.card {
+  border: 1px solid var(--am-border-soft);
+  border-radius: 12px;
+  background: var(--am-panel);
+  overflow: hidden;
+  flex: none;
 }
 
-.section {
+.cardHead {
+  height: 44px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 12px 4px;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--am-border-soft);
 }
 
-.sectionLabel {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--am-text-3);
+.cardTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--am-text);
+}
+
+/* 齿轮贴右: 卡片头的唯一操作, 进订阅源管理页. */
+.cardHead > :last-child:not(.cardTitle) {
+  margin-left: auto;
 }
 
 .nav {
-  flex: 1;
-  padding: 0 6px 8px;
+  max-height: 420px;
 }
 
-.label {
+.row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(30, 30, 33, 0.6);
+  background: none;
+  color: var(--am-text-2);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.row[data-active] {
+  background: rgba(79, 141, 255, 0.1);
+  color: var(--am-text);
+}
+
+.rowName {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowCount {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  color: var(--am-text-3);
+}
+
+.chevron {
+  width: 13px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  color: var(--am-text-3);
 }
 
 .dot {
@@ -51,40 +106,25 @@
   box-shadow: 0 0 8px rgba(233, 184, 106, 0.6);
 }
 
-.count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 5px;
-  display: grid;
-  place-items: center;
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 9.5px;
-  background: rgba(79, 141, 255, 0.14);
-  color: var(--am-blue-ink-soft);
-  border: 1px solid rgba(79, 141, 255, 0.2);
+.cardPad {
+  padding: 8px 16px 12px;
 }
 
-.footer {
-  border-top: 1px solid var(--am-border-soft);
-  padding: 10px 12px 12px;
+.kv {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: none;
-}
-
-.footRow {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dotted rgba(50, 50, 55, 0.55);
   font-size: 11px;
   color: var(--am-text-3);
 }
 
-.footValue {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 10px;
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.kvValue {
   color: var(--am-text-2);
+  text-align: right;
 }

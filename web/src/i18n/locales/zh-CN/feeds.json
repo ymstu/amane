@@ -34,7 +34,14 @@
     "searchFeeds": "筛选订阅源",
     "noMatches": "没有匹配的订阅源",
     "autoEnqueue": "自动刮削",
-    "disabled": "已停用"
+    "disabled": "已停用",
+    "rules": "自动规则",
+    "autoSources": "{{count}} 个源开启",
+    "sourceCount": "{{count}} 个源",
+    "lastFetch": "最近刷新",
+    "lastEnqueued": "上次入库",
+    "itemCount": "{{count}} 条",
+    "never": "从未"
   },
   "reader": {
     "noContent": "没有正文",
@@ -55,10 +62,10 @@
       "status": "状态",
       "actions": "操作"
     },
-    "dateBuckets": {
-      "today": "今天",
-      "yesterday": "昨天"
-    }
+    "lastRefresh": "最近刷新 {{time}}",
+    "healthy": "正常",
+    "degraded": "{{count}} 个源异常",
+    "neverFetched": "尚未刷新"
   },
   "importOpml": "导入 OPML",
   "importTitle": "从 OPML 导入",
