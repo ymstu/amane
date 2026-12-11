@@ -281,7 +281,7 @@ export function FeedArticle({
                 <IconRefresh size={15} />
               </HintedActionIcon>
             ) : (
-              <Button size="compact-xs" variant="default" disabled={busy} onClick={onScrape}>
+              <Button size="xs" variant="default" disabled={busy} onClick={onScrape}>
                 {t("actions.scrape")}
               </Button>
             ))}

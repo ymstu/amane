@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Box,
   Button,
   Checkbox,
   Drawer,
@@ -27,7 +28,15 @@ import {
   IconSearchFilled,
 } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import {
@@ -177,6 +186,7 @@ export function FeedReader({
   read,
   page,
   dedupe,
+  sidebar,
   onQueryChange,
   onStateChange,
   onReadChange,
@@ -192,6 +202,8 @@ export function FeedReader({
   read: FeedItemReadState;
   page: number;
   dedupe: boolean;
+  /** 右栏 (订阅源清单与自动规则). 放在工具栏之下, 与列表面板同顶对齐. */
+  sidebar?: ReactNode;
   onQueryChange: (q: string | undefined) => void;
   onStateChange: (state: FeedItemState) => void;
   onReadChange: (read: FeedItemReadState) => void;
@@ -656,31 +668,28 @@ export function FeedReader({
     </div>
   );
 
-  const filters = (
-    <>
-      {filterChips}
-      <div className={classes.toolbarSearch}>
-        <TextInput
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              applySearch();
-            }
-          }}
-          onBlur={applySearch}
-          placeholder={t("historySearchPlaceholder")}
-          leftSection={<IconSearchFilled size={16} />}
-          w={{ base: "100%", sm: 220 }}
-        />
-        <Switch
-          size="sm"
-          checked={dedupe}
-          onChange={(event) => onDedupeChange(event.currentTarget.checked)}
-          label={t("reader.dedupe")}
-        />
-      </div>
-    </>
+  const searchControls = (
+    <div className={classes.toolbarSearch}>
+      <TextInput
+        value={searchInput}
+        onChange={(event) => setSearchInput(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            applySearch();
+          }
+        }}
+        onBlur={applySearch}
+        placeholder={t("historySearchPlaceholder")}
+        leftSection={<IconSearchFilled size={16} />}
+        w={{ base: "100%", sm: 220 }}
+      />
+      <Switch
+        size="sm"
+        checked={dedupe}
+        onChange={(event) => onDedupeChange(event.currentTarget.checked)}
+        label={t("reader.dedupe")}
+      />
+    </div>
   );
 
   const expandButton = (
@@ -777,9 +786,13 @@ export function FeedReader({
       ) : (
         <>
           <div className={classes.toolbar}>
-            <div className={classes.toolbarFilters}>{filters}</div>
+            <div className={classes.toolbarFilters}>{filterChips}</div>
             <span className={classes.grow} />
             {refreshStatus}
+          </div>
+          <div className={classes.toolbar}>
+            {searchControls}
+            <span className={classes.grow} />
             {expandButton}
             {pageSizeSelect}
           </div>
@@ -877,50 +890,60 @@ export function FeedReader({
       </Drawer>
 
       {/* 列表下界: 窄屏筛选行与批量条折行后, 缺下界时列表会被压成 0 高. */}
-      <div className={classes.panel}>
-        <div className={classes.listHead}>
-          {headerCheckbox}
-          <span />
-          <span>{t("reader.columns.item")}</span>
-          <span className={classes.date}>{t("reader.columns.date")}</span>
-          <span className={classes.source}>{t("reader.columns.source")}</span>
-          <span>{t("reader.columns.status")}</span>
-          <span className={classes.end} />
-        </div>
-        <div style={{ flex: 1, minHeight: 0 }}>
-          {!isLoading && rows.length === 0 ? (
-            <div className={classes.empty}>
-              <span className={classes.emptyIcon}>
-                <IconRss size={18} />
-              </span>
-              <span className={classes.emptyTitle}>{t("historyEmpty")}</span>
-              <span className={classes.emptyHint}>{t("emptyHint")}</span>
+      <div className={classes.split}>
+        <div className={classes.listColumn}>
+          <div className={classes.panel}>
+            <div className={classes.listHead}>
+              {headerCheckbox}
+              <span />
+              <span>{t("reader.columns.item")}</span>
+              <span className={classes.date}>{t("reader.columns.date")}</span>
+              <span className={classes.source}>{t("reader.columns.source")}</span>
+              <span>{t("reader.columns.status")}</span>
+              <span className={classes.end} />
             </div>
-          ) : (
-            <Virtuoso
-              ref={virtuosoRef}
-              key={`${itemQuery.offset}:${itemQuery.state}:${itemQuery.read}:${itemQuery.search ?? ""}:${itemQuery.feed_id ?? ""}:${itemQuery.group ?? ""}`}
-              style={{ height: "100%" }}
-              data={rows}
-              computeItemKey={(_index, row) => row.item.id}
-              // 上下各预渲染一段: 向上滚动时条目已挂载测量过, 不会先按旧高度定位再被撑开.
-              increaseViewportBy={400}
-              itemContent={renderRow}
-            />
-          )}
-        </div>
-      </div>
+            <div style={{ flex: 1, minHeight: 0 }}>
+              {!isLoading && rows.length === 0 ? (
+                <div className={classes.empty}>
+                  <span className={classes.emptyIcon}>
+                    <IconRss size={18} />
+                  </span>
+                  <span className={classes.emptyTitle}>{t("historyEmpty")}</span>
+                  <span className={classes.emptyHint}>{t("emptyHint")}</span>
+                </div>
+              ) : (
+                <Virtuoso
+                  ref={virtuosoRef}
+                  key={`${itemQuery.offset}:${itemQuery.state}:${itemQuery.read}:${itemQuery.search ?? ""}:${itemQuery.feed_id ?? ""}:${itemQuery.group ?? ""}`}
+                  style={{ height: "100%" }}
+                  data={rows}
+                  computeItemKey={(_index, row) => row.item.id}
+                  // 上下各预渲染一段: 向上滚动时条目已挂载测量过, 不会先按旧高度定位再被撑开.
+                  increaseViewportBy={400}
+                  itemContent={renderRow}
+                />
+              )}
+            </div>
+          </div>
 
-      <Group justify="center">
-        <ListPagination
-          totalPages={totalPages}
-          page={page}
-          onChange={(next) => {
-            clear();
-            onPageChange(next);
-          }}
-        />
-      </Group>
+          <Group justify="center">
+            <ListPagination
+              totalPages={totalPages}
+              page={page}
+              onChange={(next) => {
+                clear();
+                onPageChange(next);
+              }}
+            />
+          </Group>
+        </div>
+
+        {sidebar != null && (
+          <Box visibleFrom="md" className={classes.sidebar}>
+            {sidebar}
+          </Box>
+        )}
+      </div>
     </Stack>
   );
 }

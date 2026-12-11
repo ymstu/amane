@@ -126,12 +126,12 @@
     "hentai": "动漫"
   },
   "columns": {
-    "name": "名称",
+    "name": "订阅源",
     "url": "地址",
     "group": "分组",
     "actions": "操作",
     "frequency": "频率",
-    "autoEnqueue": "自动刮削"
+    "autoEnqueue": "自动入库"
   },
   "filter": {
     "title": "筛选",
@@ -149,7 +149,7 @@
     "intervalHours": "{{count}} 小时",
     "intervalMinutes": "{{count}} 分钟",
     "intervalSeconds": "{{count}} 秒",
-    "lastFetch": "上次拉取",
+    "lastFetch": "上次抓取",
     "newItems": "新条目",
     "never": "从未",
     "noNumber": "未解析到番号",

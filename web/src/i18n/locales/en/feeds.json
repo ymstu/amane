@@ -140,12 +140,12 @@
     "hentai": "Hentai"
   },
   "columns": {
-    "name": "Name",
+    "name": "Source",
     "url": "Address",
     "group": "Group",
     "actions": "Actions",
     "frequency": "Frequency",
-    "autoEnqueue": "Auto scrape"
+    "autoEnqueue": "Auto-import"
   },
   "filter": {
     "title": "Filters",

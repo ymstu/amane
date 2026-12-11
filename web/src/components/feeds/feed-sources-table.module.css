@@ -70,7 +70,7 @@
 .unread {
   font-family: var(--mantine-font-family-monospace);
   font-size: 10.5px;
-  color: var(--am-blue-ink);
+  color: var(--am-text-2);
 }
 
 .error {

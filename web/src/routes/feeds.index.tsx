@@ -149,30 +149,23 @@ function FeedsPage() {
           </Button>
         </Box>
       ) : (
-        <Group align="stretch" gap="md" wrap="nowrap" className={classes.layout}>
-          <Box className={classes.reader}>
-            <FeedReader
-              feeds={feeds}
-              feedId={search.feed}
-              group={search.group}
-              q={search.q}
-              state={search.state}
-              read={search.read}
-              page={search.page}
-              dedupe={search.nodedupe == null}
-              onQueryChange={(q) => patchSearch({ q, page: 1 })}
-              onStateChange={(state) => patchSearch({ state, page: 1 })}
-              onReadChange={(read) => patchSearch({ read, page: 1 })}
-              onPageChange={(page) => patchSearch({ page })}
-              onDedupeChange={(dedupe) => patchSearch({ nodedupe: dedupe ? undefined : true })}
-              onOpenFeed={(feed) => patchSearch({ feed: feed.id, group: undefined, page: 1 })}
-            />
-          </Box>
-          {/* 源清单在右侧: 主任务读新作, 源只是切换维度 (DESIGN.md 订阅屏). md 而非 sm: 768px 时导航栏同时展开, 会把阅读列压到 460px. */}
-          <Box visibleFrom="md" className={classes.sidebar}>
-            {sidebar}
-          </Box>
-        </Group>
+        <FeedReader
+          feeds={feeds}
+          feedId={search.feed}
+          group={search.group}
+          q={search.q}
+          state={search.state}
+          read={search.read}
+          page={search.page}
+          dedupe={search.nodedupe == null}
+          sidebar={sidebar}
+          onQueryChange={(q) => patchSearch({ q, page: 1 })}
+          onStateChange={(state) => patchSearch({ state, page: 1 })}
+          onReadChange={(read) => patchSearch({ read, page: 1 })}
+          onPageChange={(page) => patchSearch({ page })}
+          onDedupeChange={(dedupe) => patchSearch({ nodedupe: dedupe ? undefined : true })}
+          onOpenFeed={(feed) => patchSearch({ feed: feed.id, group: undefined, page: 1 })}
+        />
       )}
 
       <Drawer
