@@ -81,7 +81,7 @@
 .railCard {
   border: 1px solid var(--am-border);
   border-radius: 12px;
-  background: var(--am-surface);
+  background: var(--am-panel);
   padding: 12px 14px;
 }
 

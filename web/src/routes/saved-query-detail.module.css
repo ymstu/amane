@@ -19,7 +19,7 @@
 .sqlPanel {
   border: 1px solid var(--am-border-soft);
   border-radius: 12px;
-  background: var(--am-surface);
+  background: var(--am-panel);
   overflow: hidden;
 }
 
@@ -76,7 +76,7 @@
 .panel {
   border: 1px solid var(--am-border-soft);
   border-radius: 12px;
-  background: var(--am-surface);
+  background: var(--am-panel);
   overflow: hidden;
 }
 

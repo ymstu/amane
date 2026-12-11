@@ -125,7 +125,7 @@ export const theme = createTheme({
     }),
     Card: Card.extend({
       styles: {
-        root: { background: "var(--am-surface)", borderColor: "var(--am-border-soft)" },
+        root: { background: "var(--am-panel)", borderColor: "var(--am-border-soft)" },
       },
     }),
     Badge: Badge.extend({

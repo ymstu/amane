@@ -16,7 +16,7 @@
   padding: 14px 16px;
   border: 1px solid var(--am-border-soft);
   border-radius: 12px;
-  background: var(--am-surface);
+  background: var(--am-panel);
 }
 
 .statLabel {
