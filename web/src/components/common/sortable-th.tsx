@@ -1,6 +1,6 @@
 import { Box, Group, Table, Text, UnstyledButton, type MantineBreakpoint } from "@mantine/core";
-import { IconChevronDownFilled } from "@tabler/icons-react";
-import { IconChevronUp, IconSelector } from "@/components/icons/solid";
+
+import { IconChevronUp, IconSelector, IconChevronDownFilled } from "@/components/icons/solid";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
 interface ResizeHandleProps {

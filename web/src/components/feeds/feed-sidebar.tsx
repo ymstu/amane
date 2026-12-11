@@ -1,13 +1,14 @@
 import { ActionIcon, Box, Group, NavLink, ScrollArea, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+
 import {
+  IconRefresh,
   IconChevronDownFilled,
   IconChevronRightFilled,
   IconFolderFilled,
   IconRss,
   IconSearchFilled,
-} from "@tabler/icons-react";
-import { IconRefresh } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";

@@ -1,5 +1,9 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { IconDownloadFilled, IconExternalLinkFilled, IconTableFilled } from "@tabler/icons-react";
+import {
+  IconDownloadFilled,
+  IconExternalLinkFilled,
+  IconTableFilled,
+} from "@/components/icons/solid";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getSavedQueryOptions } from "@/client/@tanstack/react-query.gen";

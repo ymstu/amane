@@ -10,8 +10,8 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconRotateClockwise } from "@tabler/icons-react";
-import { IconArrowBackUp, IconRotate } from "@/components/icons/solid";
+
+import { IconArrowBackUp, IconRotate, IconRotateClockwise } from "@/components/icons/solid";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import ReactCrop, { type Crop, type PixelCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";

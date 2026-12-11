@@ -1,7 +1,12 @@
 import { ActionIcon, Button, Group, Menu, Skeleton, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { IconTrashFilled, IconUserFilled } from "@tabler/icons-react";
 import {
+  IconCrop,
+  IconEraser,
+  IconLockOpen,
+  IconRefresh,
   IconCheckFilled,
   IconDotsFilled,
   IconExternalLinkFilled,
@@ -9,10 +14,7 @@ import {
   IconLockFilled,
   IconPencilFilled,
   IconStarFilled,
-  IconTrashFilled,
-  IconUserFilled,
-} from "@tabler/icons-react";
-import { IconCrop, IconEraser, IconLockOpen, IconRefresh } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";

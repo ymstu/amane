@@ -1,5 +1,6 @@
 import { Card, Group, Stack, Switch } from "@mantine/core";
-import { IconPuzzleFilled, IconSettingsFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconTrashFilled } from "@tabler/icons-react";
+import { IconPuzzleFilled, IconSettingsFilled } from "@/components/icons/solid";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginResponse } from "@/client/types.gen";

@@ -8,8 +8,13 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconChevronDownFilled, IconTableFilled, IconXFilled } from "@tabler/icons-react";
-import { IconFilterOff } from "@/components/icons/solid";
+
+import {
+  IconFilterOff,
+  IconChevronDownFilled,
+  IconTableFilled,
+  IconXFilled,
+} from "@/components/icons/solid";
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import classes from "./browse-filter-summary.module.css";

@@ -1,14 +1,7 @@
 /** catalog / meta 共用: FacetKind ↔ 列表过滤查询参数名. */
 
-import {
-  IconBooks,
-  IconBuilding,
-  IconBuildingStore,
-  IconTagFilled,
-  IconTagsFilled,
-  IconUsers,
-  IconVideoFilled,
-} from "@tabler/icons-react";
+import { IconBooks, IconBuilding, IconBuildingStore, IconVideoFilled } from "@tabler/icons-react";
+import { IconTagFilled, IconTagsFilled, IconUsers } from "@/components/icons/solid";
 import { z } from "zod";
 import type { FacetKind, ListMetadataData } from "@/client/types.gen";
 import { exhaustiveRecord } from "@/lib/exhaustive";

@@ -9,7 +9,8 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconTrashFilled } from "@tabler/icons-react";
+import { IconPlusFilled } from "@/components/icons/solid";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useRef, useState, type FocusEvent } from "react";
 import { isEmptyDictValue } from "../encode";

@@ -14,7 +14,7 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { IconChevronDownFilled, IconChevronRightFilled } from "@tabler/icons-react";
+import { IconChevronDownFilled, IconChevronRightFilled } from "@/components/icons/solid";
 import { useMemo, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { useQuery } from "@tanstack/react-query";

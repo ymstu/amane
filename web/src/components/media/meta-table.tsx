@@ -14,13 +14,15 @@ import {
   type MantineBreakpoint,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconTrashFilled } from "@tabler/icons-react";
 import {
+  IconArrowMerge,
+  IconRefresh,
+  IconStarOff,
   IconDotsFilled,
   IconStarFilled,
   IconTagFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconArrowMerge, IconRefresh, IconStarOff } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo, useCallback, useMemo, useState } from "react";

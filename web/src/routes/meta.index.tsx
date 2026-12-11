@@ -1,7 +1,15 @@
 import { PageHead } from "@/components/layout/page-head";
 import { ActionIcon, Alert, Button, Group, SegmentedControl, TextInput } from "@mantine/core";
-import { IconFilterFilled, IconSearchFilled, IconSparklesFilled } from "@tabler/icons-react";
-import { IconArrowLeft, IconArrowRight, IconRefresh } from "@/components/icons/solid";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconFilterFilled,
+  IconLayoutGridFilled,
+  IconRefresh,
+  IconSearchFilled,
+  IconSparklesFilled,
+  IconTableFilled,
+} from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -425,8 +433,24 @@ function MetaIndexPage() {
             })
           }
           data={[
-            { value: "grid", label: t("view.grid") },
-            { value: "list", label: t("view.list") },
+            {
+              value: "grid",
+              label: (
+                <Group gap={6} wrap="nowrap">
+                  <IconLayoutGridFilled size={14} />
+                  {t("view.grid")}
+                </Group>
+              ),
+            },
+            {
+              value: "list",
+              label: (
+                <Group gap={6} wrap="nowrap">
+                  <IconTableFilled size={14} />
+                  {t("view.list")}
+                </Group>
+              ),
+            },
           ]}
         />
       }

@@ -14,8 +14,14 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { IconAlertCircleFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
-  IconAlertCircleFilled,
+  IconCrop,
+  IconFileOff,
+  IconGitMerge,
+  IconLockOpen,
+  IconPhotoOff,
+  IconRefresh,
   IconCheckFilled,
   IconDotsFilled,
   IconExternalLinkFilled,
@@ -24,16 +30,7 @@ import {
   IconPencilFilled,
   IconPlayerPlayFilled,
   IconStarFilled,
-  IconTrashFilled,
   IconXFilled,
-} from "@tabler/icons-react";
-import {
-  IconCrop,
-  IconFileOff,
-  IconGitMerge,
-  IconLockOpen,
-  IconPhotoOff,
-  IconRefresh,
 } from "@/components/icons/solid";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";

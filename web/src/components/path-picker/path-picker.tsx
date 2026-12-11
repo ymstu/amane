@@ -1,5 +1,5 @@
 import { Button, Group, Input, Modal, Stack } from "@mantine/core";
-import { IconFolderFilled } from "@tabler/icons-react";
+import { IconFolderFilled } from "@/components/icons/solid";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileBrowser } from "./file-browser";

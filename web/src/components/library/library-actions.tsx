@@ -1,11 +1,11 @@
 import { Group, Menu, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconCopyFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
+  IconFolderDown,
+  IconScan,
   IconAdjustmentsHorizontalFilled,
-  IconCopyFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconFolderDown, IconScan } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

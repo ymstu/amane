@@ -1,5 +1,5 @@
 import { Button, Checkbox, Group, Stack } from "@mantine/core";
-import { IconPlusFilled } from "@tabler/icons-react";
+import { IconPlusFilled } from "@/components/icons/solid";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
 import { useEnumI18n } from "../hooks";

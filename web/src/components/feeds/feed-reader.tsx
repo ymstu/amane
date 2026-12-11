@@ -12,12 +12,9 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  IconAdjustmentsHorizontalFilled,
   IconArchiveFilled,
   IconMailFilled,
   IconMailOpenedFilled,
-  IconRss,
-  IconSearchFilled,
   IconTrashFilled,
 } from "@tabler/icons-react";
 import {
@@ -25,6 +22,9 @@ import {
   IconArrowsDiagonal,
   IconArrowsDiagonalMinimize,
   IconRefresh,
+  IconAdjustmentsHorizontalFilled,
+  IconRss,
+  IconSearchFilled,
 } from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";

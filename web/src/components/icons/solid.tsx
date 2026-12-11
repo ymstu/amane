@@ -281,54 +281,337 @@ export function IconFolderDown(props: IconProps) {
   );
 }
 
-/** 实心右箭头. */
+/* ---------------- 设计稿通用图标 ---------------- */
+
+/** 设计稿 `arrow`: 圆角实心右箭头. */
+const ARROW_PATH = "M4 10.8h12.2l-5.5-5.5L12.4 3.6 21 12l-8.6 8.4-1.7-1.7 5.5-5.5H4z";
+
+/** 设计稿 `chevron`: 向下尖角. */
+const CHEVRON_PATH = "M12 15.8 5.2 9l1.8-1.8 5 5 5-5L18.8 9z";
+
+function rotated(path: string, angle: number) {
+  return (
+    <g transform={`rotate(${angle} 12 12)`}>
+      <path d={path} />
+    </g>
+  );
+}
+
 export function IconArrowRight(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M21.4 12 12 20.4v-5.6H2.6V9.2H12V3.6L21.4 12Z" />
+      <path d={ARROW_PATH} />
     </svg>
   );
 }
 
 export function IconArrowLeft(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M2.6 12 12 3.6v5.6h9.4v5.6H12v5.6L2.6 12Z" />
-    </svg>
-  );
+  return <svg {...base(props)}>{rotated(ARROW_PATH, 180)}</svg>;
 }
 
 export function IconArrowUp(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M12 2.6 20.4 12h-5.6v9.4H9.2V12H3.6L12 2.6Z" />
-    </svg>
-  );
+  return <svg {...base(props)}>{rotated(ARROW_PATH, -90)}</svg>;
 }
 
 export function IconArrowDown(props: IconProps) {
+  return <svg {...base(props)}>{rotated(ARROW_PATH, 90)}</svg>;
+}
+
+export function IconChevronDownFilled(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M12 21.4 3.6 12h5.6V2.6h5.6V12h5.6L12 21.4Z" />
+      <path d={CHEVRON_PATH} />
     </svg>
   );
+}
+
+export function IconChevronUpFilled(props: IconProps) {
+  return <svg {...base(props)}>{rotated(CHEVRON_PATH, 180)}</svg>;
+}
+
+export function IconChevronRightFilled(props: IconProps) {
+  return <svg {...base(props)}>{rotated(CHEVRON_PATH, -90)}</svg>;
 }
 
 export function IconChevronUp(props: IconProps) {
+  return <IconChevronUpFilled {...props} />;
+}
+
+export function IconChevronLeft(props: IconProps) {
+  return <svg {...base(props)}>{rotated(CHEVRON_PATH, 90)}</svg>;
+}
+
+/** 搜索: 放大镜. */
+export function IconSearchFilled(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M12 6.9 21.4 16.3l-1.9 1.9L12 10.7l-7.5 7.5-1.9-1.9L12 6.9Z" />
+      <path
+        fillRule="evenodd"
+        d="M10.5 2a8.5 8.5 0 0 1 6.7 13.8l4.5 4.5-2.4 2.4-4.5-4.5A8.5 8.5 0 1 1 10.5 2Zm0 3.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"
+      />
     </svg>
   );
 }
 
-export function IconChevronLeft(props: IconProps) {
+/** 设置: 齿轮. */
+export function IconSettingsFilled(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M16.9 2.6 19.4 5.1 12.5 12l6.9 6.9-2.5 2.5L7.5 12l9.4-9.4Z" />
+      <path
+        fillRule="evenodd"
+        d="M10.4 2h3.2l.5 2.6c.7.2 1.3.5 1.9.9l2.4-1 2.2 2.2-1 2.4c.4.6.7 1.2.9 1.9l2.5.5v3.2l-2.5.5c-.2.7-.5 1.3-.9 1.9l1 2.4-2.2 2.2-2.4-1c-.6.4-1.2.7-1.9.9l-.5 2.5h-3.2l-.5-2.5c-.7-.2-1.3-.5-1.9-.9l-2.4 1-2.2-2.2 1-2.4c-.4-.6-.7-1.2-.9-1.9L1.5 13.6v-3.2l2.5-.5c.2-.7.5-1.3.9-1.9l-1-2.4 2.2-2.2 2.4 1c.6-.4 1.2-.7 1.9-.9L10.4 2ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
+      />
     </svg>
   );
 }
+
+/** 月亮: 主题切换. */
+export function IconMoonFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M20.5 14.6A9 9 0 0 1 9.4 3.5 9.2 9.2 0 1 0 20.5 14.6Z" />
+    </svg>
+  );
+}
+
+/** 通知铃铛. */
+export function IconBellFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 2a6 6 0 0 1 6 6c0 4.5 1.5 6 2.4 6.8H3.6C4.5 14 6 12.5 6 8a6 6 0 0 1 6-6Z" />
+      <path d="M9.5 18h5a2.5 2.5 0 0 1-5 0Z" />
+    </svg>
+  );
+}
+
+/** 加号. */
+export function IconPlusFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10.8 3.5h2.4v7.3h7.3v2.4h-7.3v7.3h-2.4v-7.3H3.5v-2.4h7.3Z" />
+    </svg>
+  );
+}
+
+/** 编辑: 铅笔. */
+export function IconPencilFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 21l1.4-4.8L16.2 4.4 19.6 7.8 7.8 19.6 3 21Z" />
+      <path d="M14.8 5.8l3.4 3.4 1.6-1.6a2.4 2.4 0 0 0-3.4-3.4l-1.6 1.6Z" />
+    </svg>
+  );
+}
+
+/** 更多: 三点. */
+export function IconDotsFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="5" cy="12" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="19" cy="12" r="1.8" />
+    </svg>
+  );
+}
+
+/** 对勾. */
+export function IconCheckFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9.4 17.6 3.8 12l2.1-2.1 3.5 3.5L18.1 4.7l2.1 2.1z" />
+    </svg>
+  );
+}
+
+/** 筛选: 漏斗. */
+export function IconFilterFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 4h18l-7 8.2V20l-4 2v-9.8z" />
+    </svg>
+  );
+}
+
+/** 评分: 五角星. */
+export function IconStarFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 2.8l2.8 5.7 6.3 1-4.6 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.5l6.3-1z" />
+    </svg>
+  );
+}
+
+/** 下载. */
+export function IconDownloadFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10.8 3h2.4v9.2l3.2-3.2 1.7 1.7-6.1 6.1-6.1-6.1 1.7-1.7 3.2 3.2z" />
+      <path d="M4 19h16v2H4z" />
+    </svg>
+  );
+}
+
+/** 关闭. */
+export function IconXFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.4 3l5.6 5.6L17.6 3 21 6.4 15.4 12 21 17.6 17.6 21 12 15.4 6.4 21 3 17.6 8.6 12 3 6.4z" />
+    </svg>
+  );
+}
+
+/** 锁. */
+export function IconLockFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M7 10V7a5 5 0 0 1 10 0v3h-2.5V7a2.5 2.5 0 0 0-5 0v3z" />
+    </svg>
+  );
+}
+
+/** 播放. */
+export function IconPlayerPlayFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 4.5v15l13-7.5z" />
+    </svg>
+  );
+}
+
+/** 暂停. */
+export function IconPlayerPauseFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6" y="4" width="4" height="16" rx="1.4" />
+      <rect x="14" y="4" width="4" height="16" rx="1.4" />
+    </svg>
+  );
+}
+
+/** 眼睛. */
+export function IconEyeFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M12 5c5.5 0 9.7 5.4 10.7 7-1 1.6-5.2 7-10.7 7S2.3 13.6 1.3 12C2.3 10.4 6.5 5 12 5Zm0 3.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"
+      />
+    </svg>
+  );
+}
+
+/** 链接. */
+export function IconLinkFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9.8 7H7.2a5 5 0 0 0 0 10h2.6v-2.8H7.2a2.2 2.2 0 0 1 0-4.4h2.6zM14.2 7h2.6a5 5 0 0 1 0 10h-2.6v-2.8h2.6a2.2 2.2 0 0 0 0-4.4h-2.6z" />
+      <rect x="7.5" y="10.6" width="9" height="2.8" rx="1.4" />
+    </svg>
+  );
+}
+
+/** 外链. */
+export function IconExternalLinkFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M13.5 3H21v7.5h-3V8.1l-7.4 7.4-2.1-2.1L15.9 6h-2.4z" />
+      <path d="M4 5h7v3H7v9h9v-4h3v7H4z" />
+    </svg>
+  );
+}
+
+/** 日历. */
+export function IconCalendarFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 6a2 2 0 0 1 2-2h1V2h2.5v2h7V2H18v2h1a2 2 0 0 1 2 2v3H3V6z" />
+      <rect x="3" y="11" width="18" height="10" rx="2" />
+    </svg>
+  );
+}
+
+/** 收藏: 心形. */
+export function IconHeartFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 21s-8.5-5.3-8.5-11A4.7 4.7 0 0 1 12 6.6 4.7 4.7 0 0 1 20.5 10c0 5.7-8.5 11-8.5 11z" />
+    </svg>
+  );
+}
+
+/** 网格视图: 四宫格. */
+export function IconLayoutGridFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="3" width="8" height="8" rx="1.6" />
+      <rect x="13" y="3" width="8" height="8" rx="1.6" />
+      <rect x="3" y="13" width="8" height="8" rx="1.6" />
+      <rect x="13" y="13" width="8" height="8" rx="1.6" />
+    </svg>
+  );
+}
+
+/** 列表/表格视图: 两条横排. */
+export function IconTableFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="4.5" width="18" height="6" rx="1.6" />
+      <rect x="3" y="13.5" width="18" height="6" rx="1.6" />
+    </svg>
+  );
+}
+
+/** 磁力链接. */
+export function IconMagnetFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        fillRule="evenodd"
+        d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0V3zm2 4v2h3V7H6zm8 0v2h3V7h-3z"
+      />
+    </svg>
+  );
+}
+
+/** 命令键. */
+export function IconCommandFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9 4a2.5 2.5 0 0 0 0 5h1V9H9a2.5 2.5 0 0 0 0 5h1v1H9a2.5 2.5 0 0 0 0 5 2.5 2.5 0 0 0 2.5-2.5V16h1v1.5A2.5 2.5 0 1 0 15 15h-1v-1h1a2.5 2.5 0 1 0 0-5h-1V9h1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0-2.5 2.5V8h-1V6.5A2.5 2.5 0 0 0 9 4z" />
+    </svg>
+  );
+}
+
+/** 裁切: 剪刀. */
+export function IconScissorsFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="6" cy="6" r="2.7" />
+      <circle cx="6" cy="18" r="2.7" />
+      <path d="M8.3 7.6 20 17.7l-1.6 1.9L7.1 9.4zM8.3 16.4l9.6-10.3 1.6 1.9L8.1 18.6z" />
+    </svg>
+  );
+}
+
+/** 立方体. */
+export function IconCubeFilled(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 2l9 5-9 5-9-5z" opacity=".65" />
+      <path d="M3 8v9l9 5v-9z" />
+      <path d="M21 8v9l-9 5v-9z" opacity=".8" />
+    </svg>
+  );
+}
+
+/** Tabler 旧名别名: 调用方按原名换导入来源即可. */
+export const IconUsers = UsersFilledIcon;
+export const IconAdjustmentsHorizontalFilled = IconFilterFilled;
+export const IconFolderOpenFilled = IconFolderFilled;
+export const IconFoldersFilled = IconFolderFilled;
+export const IconTagsFilled = IconTagFilled;
+export const IconSendFilled = IconArrowRight;
 
 /** 360 视角: 环绕轨道 + 中心球. */
 export function IconView360(props: IconProps) {

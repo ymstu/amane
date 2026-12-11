@@ -1,14 +1,13 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Button, Divider, Group, Modal, Stack, Switch, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconCopyFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
+  IconClockPlay,
   IconClockFilled,
-  IconCopyFilled,
   IconPencilFilled,
   IconPlusFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconClockPlay } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";

@@ -14,13 +14,14 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
+import { IconAlertCircleFilled } from "@tabler/icons-react";
 import {
-  IconAlertCircleFilled,
+  IconReload,
+  IconUpload,
   IconDownloadFilled,
   IconPuzzleFilled,
   IconSearchFilled,
-} from "@tabler/icons-react";
-import { IconReload, IconUpload } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

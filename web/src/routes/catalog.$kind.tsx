@@ -1,5 +1,6 @@
 import { Alert, Badge, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
-import { IconAlertCircleFilled, IconSearchFilled } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@tabler/icons-react";
+import { IconSearchFilled } from "@/components/icons/solid";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";

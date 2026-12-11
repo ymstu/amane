@@ -1,6 +1,11 @@
 import { ActionIcon, Badge, Box, Group } from "@mantine/core";
-import { IconXFilled } from "@tabler/icons-react";
-import { IconArrowDown, IconArrowUp, IconGripVertical } from "@/components/icons/solid";
+
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconGripVertical,
+  IconXFilled,
+} from "@/components/icons/solid";
 import { Fragment, type DragEvent, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";

@@ -2,11 +2,10 @@ import { Alert, Badge, Group, Stack, Text, ThemeIcon } from "@mantine/core";
 import {
   IconAlertCircleFilled,
   IconAlertTriangleFilled,
-  IconCheckFilled,
   IconDatabaseFilled,
-  IconExternalLinkFilled,
   IconUserFilled,
 } from "@tabler/icons-react";
+import { IconCheckFilled, IconExternalLinkFilled } from "@/components/icons/solid";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

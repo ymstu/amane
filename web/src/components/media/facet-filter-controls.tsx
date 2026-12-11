@@ -1,5 +1,5 @@
 import { Input } from "@mantine/core";
-import { IconMovieFilled, IconTagsFilled } from "@tabler/icons-react";
+import { IconMovieFilled, IconTagsFilled } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import type {
   ContentType,

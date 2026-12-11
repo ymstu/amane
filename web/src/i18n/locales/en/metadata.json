@@ -16,7 +16,7 @@
     "noEmbeddings": "Image embeddings have not been created yet. Submit a semantic index task; depending on this machine and the number of images it may take from minutes to tens of minutes."
   },
   "search": {
-    "placeholder": "Search number, title…",
+    "placeholder": "Search number, actor, tag…",
     "all": "All",
     "advanced": "Advanced search",
     "appliedFilters": "Applied filters",
@@ -275,6 +275,7 @@
   "view": {
     "grid": "Grid",
     "list": "List",
+    "table": "Table",
     "cloud": "Cloud",
     "reshuffle": "Shuffle"
   },

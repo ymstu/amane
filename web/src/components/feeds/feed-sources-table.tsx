@@ -16,14 +16,13 @@ import {
   type MantineBreakpoint,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconCopyFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
-  IconCopyFilled,
+  IconClockPlay,
   IconDotsFilled,
   IconFilterFilled,
   IconPencilFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconClockPlay } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

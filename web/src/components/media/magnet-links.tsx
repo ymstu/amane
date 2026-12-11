@@ -1,5 +1,6 @@
 import { ActionIcon, CopyButton, Group, Stack, Text, Tooltip } from "@mantine/core";
-import { IconCheckFilled, IconCopyFilled, IconExternalLinkFilled } from "@tabler/icons-react";
+import { IconCopyFilled } from "@tabler/icons-react";
+import { IconCheckFilled, IconExternalLinkFilled } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 
 import type { MagnetLinkResponse } from "@/client/types.gen";

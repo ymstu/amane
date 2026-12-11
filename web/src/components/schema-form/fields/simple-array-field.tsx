@@ -1,5 +1,5 @@
 import { ActionIcon, Group, ScrollArea, Textarea, TextInput } from "@mantine/core";
-import { IconPlusFilled } from "@tabler/icons-react";
+import { IconPlusFilled } from "@/components/icons/solid";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useState } from "react";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";

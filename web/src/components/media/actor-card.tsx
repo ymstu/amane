@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { IconHeartFilled } from "@tabler/icons-react";
+import { IconHeartFilled } from "@/components/icons/solid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo, type MouseEvent, useState } from "react";

@@ -17,19 +17,18 @@ import {
   Textarea,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconListDetailsFilled, IconPlayerStopFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
+  IconChevronUp,
+  IconRefresh,
   IconCheckFilled,
   IconChevronDownFilled,
   IconDotsFilled,
   IconFilterFilled,
-  IconListDetailsFilled,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconPlayerStopFilled,
   IconPlusFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconChevronUp, IconRefresh } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Liquid } from "liquidjs";

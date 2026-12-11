@@ -1,6 +1,6 @@
 import { Combobox, Input, InputBase, useCombobox } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconCheckFilled } from "@tabler/icons-react";
+import { IconCheckFilled } from "@/components/icons/solid";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

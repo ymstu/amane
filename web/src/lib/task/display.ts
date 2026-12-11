@@ -1,19 +1,21 @@
 import {
-  IconArrowsDiagonal,
   IconCloudUpload,
   IconDatabaseFilled,
-  IconEraser,
-  IconFolderFilled,
   IconGaugeFilled,
-  IconRefresh,
-  IconRepeat,
-  IconSearchFilled,
-  IconSparklesFilled,
   IconTrashXFilled,
   IconUserFilled,
   IconZoomExclamationFilled,
   type Icon,
 } from "@tabler/icons-react";
+import {
+  IconArrowsDiagonal,
+  IconEraser,
+  IconFolderFilled,
+  IconRefresh,
+  IconRepeat,
+  IconSearchFilled,
+  IconSparklesFilled,
+} from "@/components/icons/solid";
 import type {
   TaskChildStatusCounts,
   TaskListItem,

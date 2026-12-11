@@ -14,9 +14,6 @@ import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
   IconBrandGithubFilled,
   IconDeviceMobileFilled,
-  IconMoonFilled,
-  IconSearchFilled,
-  IconSettingsFilled,
   IconSunFilled,
   type Icon,
 } from "@tabler/icons-react";
@@ -33,8 +30,11 @@ import {
   IconFolderFilled,
   IconLayersFilled,
   IconListFilled,
+  IconMoonFilled,
   IconMovieFilled,
   IconPuzzleFilled,
+  IconSearchFilled,
+  IconSettingsFilled,
   IconSparklesFilled,
   IconSunMoon,
   IconTagFilled,

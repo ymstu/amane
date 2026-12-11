@@ -8,7 +8,7 @@
  */
 
 import { notifications } from "@mantine/notifications";
-import { IconStarFilled } from "@tabler/icons-react";
+import { IconStarFilled } from "@/components/icons/solid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { batchFacetsMutation, getFacetQueryKey } from "@/client/@tanstack/react-query.gen";

@@ -1,4 +1,10 @@
-import { IconEyeOff } from "@/components/icons/solid";
+import {
+  IconEyeOff,
+  IconChevronRightFilled,
+  IconEyeFilled,
+  IconFileFilled,
+  IconFolderFilled,
+} from "@/components/icons/solid";
 import {
   Alert,
   Button,
@@ -12,12 +18,7 @@ import {
   Tooltip,
   UnstyledButton,
 } from "@mantine/core";
-import {
-  IconChevronRightFilled,
-  IconEyeFilled,
-  IconFileFilled,
-  IconFolderFilled,
-} from "@tabler/icons-react";
+
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FileItem } from "@/client/types.gen";

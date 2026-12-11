@@ -1,15 +1,17 @@
 import { Slider } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { IconSunFilled } from "@tabler/icons-react";
 import {
+  IconMessagePlus,
+  IconVolume,
+  IconVolumeOff,
   IconChevronRightFilled,
   IconClockFilled,
   IconLinkFilled,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconSunFilled,
-} from "@tabler/icons-react";
-import { IconMessagePlus, IconVolume, IconVolumeOff } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import type { ErrorData } from "hls.js";
 import "media-chrome/lang/zh-CN.js";
 import type {

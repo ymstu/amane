@@ -1,7 +1,12 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Group, type MantineColor, SegmentedControl, TextInput } from "@mantine/core";
-import { IconFilterFilled, IconSearchFilled } from "@tabler/icons-react";
-import { IconArrowRight } from "@/components/icons/solid";
+import {
+  IconArrowRight,
+  IconFilterFilled,
+  IconLayoutGridFilled,
+  IconSearchFilled,
+  IconTableFilled,
+} from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
@@ -344,8 +349,24 @@ function ActorsIndexPage() {
         })
       }
       data={[
-        { value: "grid", label: t("view.grid") },
-        { value: "list", label: t("view.list") },
+        {
+          value: "grid",
+          label: (
+            <Group gap={6} wrap="nowrap">
+              <IconLayoutGridFilled size={14} />
+              {t("view.grid")}
+            </Group>
+          ),
+        },
+        {
+          value: "list",
+          label: (
+            <Group gap={6} wrap="nowrap">
+              <IconTableFilled size={14} />
+              {t("view.table")}
+            </Group>
+          ),
+        },
       ]}
     />
   );

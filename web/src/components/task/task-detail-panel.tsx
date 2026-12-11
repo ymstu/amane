@@ -12,15 +12,14 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
+import { IconFileTextFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
+  IconChevronUp,
   IconChevronDownFilled,
   IconChevronRightFilled,
   IconDotsFilled,
   IconDownloadFilled,
-  IconFileTextFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconChevronUp } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";

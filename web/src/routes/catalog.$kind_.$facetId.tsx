@@ -1,6 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
-import { IconAlertCircleFilled, IconFilterFilled } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@tabler/icons-react";
+import { IconFilterFilled } from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";

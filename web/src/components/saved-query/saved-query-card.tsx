@@ -1,5 +1,6 @@
 import { ActionIcon, Checkbox, Group } from "@mantine/core";
-import { IconDownloadFilled, IconPencilFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconTrashFilled } from "@tabler/icons-react";
+import { IconDownloadFilled, IconPencilFilled } from "@/components/icons/solid";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

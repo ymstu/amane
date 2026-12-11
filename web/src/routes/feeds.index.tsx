@@ -2,8 +2,8 @@ import { PageHead } from "@/components/layout/page-head";
 import { Box, Button, Drawer, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconListFilled, IconRss, IconSettingsFilled } from "@tabler/icons-react";
-import { IconRefresh } from "@/components/icons/solid";
+
+import { IconRefresh, IconListFilled, IconRss, IconSettingsFilled } from "@/components/icons/solid";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";

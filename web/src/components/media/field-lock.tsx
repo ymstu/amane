@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Tooltip } from "@mantine/core";
-import { IconLockFilled } from "@tabler/icons-react";
-import { IconLockOpen } from "@/components/icons/solid";
+
+import { IconLockOpen, IconLockFilled } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 
 export type LockProps<F extends string> = {

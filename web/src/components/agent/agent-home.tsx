@@ -34,20 +34,24 @@ import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconArchiveFilled,
+  IconCopyFilled,
+  IconToolFilled,
+  IconTrashFilled,
+} from "@tabler/icons-react";
+import {
+  IconBrain,
+  IconRefresh,
   IconCheckFilled,
   IconChevronDownFilled,
   IconChevronRightFilled,
-  IconCopyFilled,
   IconDotsFilled,
   IconListFilled,
   IconPencilFilled,
   IconPlusFilled,
   IconSearchFilled,
   IconSparklesFilled,
-  IconToolFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconBrain, IconRefresh } from "@/components/icons/solid";
+  type IconComponent,
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -1312,7 +1316,7 @@ function RecentSessionsPanel({
 
 const SUGGESTIONS: readonly {
   readonly key: "rail.suggestionArchive" | "rail.suggestionSubtitle" | "rail.suggestionSemantic";
-  readonly Icon: typeof IconSparklesFilled;
+  readonly Icon: IconComponent;
 }[] = [
   { key: "rail.suggestionArchive", Icon: IconArchiveFilled },
   { key: "rail.suggestionSubtitle", Icon: IconSearchFilled },

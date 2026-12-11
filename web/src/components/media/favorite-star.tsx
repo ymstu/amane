@@ -6,7 +6,7 @@
  * 提交期间按钮进入 loading, 不阻塞同页其它行.
  */
 
-import { IconStarFilled } from "@tabler/icons-react";
+import { IconStarFilled } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import { HintedActionIcon } from "@/components/common/hinted-action-icon";
 

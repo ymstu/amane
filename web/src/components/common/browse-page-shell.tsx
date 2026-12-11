@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Drawer, Group, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconAdjustmentsHorizontalFilled } from "@tabler/icons-react";
+import { IconAdjustmentsHorizontalFilled } from "@/components/icons/solid";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowseFilterClearAction } from "@/components/common/browse-filter-summary";

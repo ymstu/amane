@@ -1,5 +1,5 @@
 import { Box, Group, Text, Tooltip } from "@mantine/core";
-import { IconClockFilled } from "@tabler/icons-react";
+
 import {
   IconArrowDown,
   IconArrowUp,
@@ -8,6 +8,7 @@ import {
   IconPercentage,
   IconRepeat,
   type IconComponent,
+  IconClockFilled,
 } from "@/components/icons/solid";
 import { useTranslation } from "react-i18next";
 import type { RequestTokenUsage, TurnTokenUsage } from "@/client/types.gen";

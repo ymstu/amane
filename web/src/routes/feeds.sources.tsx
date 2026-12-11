@@ -7,7 +7,7 @@ import {
   IconRss,
   IconSearchFilled,
   IconXFilled,
-} from "@tabler/icons-react";
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";

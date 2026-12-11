@@ -12,16 +12,15 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
+import { IconAlertTriangleFilled, IconTrashFilled } from "@tabler/icons-react";
 import {
-  IconAlertTriangleFilled,
+  IconDatabaseOff,
   IconChevronDownFilled,
   IconChevronRightFilled,
   IconDownloadFilled,
   IconExternalLinkFilled,
   IconPencilFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
-import { IconDatabaseOff } from "@/components/icons/solid";
+} from "@/components/icons/solid";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, stripSearchParams } from "@tanstack/react-router";

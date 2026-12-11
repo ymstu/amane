@@ -1,5 +1,5 @@
 import { Button, Code, Loader, Text } from "@mantine/core";
-import { IconChevronRightFilled } from "@tabler/icons-react";
+import { IconChevronRightFilled } from "@/components/icons/solid";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";

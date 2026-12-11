@@ -16,7 +16,7 @@
     "noEmbeddings": "尚未为图片创建嵌入向量。可提交一次「语义索引」任务，视本机算力及图片数量情况，可能需要几分钟到几十分钟。"
   },
   "search": {
-    "placeholder": "搜索番号、标题…",
+    "placeholder": "搜索番号、演员、标签…",
     "all": "全部",
     "advanced": "高级搜索",
     "appliedFilters": "已选条件",
@@ -265,8 +265,9 @@
     "parent": "分类"
   },
   "view": {
-    "grid": "海报",
+    "grid": "网格",
     "list": "列表",
+    "table": "表格",
     "cloud": "词云",
     "reshuffle": "换一批"
   },

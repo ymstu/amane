@@ -14,6 +14,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconTrashFilled } from "@tabler/icons-react";
 import {
   IconBookmarkFilled,
   IconChevronDownFilled,
@@ -21,8 +22,7 @@ import {
   IconDownloadFilled,
   IconExternalLinkFilled,
   IconTableFilled,
-  IconTrashFilled,
-} from "@tabler/icons-react";
+} from "@/components/icons/solid";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
