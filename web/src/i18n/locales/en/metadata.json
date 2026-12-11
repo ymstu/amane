@@ -58,7 +58,8 @@
       "uncensored": "Uncensored",
       "cracked": "Cracked",
       "leaked": "Leaked"
-    }
+    },
+    "filter": "Filter"
   },
   "filePhase": {
     "subtitle": "SUB",

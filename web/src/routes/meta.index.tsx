@@ -1,5 +1,14 @@
 import { PageHead } from "@/components/layout/page-head";
-import { ActionIcon, Alert, Button, Group, Menu, SegmentedControl, TextInput } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Menu,
+  SegmentedControl,
+  TextInput,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconTrashFilled } from "@tabler/icons-react";
 import {
@@ -472,6 +481,12 @@ function MetaIndexPage() {
   }
 
   const activeKinds = FACET_KINDS.filter((kind) => facetIdsOf(filters, kind).length > 0);
+  const activeFilterCount =
+    activeKinds.length +
+    (hasFiles !== null ? 1 : 0) +
+    (vr !== null ? 1 : 0) +
+    (phaseActive ? 1 : 0) +
+    (libraryIds.length > 0 ? 1 : 0);
   const hasActiveFilters =
     activeKinds.length > 0 ||
     hasFiles !== null ||
@@ -600,15 +615,21 @@ function MetaIndexPage() {
         <>
           {/* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */}
           {narrowViewport ? null : (
-            <HintedActionIcon
-              variant={advancedOpen || hasFiles !== null || vr !== null ? "filled" : "default"}
-              size={36}
+            <Button
+              variant={advancedOpen ? "light" : "default"}
               aria-expanded={advancedOpen}
               onClick={() => setBrowseFilterOpen("meta", !advancedOpen)}
-              label={t("search.advanced")}
+              leftSection={<IconFilterFilled size={15} />}
+              rightSection={
+                activeFilterCount > 0 ? (
+                  <Badge size="xs" variant="light" radius="sm">
+                    {activeFilterCount}
+                  </Badge>
+                ) : undefined
+              }
             >
-              <IconFilterFilled size={16} />
-            </HintedActionIcon>
+              {t("search.filter")}
+            </Button>
           )}
           {search.sort_by === "random" && !semanticMode && (
             <HintedActionIcon
@@ -693,6 +714,7 @@ function MetaIndexPage() {
       }
     >
       <div className={classes.quickRow}>
+        <span className={classes.filterLabel}>{t("search.filter")}</span>
         <QuickFilterChip
           label={t("search.all")}
           active={!hasActiveFilters}
@@ -702,6 +724,16 @@ function MetaIndexPage() {
           label={t("search.hasFilesYes")}
           active={hasFiles === true}
           onClick={() => setHasFilesFilter(hasFiles === true ? null : true)}
+        />
+        <QuickFilterChip
+          label="4K"
+          active={filePhase.definition === "4K"}
+          onClick={() =>
+            setFilePhaseFilter({
+              ...filePhase,
+              definition: filePhase.definition === "4K" ? null : "4K",
+            })
+          }
         />
         <QuickFilterChip
           label={t("search.hasSubtitle")}
@@ -727,16 +759,6 @@ function MetaIndexPage() {
           label={t("search.vr")}
           active={vr === true}
           onClick={() => setVrFilter(vr === true ? null : true)}
-        />
-        <QuickFilterChip
-          label="4K"
-          active={filePhase.definition === "4K"}
-          onClick={() =>
-            setFilePhaseFilter({
-              ...filePhase,
-              definition: filePhase.definition === "4K" ? null : "4K",
-            })
-          }
         />
       </div>
 

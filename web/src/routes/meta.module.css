@@ -29,6 +29,15 @@
   gap: 8px;
 }
 
+.filterLabel {
+  margin-right: 2px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--am-text-3);
+}
+
 .semanticInput :global(.mantine-TextInput-input),
 .semanticInput :global(.mantine-TextInput-input:focus) {
   border-color: transparent;
