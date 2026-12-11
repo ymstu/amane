@@ -26,10 +26,14 @@
 }
 
 .tocItem[data-active] {
-  color: var(--am-text);
-  background: linear-gradient(90deg, rgba(79, 141, 255, 0.16), rgba(79, 141, 255, 0.035));
+  color: var(--am-blue-ink);
+  background: rgba(79, 141, 255, 0.1);
   border-color: rgba(79, 141, 255, 0.18);
-  box-shadow: inset 0 0 24px rgba(79, 141, 255, 0.05);
+}
+
+/* Mantine NavLink 自带的激活色优先级更高, 文字色单独压到标签上. */
+.tocItem[data-active] :global(.mantine-NavLink-label) {
+  color: var(--am-blue-ink);
 }
 
 .body {
