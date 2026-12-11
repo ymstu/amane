@@ -92,6 +92,7 @@
     "title": "Edit film"
   },
   "detail": {
+    "entity": "Metadata",
     "fields": {
       "title": "Title",
       "studio": "Studio",

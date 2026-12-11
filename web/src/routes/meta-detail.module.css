@@ -126,12 +126,17 @@
 }
 
 .breadcrumb a {
-  color: var(--am-blue);
+  color: var(--am-text-3);
   text-decoration: none;
 }
 
 .breadcrumb a:hover {
+  color: var(--am-text-2);
   text-decoration: underline;
+}
+
+.crumbNum {
+  color: var(--am-blue);
 }
 
 .titleRow {
@@ -161,10 +166,27 @@
 
 .number {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 15px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--am-blue);
+  color: var(--am-blue-ink);
+}
+
+.scoreTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid rgba(233, 184, 106, 0.38);
+  border-radius: 4px;
+  background: rgba(70, 51, 23, 0.5);
+  backdrop-filter: blur(6px);
+  color: var(--am-gold);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .metaLine {
@@ -315,8 +337,8 @@ a.castItem:hover {
 }
 
 .panelTitle {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--am-text);
 }
 
@@ -336,7 +358,7 @@ a.castItem:hover {
 }
 
 .panelBody {
-  padding: 16px 18px;
+  padding: 16px;
 }
 
 .plot {
@@ -421,7 +443,7 @@ a.castItem:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 0;
-  border-bottom: 1px solid var(--am-border-soft);
+  border-bottom: 1px dotted var(--am-border-soft);
 }
 
 .infoRow:first-child {

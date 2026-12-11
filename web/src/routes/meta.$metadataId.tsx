@@ -846,7 +846,9 @@ function TitleDetailPage() {
               <div className={classes.breadcrumb}>
                 <Link to="/meta">{t("common:nav.meta")}</Link>
                 <span aria-hidden>/</span>
-                <span className="am-mono">{item.number}</span>
+                <span className={`am-mono ${classes.crumbNum}`}>{item.number}</span>
+                <span aria-hidden>/</span>
+                <span>{t("detail.entity")}</span>
               </div>
 
               <div className={classes.titleRow}>
@@ -856,6 +858,17 @@ function TitleDetailPage() {
 
               <div className={classes.numberRow}>
                 {displayTitle && <span className={classes.number}>{item.number}</span>}
+                {item.score != null && (
+                  <span className={classes.scoreTag}>
+                    <IconStarFilled
+                      size={10}
+                      fill="currentColor"
+                      color="currentColor"
+                      aria-hidden
+                    />
+                    {item.score.toFixed(2)}
+                  </span>
+                )}
                 <Badge size="xs" variant="light" color="gray">
                   {contentTypeLabel}
                 </Badge>

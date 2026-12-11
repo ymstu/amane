@@ -91,6 +91,7 @@
     "title": "编辑影片"
   },
   "detail": {
+    "entity": "元数据",
     "fields": {
       "title": "标题",
       "studio": "制作商",

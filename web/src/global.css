@@ -356,9 +356,9 @@ a {
 .am-panel-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 18px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--am-border-soft);
 }
 
