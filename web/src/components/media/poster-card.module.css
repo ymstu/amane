@@ -57,11 +57,33 @@
 }
 
 /* 选择框压在封面右上角, 与左下番号 / 右下评分同属水印层, 不参与卡片跳转. */
-.selectBox {
+.select {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.select:hover {
+  border-color: #fff;
+}
+
+.selectActive {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled);
 }
 
 .selected {
