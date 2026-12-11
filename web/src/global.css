@@ -36,7 +36,7 @@
   --am-cyan: #5ad1e6;
 
   /* 面板底: 纵向微渐变, 侧栏与各类内容面板共用. 浅色下由下方覆盖. */
-  --am-panel: var(--am-panel);
+  --am-panel: linear-gradient(180deg, #141416 0%, #101012 100%);
   --am-panel-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
   /* 悬浮层的底色: 不透明, 否则叠在内容上会透出下层的文字. */
   --am-float: rgba(16, 16, 18, 0.94);
@@ -72,8 +72,8 @@
   --am-topbar-fade-1: rgba(10, 10, 11, 0.74);
   --am-topbar-fade-2: rgba(10, 10, 11, 0.34);
   /* 蓝底上的浅蓝强调字 (番号、计数、选中态标签). 深色下是提亮过的蓝, 浅色下必须换成实色蓝. */
-  --am-blue-ink: var(--am-blue-ink);
-  --am-blue-ink-soft: var(--am-blue-ink-soft);
+  --am-blue-ink: #a9c8ff;
+  --am-blue-ink-soft: #8dbaff;
 
   --mantine-h1-font-size: 1.75rem;
   --mantine-h1-line-height: 1.15;
