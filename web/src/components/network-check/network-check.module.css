@@ -14,6 +14,8 @@
 .statArea {
   display: flex;
   flex-direction: column;
+  /* 统计条跨满整行: 页面把 .main 设为 display:contents 后, 这里成为两栏网格的整行项. */
+  grid-column: 1 / -1;
 }
 
 /* 四等分卡片: 9.5px mono 标签 + 24px display 数字 + 10.5px 说明, 与媒体库统计条同规格. */

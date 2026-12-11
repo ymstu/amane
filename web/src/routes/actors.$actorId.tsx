@@ -60,6 +60,9 @@ const CHUNK = 30;
 /** 出演作品的排序项: 排除需要种子的项, 该页不生成种子. */
 const ACTOR_WORKS_SORT_OPTIONS = sortOptionsWithoutSeeded();
 
+/** 作品区比浏览页少一列: 设计稿的详情页在 774px 栏内排 5 列. */
+const ACTOR_WORKS_GRID_COLS = { base: 2, xs: 3, sm: 3, md: 4, lg: 5, xl: 5 } as const;
+
 /** 三围共用一个信息行, 每项各有锁. */
 const MEASUREMENT_FIELDS = ["bust", "waist", "hip"] satisfies readonly ActorField[];
 
@@ -458,27 +461,30 @@ function ActorDetailPage() {
             />
           </div>
 
-          <PosterGrid
-            items={items}
-            loading={isLoading && items.length === 0}
-            emptyMessage={t("empty")}
-            actorBirthday={actor?.birthday}
-          />
-
-          {items.length > 0 && (
-            <InfiniteScrollSentinel
-              hasNextPage={Boolean(hasNextPage)}
-              isFetchingNextPage={isFetchingNextPage}
-              fetchNextPage={() => void fetchNextPage()}
-              prefetchMargin={GRID_PREFETCH_MARGIN}
-              loadedCount={items.length}
-              totalCount={total}
-              loadedLabel={t("common:pagination.loadedOfTotal", {
-                loaded: items.length,
-                total,
-              })}
+          <div className={classes.worksBody}>
+            <PosterGrid
+              items={items}
+              loading={isLoading && items.length === 0}
+              emptyMessage={t("empty")}
+              actorBirthday={actor?.birthday}
+              cols={ACTOR_WORKS_GRID_COLS}
             />
-          )}
+
+            {items.length > 0 && (
+              <InfiniteScrollSentinel
+                hasNextPage={Boolean(hasNextPage)}
+                isFetchingNextPage={isFetchingNextPage}
+                fetchNextPage={() => void fetchNextPage()}
+                prefetchMargin={GRID_PREFETCH_MARGIN}
+                loadedCount={items.length}
+                totalCount={total}
+                loadedLabel={t("common:pagination.loadedOfTotal", {
+                  loaded: items.length,
+                  total,
+                })}
+              />
+            )}
+          </div>
         </section>
 
         {actor != null && (

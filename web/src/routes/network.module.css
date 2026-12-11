@@ -1,21 +1,17 @@
-/* 网络检测页: 结论列表在左, 浏览器后端与关联入口在右; 右栏随页面滚动保持可见. */
+/* 网络检测页: 统计条跨满整行, 结论列表在左, 浏览器后端与关联入口在右; 右栏随页面滚动保持可见. */
 .layout {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
 }
 
 .main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: contents;
 }
 
 .rail {
   width: 320px;
-  flex: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -24,42 +20,51 @@
 }
 
 .related {
-  border: 1px solid var(--am-border);
+  border: 1px solid var(--am-border-soft);
   border-radius: 12px;
   background: var(--am-panel);
-  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.railHead {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--am-border-soft);
 }
 
 .railTitle {
-  margin-bottom: 6px;
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--am-text-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--am-text);
+}
+
+.relatedBody {
+  padding: 4px 16px 10px;
 }
 
 .relatedLink {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
-  padding: 0 6px;
-  border-radius: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(30, 30, 33, 0.6);
   color: var(--am-text-2);
-  font-size: 12.5px;
+  font-size: 11.5px;
   text-decoration: none;
 }
 
+.relatedLink:last-child {
+  border-bottom: 0;
+}
+
 .relatedLink:hover {
-  background: rgba(255, 255, 255, 0.04);
   color: var(--am-text);
 }
 
-@media (max-width: 62em) {
+@media (max-width: 75em) {
   .layout {
     display: block;
   }

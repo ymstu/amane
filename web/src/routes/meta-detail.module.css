@@ -322,7 +322,7 @@ a.castItem:hover {
 
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 336px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 18px;
   align-items: start;
   margin-top: 20px;

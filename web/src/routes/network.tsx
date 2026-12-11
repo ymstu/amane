@@ -98,15 +98,19 @@ function NetworkCheckPage() {
         <aside className={classes.rail}>
           <BrowserBackendPanel />
           <section className={classes.related}>
-            <div className={classes.railTitle}>{t("related.title")}</div>
-            <Link to="/feeds/sources" className={classes.relatedLink}>
-              <IconRss size={15} />
-              <span>{t("related.sources")}</span>
-            </Link>
-            <Link to="/logs" className={classes.relatedLink}>
-              <IconListSearch size={15} />
-              <span>{t("related.logs")}</span>
-            </Link>
+            <div className={classes.railHead}>
+              <span className={classes.railTitle}>{t("related.title")}</span>
+            </div>
+            <div className={classes.relatedBody}>
+              <Link to="/feeds/sources" className={classes.relatedLink}>
+                <IconRss size={15} />
+                <span>{t("related.sources")}</span>
+              </Link>
+              <Link to="/logs" className={classes.relatedLink}>
+                <IconListSearch size={15} />
+                <span>{t("related.logs")}</span>
+              </Link>
+            </div>
           </section>
         </aside>
       </div>

@@ -15,12 +15,20 @@
 .search {
   flex: 1;
   min-width: 200px;
-  max-width: 420px;
+  max-width: 320px;
+}
+
+.sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--am-border);
 }
 
 .body {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   flex: 1;
   min-height: 0;
 }
@@ -30,7 +38,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--am-border);
+  border: 1px solid var(--am-border-soft);
   border-radius: 12px;
   background: var(--am-surface);
   overflow: hidden;
@@ -41,9 +49,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 14px;
+  height: 38px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--am-border-soft);
+  background: rgba(255, 255, 255, 0.015);
 }
 
 .live {
@@ -56,21 +65,21 @@
 
 .panelTitle {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--am-text-2);
+  color: var(--am-text-3);
 }
 
 .panelMeta {
   margin-left: auto;
   font-family: var(--mantine-font-family-monospace);
-  font-size: 10px;
+  font-size: 9px;
   color: var(--am-text-3);
 }
 
 .rail {
-  width: 272px;
+  width: 320px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -79,22 +88,43 @@
 }
 
 .railCard {
-  border: 1px solid var(--am-border);
+  border: 1px solid var(--am-border-soft);
   border-radius: 12px;
   background: var(--am-panel);
-  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.railHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--am-border-soft);
 }
 
 .railTitle {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--am-text);
+}
+
+.railMeta {
+  margin-left: auto;
   font-family: var(--mantine-font-family-monospace);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 9px;
   color: var(--am-text-3);
+}
+
+.railBody {
+  padding: 4px 16px 10px;
+}
+
+.railBodySyntax {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
 }
 
 .sourceRow {
@@ -102,23 +132,24 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 30px;
-  padding: 0 4px;
+  padding: 10px 0;
   border: 0;
-  border-radius: 6px;
+  border-bottom: 1px solid rgba(30, 30, 33, 0.6);
   background: transparent;
   color: var(--am-text-2);
-  font-size: 12px;
+  font-size: 11.5px;
   cursor: pointer;
 }
 
+.sourceRow:last-child {
+  border-bottom: 0;
+}
+
 .sourceRow:hover {
-  background: rgba(255, 255, 255, 0.04);
   color: var(--am-text);
 }
 
 .sourceName {
-  font-family: var(--mantine-font-family-monospace);
   font-size: 11.5px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,23 +158,22 @@
 
 .sourceCount {
   font-family: var(--mantine-font-family-monospace);
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: var(--am-text-3);
 }
 
 .syntaxRow {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 5px 0;
-  font-size: 11.5px;
+  gap: 8px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
 }
 
 .syntaxCode {
   flex: none;
-  min-width: 92px;
   font-family: var(--mantine-font-family-monospace);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--am-blue-ink);
 }
 

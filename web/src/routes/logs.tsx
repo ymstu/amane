@@ -1,17 +1,13 @@
 import { PageHead } from "@/components/layout/page-head";
-import {
-  Badge,
-  Button,
-  Group,
-  Select,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-  Tooltip,
-} from "@mantine/core";
+import { Badge, Button, Group, Select, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconAlertCircleFilled, IconInfoCircleFilled, IconTrashFilled } from "@tabler/icons-react";
-import { IconDownloadFilled, IconSearchFilled } from "@/components/icons/solid";
+import {
+  IconClockFilled,
+  IconDownloadFilled,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconSearchFilled,
+} from "@/components/icons/solid";
 import { createFileRoute } from "@tanstack/react-router";
 import { filter, LiqeError, parse } from "liqe";
 import { useMemo, useRef, useState, type RefObject } from "react";
@@ -24,17 +20,14 @@ import { downloadLogs } from "@/lib/log/download";
 import { LogKvPairs } from "@/components/log/log-kv";
 import { LogRowBreak } from "@/components/log/log-row-break";
 import { LogTimestamp } from "@/components/log/log-timestamp";
-import {
-  LOG_LEVELS,
-  type LogEntry,
-  type LogLevel,
-  logLevelMantineColor,
-  useLogStore,
-} from "@/stores/logs";
+import { type LogEntry, type LogLevel, logLevelMantineColor, useLogStore } from "@/stores/logs";
 import { useUIStore } from "@/stores/ui";
 import classes from "@/routes/logs.module.css";
 
 export const Route = createFileRoute("/logs")({ component: LogsPage });
+
+/** 级别芯片按严重度递增排列, DEBUG 在最后; CRITICAL 是后端独有级别, 跟在末尾. */
+const LEVEL_CHIP_ORDER: readonly LogLevel[] = ["INFO", "WARNING", "ERROR", "DEBUG", "CRITICAL"];
 
 /** 进入页 / 打开自动滚动: 滚到 scroller 真正的底, 而不是把末项 align end (单行会裁掉下边距). */
 function pinLogList(ref: RefObject<VirtuosoHandle | null>) {
@@ -247,13 +240,24 @@ function LogsPage() {
         description={t("description")}
         actions={
           <Group gap="xs">
-            <Switch
-              label={t("actions.autoScroll")}
-              checked={autoScroll}
-              onChange={(e) => handleAutoScrollChange(e.currentTarget.checked)}
-            />
             <Button
-              size="xs"
+              size="sm"
+              radius={999}
+              variant="default"
+              leftSection={
+                autoScroll ? (
+                  <IconPlayerPauseFilled size={14} />
+                ) : (
+                  <IconPlayerPlayFilled size={14} />
+                )
+              }
+              aria-pressed={autoScroll}
+              onClick={() => handleAutoScrollChange(!autoScroll)}
+            >
+              {t("actions.autoScroll")}
+            </Button>
+            <Button
+              size="sm"
               variant="default"
               leftSection={<IconDownloadFilled size={14} />}
               disabled={filtered.length === 0}
@@ -262,7 +266,7 @@ function LogsPage() {
               {t("actions.download")}
             </Button>
             <Button
-              size="xs"
+              size="sm"
               variant="light"
               color="red"
               leftSection={<IconTrashFilled size={14} />}
@@ -281,7 +285,7 @@ function LogsPage() {
           active={levelFilter.length === 0}
           onClick={() => setLevelFilter([])}
         />
-        {LOG_LEVELS.map((level) => (
+        {LEVEL_CHIP_ORDER.map((level) => (
           <FilterChip
             key={level}
             label={level}
@@ -290,6 +294,7 @@ function LogsPage() {
             onClick={() => toggleLevel(level)}
           />
         ))}
+        <span className={classes.sep} aria-hidden />
         <TextInput
           className={classes.search}
           leftSection={<IconSearchFilled size={16} />}
@@ -310,6 +315,7 @@ function LogsPage() {
           value={range}
           allowDeselect={false}
           aria-label={t("range.label")}
+          leftSection={<IconClockFilled size={14} />}
           data={(["all", "1h", "24h"] as const).map((value) => ({
             value,
             label: t(`range.${value}`),
@@ -343,39 +349,43 @@ function LogsPage() {
 
         <aside className={classes.rail}>
           <div className={classes.railCard}>
-            <div className={classes.railTitle}>
-              <span>{t("sources.title")}</span>
-              <span>{t("sources.current")}</span>
+            <div className={classes.railHead}>
+              <span className={classes.railTitle}>{t("sources.title")}</span>
+              <span className={classes.railMeta}>{t("sources.current")}</span>
             </div>
-            {sources.length === 0 ? (
-              <Text size="xs" c="dimmed" py={6}>
-                {t("sources.empty")}
-              </Text>
-            ) : (
-              sources.map(([source, count]) => (
-                <button
-                  key={source}
-                  type="button"
-                  className={classes.sourceRow}
-                  onClick={() => filterBySource(source)}
-                >
-                  <span className={classes.sourceName}>{source}</span>
-                  <span className={classes.sourceCount}>{count}</span>
-                </button>
-              ))
-            )}
+            <div className={classes.railBody}>
+              {sources.length === 0 ? (
+                <Text size="xs" c="dimmed" py={6}>
+                  {t("sources.empty")}
+                </Text>
+              ) : (
+                sources.map(([source, count]) => (
+                  <button
+                    key={source}
+                    type="button"
+                    className={classes.sourceRow}
+                    onClick={() => filterBySource(source)}
+                  >
+                    <span className={classes.sourceName}>{source}</span>
+                    <span className={classes.sourceCount}>{count}</span>
+                  </button>
+                ))
+              )}
+            </div>
           </div>
 
           <div className={classes.railCard}>
-            <div className={classes.railTitle}>
-              <span>{t("syntax.title")}</span>
+            <div className={classes.railHead}>
+              <span className={classes.railTitle}>{t("syntax.title")}</span>
             </div>
-            {(["byLevel", "bySource", "fullText", "exclude"] as const).map((key) => (
-              <div key={key} className={classes.syntaxRow}>
-                <code className={classes.syntaxCode}>{t(`syntax.${key}.code`)}</code>
-                <span className={classes.syntaxLabel}>{t(`syntax.${key}.label`)}</span>
-              </div>
-            ))}
+            <div className={classes.railBodySyntax}>
+              {(["byLevel", "bySource", "fullText", "exclude"] as const).map((key) => (
+                <div key={key} className={classes.syntaxRow}>
+                  <code className={classes.syntaxCode}>{t(`syntax.${key}.code`)}</code>
+                  <span className={classes.syntaxLabel}>{t(`syntax.${key}.label`)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </aside>
       </div>

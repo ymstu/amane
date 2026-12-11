@@ -1,4 +1,12 @@
-import { AspectRatio, Center, SimpleGrid, Skeleton, Stack, Text } from "@mantine/core";
+import {
+  AspectRatio,
+  Center,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  type SimpleGridProps,
+} from "@mantine/core";
 import { useRatioRefresh } from "@/hooks/use-ratio-refresh";
 import { DEFAULT_POSTER_RATIO, posterEntries } from "@/lib/media/poster-image";
 import { AdaptivePosterGrid, type PosterGridBodyProps } from "./adaptive-poster-grid";
@@ -12,17 +20,20 @@ interface PosterGridProps extends PosterGridBodyProps {
   emptyMessage?: string;
   /** 列宽相等 (默认, 高度随图片) 或短边锚定 (横版定高、竖版定宽, 视觉大小一致). */
   layout?: "uniform" | "adaptive";
+  /** 覆盖默认列数; 详情页的作品区比浏览页少一列. */
+  cols?: SimpleGridProps["cols"];
 }
 
 export function PosterGrid({
   loading = false,
   emptyMessage,
   layout = "uniform",
+  cols = GRID_COLS,
   ...body
 }: PosterGridProps) {
   if (loading) {
     return (
-      <SimpleGrid cols={GRID_COLS} spacing="md">
+      <SimpleGrid cols={cols} spacing="md">
         {Array.from({ length: 12 }, (_, i) => (
           <Stack key={i} gap={2}>
             <AspectRatio ratio={DEFAULT_POSTER_RATIO}>
@@ -45,19 +56,24 @@ export function PosterGrid({
     );
   }
 
-  return layout === "adaptive" ? <AdaptivePosterGrid {...body} /> : <UniformPosterGrid {...body} />;
+  return layout === "adaptive" ? (
+    <AdaptivePosterGrid {...body} />
+  ) : (
+    <UniformPosterGrid cols={cols} {...body} />
+  );
 }
 
 /** 列宽相等: 盒子按各自的图片比例定高, 因此横版变矮而不是被裁掉, 列位置不因图片到达而移动. */
 function UniformPosterGrid({
+  cols = GRID_COLS,
   actorBirthday,
   selectedIds,
   onToggleSelect,
   ...source
-}: PosterGridBodyProps) {
+}: PosterGridBodyProps & { cols?: SimpleGridProps["cols"] }) {
   const refresh = useRatioRefresh();
   return (
-    <SimpleGrid cols={GRID_COLS} spacing="md">
+    <SimpleGrid cols={cols} spacing="md">
       {posterEntries(source).map(({ item, url, ratio }) => (
         <PosterCard
           key={item.id}

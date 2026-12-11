@@ -73,7 +73,7 @@ function SettingsPage() {
       )}
 
       {!loading && !error && resolvedSchema && values && currentSection && (
-        <Group align="flex-start" gap="lg" wrap={narrow ? "wrap" : "nowrap"}>
+        <Group align="flex-start" gap={28} wrap={narrow ? "wrap" : "nowrap"}>
           {narrow ? (
             // 窄屏侧栏与表单无法并排: 220px 固定导航会把字段压到几十像素宽.
             <Select
@@ -115,7 +115,7 @@ function SettingsPage() {
               return (
                 <Paper key={key} className="am-panel" withBorder p={0}>
                   <div className="am-panel-head">
-                    <Text fw={600} size="sm">
+                    <Text fw={600} fz={12.5}>
                       {/* Schema 顶层分组名运行时才知, 动态表单例外. */}
                       {t(`tabs.${key}` as never, { defaultValue: key })}
                     </Text>
