@@ -3,21 +3,30 @@ import { Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from 
 import { IconAlertCircleFilled } from "@tabler/icons-react";
 import { IconFilterFilled } from "@/components/icons/solid";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import {
   getFacetOptions,
   listActorsOptions,
   listMetadataInfiniteOptions,
 } from "@/client/@tanstack/react-query.gen";
 import type { FacetKind } from "@/client/types.gen";
+import { FilterChip } from "@/components/common/filter-chip";
 import { InfiniteScrollSentinel } from "@/components/common/infinite-scroll-sentinel";
+import { SortMenu } from "@/components/common/sort-menu";
 import { ActorCardGrid } from "@/components/media/actor-grid";
 import { FacetFavoriteStar } from "@/components/media/facet-favorite-star";
 import { PosterGrid } from "@/components/media/poster-grid";
 import { isOneOf } from "@/lib/exhaustive";
-import { CATALOG_FACET_KINDS, FAVORITE_FACET_KINDS } from "@/lib/exhaustive-maps";
+import {
+  CATALOG_FACET_KINDS,
+  FAVORITE_FACET_KINDS,
+  METADATA_SORT_FIELDS,
+  SORT_ORDERS,
+} from "@/lib/exhaustive-maps";
+import { sortOptionsWithoutSeeded } from "@/lib/media/browse";
 import { FACET_FILTER_PARAM, metaSearchForFacet } from "@/lib/facets";
 import { BROWSE_GC_TIME, GRID_PREFETCH_MARGIN, nextOffsetPageParam } from "@/lib/infinite-list";
 
@@ -26,12 +35,27 @@ const CHUNK = 30;
 /** 标签详情页的演员预览条数; 超过后在标题行给出进入演员筛选的入口. */
 const ACTOR_PREVIEW = 24;
 
+/** 详情页只保留片库支持的粗筛: 画质 / 字幕 / 文件; 收藏无对应列表参数. */
+const facetSearchSchema = z.object({
+  definition: z.string().optional(),
+  has_subtitle: z.enum(["true"]).optional(),
+  has_files: z.enum(["true"]).optional(),
+  sort_by: z.enum(METADATA_SORT_FIELDS).catch("updated_at").default("updated_at"),
+  order: z.enum(SORT_ORDERS).catch("desc").default("desc"),
+});
+
 export const Route = createFileRoute("/catalog/$kind_/$facetId")({
+  validateSearch: facetSearchSchema,
+  search: {
+    middlewares: [stripSearchParams({ sort_by: "updated_at", order: "desc" })],
+  },
   component: FacetDetailPage,
 });
 
 function FacetDetailPage() {
   const { kind: rawKind, facetId } = Route.useParams();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { t } = useTranslation(["metadata", "common"]);
 
   const id = Number(facetId);
@@ -46,7 +70,15 @@ function FacetDetailPage() {
   });
   const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
     ...listMetadataInfiniteOptions({
-      query: { limit: CHUNK, [param]: id },
+      query: {
+        limit: CHUNK,
+        [param]: id,
+        definition: search.definition,
+        has_subtitle: search.has_subtitle === "true" ? true : undefined,
+        has_files: search.has_files === "true" ? true : undefined,
+        sort_by: search.sort_by,
+        order: search.order,
+      },
     }),
     enabled: validKind && validId,
     initialPageParam: 0,
@@ -124,6 +156,77 @@ function FacetDetailPage() {
           </Group>
         }
       />
+
+      {showFilms && (
+        <Group gap="xs" wrap="wrap" align="center">
+          <FilterChip
+            label={t("search.all")}
+            active={
+              !search.definition && search.has_subtitle !== "true" && search.has_files !== "true"
+            }
+            onClick={() =>
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  definition: undefined,
+                  has_subtitle: undefined,
+                  has_files: undefined,
+                }),
+              })
+            }
+          />
+          <FilterChip
+            label="4K"
+            active={search.definition === "4K"}
+            onClick={() =>
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  definition: prev.definition === "4K" ? undefined : "4K",
+                }),
+              })
+            }
+          />
+          <FilterChip
+            label={t("search.hasSubtitle")}
+            active={search.has_subtitle === "true"}
+            onClick={() =>
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  has_subtitle: prev.has_subtitle === "true" ? undefined : "true",
+                }),
+              })
+            }
+          />
+          <FilterChip
+            label={t("search.hasFilesYes")}
+            active={search.has_files === "true"}
+            onClick={() =>
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  has_files: prev.has_files === "true" ? undefined : "true",
+                }),
+              })
+            }
+          />
+          <span style={{ flex: 1 }} />
+          <SortMenu
+            options={sortOptionsWithoutSeeded().map((option) => ({
+              value: option.value,
+              label: t(option.labelKey),
+            }))}
+            sortBy={search.sort_by}
+            order={search.order}
+            defaultSortBy="updated_at"
+            defaultOrder="desc"
+            onChange={(sort_by, order) =>
+              void navigate({ search: (prev) => ({ ...prev, sort_by, order }) })
+            }
+          />
+        </Group>
+      )}
 
       {showFilms && (
         <Stack gap="xs">
